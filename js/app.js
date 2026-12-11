@@ -3,6 +3,7 @@ import snapshot from './snapshot.js';
 import { Player, setupCast } from './player.js';
 import { buildTop30 } from './top30.js';
 import { setupInstall } from './install.js';
+import { createTour, zap as zapLogo } from './tour.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
 
 const $ = (id) => document.getElementById(id);
@@ -583,9 +584,36 @@ function bind() {
 
 // ---------- Start ----------
 
+// Opstartscherm: verdwijnt vanzelf (CSS-animatie) of als je erop tikt.
+function splashDone() {
+  const el = $('splash');
+  if (!el) return Promise.resolve();
+  try { localStorage.setItem('zapp.seenSplash', '1'); } catch { /* genegeerd */ }
+  return new Promise((resolve) => {
+    let done = false;
+    const end = () => { if (done) return; done = true; el.remove(); resolve(); };
+    el.addEventListener('animationend', (e) => { if (e.target === el && e.animationName === 'splash-out') end(); });
+    el.addEventListener('click', () => el.classList.add('skip'));
+    setTimeout(end, 3500);
+  });
+}
+
 async function start() {
   bind();
-  setupInstall({ toast });
+  const wantsInstall = new URLSearchParams(location.search).has('install');
+  let tour = null;
+  const install = setupInstall({ toast, canNudge: () => !!tour && tour.isDone() && !tour.isRunning() });
+  tour = createTour({ isStandalone: install.isStandalone, openInstall: install.open });
+  $('btn-tour').onclick = () => tour.start();
+  const brand = $('brand');
+  brand.onclick = () => zapLogo(brand.querySelector('.brand-mark'));
+  brand.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); brand.onclick(); } };
+  splashDone().then(async () => {
+    if (wantsInstall || tour.isDone()) return;
+    // Wachten tot de zenderlijst er staat, dan de rondleiding starten.
+    for (let i = 0; i < 40 && !document.querySelector('#channel-list .channel'); i++) await new Promise((r) => setTimeout(r, 100));
+    setTimeout(() => tour.start(), 250);
+  });
   rebuildTop();
   if (!tabs().some((t) => t.code === state.country)) state.country = 'top';
   render();

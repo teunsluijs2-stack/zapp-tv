@@ -74,7 +74,7 @@ function loadQr() {
   return qrLoading;
 }
 
-export function setupInstall({ toast } = {}) {
+export function setupInstall({ toast, canNudge = () => true } = {}) {
   const ctx = detect();
   const buttons = [document.getElementById('btn-install'), document.getElementById('btn-install-2')].filter(Boolean);
   const row = document.getElementById('install-row');
@@ -90,7 +90,7 @@ export function setupInstall({ toast } = {}) {
     if (!on) banner.hidden = true;
   };
 
-  if (ctx === 'standalone') { show(false); return; }
+  if (ctx === 'standalone') { show(false); return { open: () => {}, isStandalone: () => true }; }
   show(true);
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -212,6 +212,7 @@ export function setupInstall({ toast } = {}) {
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
     open();
   } else if (Date.now() - dismissedAt > DISMISS_DAYS * 864e5) {
-    setTimeout(() => { if (sheet.hidden) banner.hidden = false; }, 2500);
+    setTimeout(() => { if (sheet.hidden && canNudge()) banner.hidden = false; }, 4000);
   }
+  return { open, isStandalone: () => false };
 }

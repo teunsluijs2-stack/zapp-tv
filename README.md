@@ -32,6 +32,10 @@ Bij het eerste bezoek verschijnt onderin een balk "Tony TV als app". Tik je die 
 | 🇺🇸 US | 30 gratis zenders: NBC News NOW, CBS News, LiveNOW from FOX, PBS Kids, Weather Channel ... |
 | 🆓 Gratis | 18 gratis kanalen met reclame voor Nederland (Samsung TV Plus, Rakuten TV): TMF, Just For Laughs Gags, Homes Under the Hammer, Wicked Tuna, Waterbear ... |
 
+### Eerste keer openen
+
+Tony TV start met een korte animatie: het logo springt aan als een oude tv. Daarna volgt bij het eerste bezoek een rondleiding van zeven stappen. Een spotlight licht steeds de echte knop in de app uit: Top 30, regio/UK/US, wat er nu op is, de gids, waarom KIJK en NLZiet een link zijn, AirPlay en Chromecast. Je kunt hem overslaan, en later terugzien via **Instellingen > Rondleiding**. Tik op het logo bovenin voor een kleine verrassing.
+
 Onderin: **TV**, **Gids** (programmering per zender, tik op een programma voor de omschrijving), **Favorieten** en **Instellingen**.
 
 ### Top 30: wat kun je gratis kijken?

@@ -3,6 +3,12 @@
 // gratis streams als herdistributies van betaalzenders door derden. Deze module
 // kiest per land maximaal 30 zenders en laat alleen streams door die door de
 // omroep zelf of door een officieel gratis platform (FAST) worden aangeboden.
+// js/health.js (elke 6 uur bijgewerkt door tools/check-streams.mjs) zegt welke
+// streams niet werken; die worden overgeslagen.
+import HEALTH from './health.js';
+
+const asSets = (h) => ({ dead: new Set(h?.dead || []), nocors: new Set(h?.nocors || []) });
+const DEFAULT_HEALTH = asSets(HEALTH);
 
 export const PLAYLIST_URL = (file) => (file.startsWith('https://') ? file
   : `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${file}.m3u`);
@@ -171,9 +177,10 @@ function matchesKey(id, key) {
  * Kiest maximaal `max` zenders: eerst de redactionele lijst (elke officieel
  * ogende host), daarna aanvulling uitsluitend van officiële FAST-platforms.
  */
-export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code === cc)?.max || MAX_PER_COUNTRY) {
+export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code === cc)?.max || MAX_PER_COUNTRY, health = DEFAULT_HEALTH) {
+  const { dead, nocors } = health.dead instanceof Set ? health : asSets(health);
   const usable = entries
-    .filter((e) => !e.needsHeaders && isAllowedUrl(e.url))
+    .filter((e) => !e.needsHeaders && isAllowedUrl(e.url) && !dead.has(e.url))
     .map((e) => ({ ...e, ...cleanName(e.title) }))
     .filter((e) => !e.tags.includes('Geo-blocked'));
 
@@ -190,7 +197,8 @@ export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code ===
       quality: e.quality,
       part247: !e.tags.includes('Not 24/7'),
       logo: e.logo,
-      urls: alternatives.map((a) => a.url),
+      // Streams met CORS eerst: die spelen in elke browser, ook met terugspoelen.
+      urls: [...new Set(alternatives.map((a) => a.url))].sort((a, b) => nocors.has(a) - nocors.has(b)),
     });
   };
 

@@ -608,6 +608,7 @@ function setupCasting() {
 // ---------- Afspelen ----------
 
 function tune(c) {
+  surprising = false;
   state.current = c;
   tunedAt = Date.now();
   store.set('last', { country: c.country, key: c.key });
@@ -625,6 +626,35 @@ function tune(c) {
   renderList();
   updateLive();
 }
+
+// ---------- Verras me: een willekeurige zender uit Ontdek, Films en NL regio ----------
+
+const SURPRISE_LISTS = ['free', 'movies', 'nl'];
+const surpriseRecent = [];
+let surpriseRetries = 0; // speelt de gekozen zender niet, dan meteen een andere
+
+function surprise(auto = false) {
+  if (!auto) surpriseRetries = 0;
+  const pool = SURPRISE_LISTS.flatMap((cc) => (state.lineups[cc] || []).filter((c) => c.urls?.length && !c.external));
+  if (!pool.length) { toast(L('Even geduld, de zenderlijst wordt nog geladen.', 'One moment, the channel list is still loading.')); return; }
+  const id = (c) => `${c.country}:${c.key}`;
+  const fresh = pool.filter((c) => c !== state.current && !surpriseRecent.includes(id(c)));
+  const pick = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length || pool.length))];
+  surpriseRecent.push(id(pick));
+  if (surpriseRecent.length > 20) surpriseRecent.shift();
+  state.view = 'tv';
+  state.country = pick.country;
+  state.query = ''; $('search').value = '';
+  render();
+  tune(pick);
+  surprising = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const btn = $('btn-surprise');
+  btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+  toast(L(`Verrassing: ${pick.name} (${listName(pick.country)})`, `Surprise: ${pick.name} (${listName(pick.country)})`));
+}
+let surprising = false;
+video.addEventListener('playing', () => { surprising = false; });
 
 // Beveiligde zender: niet afspeelbaar in Tony TV, wel via de officiële app.
 function showExternal(c) {
@@ -765,6 +795,7 @@ function toast(msg) {
 function bind() {
   document.querySelectorAll('.nav-btn').forEach((b) => (b.onclick = () => { state.view = b.dataset.view; render(); window.scrollTo({ top: 0 }); }));
   $('search').oninput = (e) => { state.query = e.target.value; renderList(); };
+  $('btn-surprise').onclick = () => surprise();
   $('country-tabs').addEventListener('scroll', tabHints, { passive: true });
   addEventListener('resize', tabHints);
   $('btn-refresh').onclick = async () => {
@@ -843,6 +874,8 @@ function bind() {
   player.addEventListener('failed', (e) => {
     $('spinner').hidden = true;
     if (castApi?.connected) return; // de tv speelt; een fout van de telefoon-speler is dan niet relevant
+    // Verras me: een zender die niet speelt stilletjes overslaan (maximaal 3 keer).
+    if (surprising && e.detail?.code !== 'nohls' && surpriseRetries < 3) { surpriseRetries++; surprise(true); return; }
     toast(e.detail?.code === 'nohls'
       ? L('Deze browser kan geen HLS afspelen.', 'This browser cannot play HLS.')
       : ['news', 'movies', 'free', 'uk', 'us'].includes(state.current?.country)

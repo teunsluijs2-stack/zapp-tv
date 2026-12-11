@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['epg/**', 'js/snapshot.js']
+    paths-ignore: ['epg/**', 'js/snapshot.js', 'js/health.js']
 
 permissions:
   contents: write
@@ -20,12 +20,14 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Streams controleren
+        run: node tools/check-streams.mjs
       - name: Zenderlijst bijwerken
         run: node tools/build-snapshot.mjs
       - name: Tv-gids bijwerken
@@ -34,7 +36,7 @@ jobs:
         run: |
           git config user.name "tony-tv-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add epg js/snapshot.js
+          git add epg js/snapshot.js js/health.js
           git diff --cached --quiet && exit 0
           git commit -m "Gids en zenders bijgewerkt"
           # Haal eerst eventuele nieuwe commits op, anders wordt de push geweigerd.

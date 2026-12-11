@@ -131,9 +131,9 @@ export function createTour({ isStandalone, openInstall } = {}) {
     },
     {
       icon: ICON.news,
-      title: L('Gratis, Nieuws en Films', 'Free, News and Movies'),
-      text: L('Nog meer gratis zenders, nieuwszenders van over de hele wereld (zoals DW, Al Jazeera en euronews) en een grote collectie gratis filmzenders.',
-        'Even more free channels, news channels from around the world (such as DW, Al Jazeera and euronews) and a large collection of free movie channels.'),
+      title: L('Ontdek, Nieuws en Films', 'Discover, News and Movies'),
+      text: L('Ontdek zit vol shows, reality, documentaires en muziek om doorheen te zappen. Daarnaast nieuwszenders van over de hele wereld (zoals DW, Al Jazeera en euronews) en een grote collectie gratis filmzenders.',
+        'Discover is full of shows, reality, documentaries and music to zap through. Plus news channels from around the world (such as DW, Al Jazeera and euronews) and a large collection of free movie channels.'),
       prep: () => showTab(tab('movies')),
       target: () => [tab('free'), tab('news'), tab('movies')],
       after: () => $('country-tabs').scrollTo({ left: 0 }),

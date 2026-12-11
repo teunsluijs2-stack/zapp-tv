@@ -30,7 +30,7 @@ Bij het eerste bezoek verschijnt onderin een balk "Tony TV als app". Tik je die 
 | 🇳🇱 Top 30 | De 30 grootste Nederlandse zenders met programmering. Zie hieronder wat er gratis kan. |
 | 🇬🇧 UK | 30 gratis zenders: GB News, TalkTV, talkSPORT, Sky News Weather, Bloomberg, FIFA+ ... |
 | 🇺🇸 US | 30 gratis zenders: NBC News NOW, CBS News, LiveNOW from FOX, PBS Kids, Weather Channel ... |
-| 🆓 Gratis | 70 gratis kanalen met reclame (Samsung TV Plus, Rakuten TV): TMF, Just For Laughs Gags, Homes Under the Hammer, Wicked Tuna, Waterbear, History Hit ... |
+| ✨ Ontdek | 70 gratis kanalen met shows, reality, documentaires en muziek (Samsung TV Plus, Rakuten TV, met reclame): TMF, Just For Laughs Gags, Homes Under the Hammer, Wicked Tuna, Waterbear, History Hit ... |
 | 📰 Nieuws | 70 nieuwszenders van over de hele wereld: HLN Live, DW, Al Jazeera, euronews, Africanews, France 24, Reuters, CNN International, NBC News NOW, ABC News (Australië), CGTN, Arirang, Rai News 24 ... |
 | 🎬 Films | Ruim 40 gratis filmzenders: GREAT! movies, MovieSphere, Scares by Shudder, AMC Thrillers, Gravitas Movies, Rakuten TV-filmkanalen, MyTime Movie Network ... |
 
@@ -38,7 +38,7 @@ Nieuws en Films komen van officiële gratis platforms en omroepen. Sommige zende
 
 ### Eerste keer openen
 
-Tony TV start met een korte animatie: het logo springt aan als een oude tv. Bij het eerste bezoek kies je daarna **Nederlands of English**, en volgt een rondleiding van acht stappen in die taal. Een spotlight licht steeds de echte knop in de app uit: Top 30, regio/UK/US, Gratis/Nieuws/Films, wat er nu op is, de gids, waarom KIJK en NLZiet een link zijn, AirPlay en casten. Je kunt hem overslaan, en later terugzien via **Instellingen > Rondleiding**. De taal wijzig je onder **Instellingen > Taal**. Tik op het logo bovenin voor een kleine verrassing.
+Tony TV start met een korte animatie: het logo springt aan als een oude tv. Bij het eerste bezoek kies je daarna **Nederlands of English**, en volgt een rondleiding van acht stappen in die taal. Een spotlight licht steeds de echte knop in de app uit: Top 30, regio/UK/US, Ontdek/Nieuws/Films, wat er nu op is, de gids, waarom KIJK en NLZiet een link zijn, AirPlay en casten. Je kunt hem overslaan, en later terugzien via **Instellingen > Rondleiding**. De taal wijzig je onder **Instellingen > Taal**. Tik op het logo bovenin voor een kleine verrassing.
 
 Onderin: **TV**, **Gids** (programmering per zender, tik op een programma voor de omschrijving, ▶ om direct naar de stream te gaan), **Favorieten** en **Instellingen**.
 

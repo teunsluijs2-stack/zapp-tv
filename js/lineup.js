@@ -15,8 +15,8 @@ export const COUNTRIES = [
   { code: 'nl', label: 'Nederland', flag: '🇳🇱' },
   { code: 'uk', label: 'Verenigd Koninkrijk', flag: '🇬🇧' },
   { code: 'us', label: 'Verenigde Staten', flag: '🇺🇸' },
-  // Gratis kanalen met reclame (Samsung TV Plus, Rakuten TV e.d.) voor Nederland.
-  { code: 'free', label: 'Gratis kanalen', flag: '🆓', max: 70,
+  // Ontdek: gratis kanalen met reclame (Samsung TV Plus, Rakuten TV e.d.).
+  { code: 'free', label: 'Ontdek', flag: '✨', max: 70,
     files: ['nl_samsung', 'be_samsung', 'nl', 'de_samsung', 'uk_samsung', 'uk_rakuten'] },
   // Nieuwszenders van over de hele wereld en gratis filmzenders.
   { code: 'news', label: 'Nieuws', flag: '📰', max: 70, files: [CATEGORY('news')] },

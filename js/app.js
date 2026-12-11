@@ -36,7 +36,7 @@ let castApi = null;
 
 function tabs() {
   const names = {
-    nl: L('📍 NL regio', '📍 NL regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', free: L('🆓 Gratis', '🆓 Free'),
+    nl: L('📍 NL regio', '📍 NL regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', free: L('✨ Ontdek', '✨ Discover'),
     news: L('📰 Nieuws', '📰 News'), movies: L('🎬 Films', '🎬 Movies'),
   };
   const t = COUNTRIES.map((c) => ({ code: c.code, label: names[c.code] || `${c.flag} ${c.code.toUpperCase()}` }));

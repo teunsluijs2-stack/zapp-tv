@@ -69,6 +69,8 @@ function targets() {
   return t;
 }
 
+const sourceNames = new Set(); // alle zendernamen in de bronnen, voor de diagnose
+
 async function parseSource(src, wanted, out) {
   // wanted: Map(normName -> [keys])
   const idToKeys = new Map();
@@ -87,6 +89,7 @@ async function parseSource(src, wanted, out) {
         channels++;
         const names = [m[1], ...[...m[2].matchAll(/<display-name[^>]*>([\s\S]*?)<\/display-name>/g)].map((x) => decode(x[1]))];
         for (const n of names) {
+          sourceNames.add(n);
           const keys = wanted.get(norm(n));
           if (keys) idToKeys.set(m[1], [...new Set([...(idToKeys.get(m[1]) || []), ...keys])]);
         }
@@ -162,5 +165,12 @@ for (const l of LISTS) {
   }
   writeFileSync(file, JSON.stringify({ builtAt, channels }));
   console.log(`${l}: ${Object.keys(channels).length}/${t[l].size} zenders met programmering`);
+  // Diagnose: welke bronnamen lijken op zenders zonder gids? Helpt aliassen toevoegen.
+  for (const [key, names] of t[l]) {
+    if (channels[key]) continue;
+    const word = norm(names[0]).slice(0, 5);
+    const similar = word.length >= 3 ? [...sourceNames].filter((n) => norm(n).includes(word)).slice(0, 6) : [];
+    console.log(`  geen gids: ${names[0]}${similar.length ? ` (lijkt op: ${similar.join(' | ')})` : ''}`);
+  }
 }
 if (failed) console.warn(`${failed} bron(nen) mislukt`);

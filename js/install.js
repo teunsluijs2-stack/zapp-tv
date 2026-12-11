@@ -8,6 +8,8 @@
 // - Computer zonder installatievenster: een QR-code om met de iPhone-camera te scannen.
 // Bij het eerste bezoek verschijnt onderin een balk; ?install in de link opent het scherm meteen.
 
+import { L } from './i18n.js';
+
 const DISMISS_KEY = 'zapp.installDismissed';
 const DISMISS_DAYS = 14;
 
@@ -57,7 +59,7 @@ async function copyLink(btn) {
     ta.remove();
   }
   const old = btn.textContent;
-  btn.textContent = 'Link gekopieerd';
+  btn.textContent = L('Link gekopieerd', 'Link copied');
   setTimeout(() => { btn.textContent = old; }, 2000);
 }
 
@@ -101,7 +103,7 @@ export function setupInstall({ toast, canNudge = () => true } = {}) {
     deferred = null;
     show(false);
     closeSheet();
-    toast?.('Tony TV is geïnstalleerd. Je vindt hem op je beginscherm.');
+    toast?.(L('Tony TV is geïnstalleerd. Je vindt hem op je beginscherm.', 'Tony TV is installed. You will find it on your home screen.'));
   });
 
   function closeSheet() {
@@ -120,43 +122,45 @@ export function setupInstall({ toast, canNudge = () => true } = {}) {
     if (ctx === 'ios-safari') {
       const v26 = safariVersion() >= 26;
       const first = isIPad()
-        ? `Tik rechtsboven op Delen ${SHARE_ICON}.`
+        ? L(`Tik rechtsboven op Delen ${SHARE_ICON}.`, `Tap Share ${SHARE_ICON} at the top right.`)
         : v26
-          ? `Tik onderin op ${DOTS_ICON} en dan op Delen ${SHARE_ICON}.`
-          : `Tik onderin op Delen ${SHARE_ICON}.`;
+          ? L(`Tik onderin op ${DOTS_ICON} en dan op Delen ${SHARE_ICON}.`, `Tap ${DOTS_ICON} at the bottom, then Share ${SHARE_ICON}.`)
+          : L(`Tik onderin op Delen ${SHARE_ICON}.`, `Tap Share ${SHARE_ICON} at the bottom.`);
       html = steps([
         first,
-        `Scroll omlaag (of tik op <strong>Meer</strong>) en kies <strong>Zet op beginscherm</strong> ${ADD_ICON}.`,
-        'Tik op <strong>Voeg toe</strong>. Klaar: Tony TV staat op je beginscherm.',
+        L(`Scroll omlaag (of tik op <strong>Meer</strong>) en kies <strong>Zet op beginscherm</strong> ${ADD_ICON}.`,
+          `Scroll down (or tap <strong>More</strong>) and choose <strong>Add to Home Screen</strong> ${ADD_ICON}.`),
+        L('Tik op <strong>Voeg toe</strong>. Klaar: Tony TV staat op je beginscherm.', 'Tap <strong>Add</strong>. Done: Tony TV is on your home screen.'),
       ]);
       // Venster bovenin zodat de pijl naar de Safari-knop zichtbaar blijft.
       sheet.classList.add('top');
       pointer.className = 'install-pointer ' + (isIPad() ? 'ipad' : v26 ? 'right' : 'center');
-      pointer.querySelector('.label').textContent = isIPad() ? 'Delen' : v26 ? 'Tik hier op •••' : 'Tik hier op Delen';
+      pointer.querySelector('.label').textContent = isIPad() ? L('Delen', 'Share') : v26 ? L('Tik hier op •••', 'Tap ••• here') : L('Tik hier op Delen', 'Tap Share here');
       pointer.hidden = false;
     } else if (ctx === 'ios-browser') {
-      html = `<p class="install-lead">Installeren gaat het makkelijkst in Safari. Eén tik en je bent er:</p>
-        <a class="pill primary sheet-btn" href="${safariLink()}">Open in Safari</a>
-        <p class="install-note">Opent Safari niet? Kopieer de link en plak hem in Safari.</p>
-        <button class="pill sheet-btn" data-copy>Kopieer link</button>`;
+      html = `<p class="install-lead">${L('Installeren gaat het makkelijkst in Safari. Eén tik en je bent er:', 'Installing is easiest in Safari. One tap and you are there:')}</p>
+        <a class="pill primary sheet-btn" href="${safariLink()}">${L('Open in Safari', 'Open in Safari')}</a>
+        <p class="install-note">${L('Opent Safari niet? Kopieer de link en plak hem in Safari.', 'Safari does not open? Copy the link and paste it into Safari.')}</p>
+        <button class="pill sheet-btn" data-copy>${L('Kopieer link', 'Copy link')}</button>`;
     } else if (ctx === 'inapp') {
       const ios = isIOS();
-      html = `<p class="install-lead">Je bekijkt Tony TV in de ingebouwde browser van een andere app. Installeren kan alleen vanuit ${ios ? 'Safari' : 'Chrome'}.</p>
-        <a class="pill primary sheet-btn" href="${ios ? safariLink() : chromeIntent()}">Open in ${ios ? 'Safari' : 'Chrome'}</a>
-        <p class="install-note">Werkt dat niet? Tik op ${ios ? DOTS_ICON + ' of het kompas' : MENU_ICON} en kies "Open in browser", of kopieer de link.</p>
-        <button class="pill sheet-btn" data-copy>Kopieer link</button>`;
+      const br = ios ? 'Safari' : 'Chrome';
+      html = `<p class="install-lead">${L(`Je bekijkt Tony TV in de ingebouwde browser van een andere app. Installeren kan alleen vanuit ${br}.`, `You are viewing Tony TV in another app's built-in browser. Installing only works from ${br}.`)}</p>
+        <a class="pill primary sheet-btn" href="${ios ? safariLink() : chromeIntent()}">Open in ${br}</a>
+        <p class="install-note">${L(`Werkt dat niet? Tik op ${ios ? DOTS_ICON + ' of het kompas' : MENU_ICON} en kies "Open in browser", of kopieer de link.`, `Does that not work? Tap ${ios ? DOTS_ICON + ' or the compass' : MENU_ICON} and choose "Open in browser", or copy the link.`)}</p>
+        <button class="pill sheet-btn" data-copy>${L('Kopieer link', 'Copy link')}</button>`;
     } else if (ctx === 'android') {
       html = steps([
-        `Tik rechtsboven op ${MENU_ICON}.`,
-        `Kies <strong>App installeren</strong> of <strong>Toevoegen aan startscherm</strong> ${ADD_ICON}.`,
-        'Tik op <strong>Installeren</strong>. Klaar.',
+        L(`Tik rechtsboven op ${MENU_ICON}.`, `Tap ${MENU_ICON} at the top right.`),
+        L(`Kies <strong>App installeren</strong> of <strong>Toevoegen aan startscherm</strong> ${ADD_ICON}.`, `Choose <strong>Install app</strong> or <strong>Add to Home screen</strong> ${ADD_ICON}.`),
+        L('Tik op <strong>Installeren</strong>. Klaar.', 'Tap <strong>Install</strong>. Done.'),
       ]);
     } else {
-      html = `<p class="install-lead">Scan deze code met de camera van je iPhone. Tony TV opent dan met de installatiestappen.</p>
-        <div class="qr" id="install-qr" aria-label="QR-code naar Tony TV"></div>
+      html = `<p class="install-lead">${L('Scan deze code met de camera van je iPhone. Tony TV opent dan met de installatiestappen.', 'Scan this code with your iPhone camera. Tony TV then opens with the install steps.')}</p>
+        <div class="qr" id="install-qr" aria-label="${L('QR-code naar Tony TV', 'QR code to Tony TV')}"></div>
         <p class="install-url"></p>
-        <button class="pill sheet-btn" data-copy>Kopieer link</button>
-        ${deferred ? '<button class="pill primary sheet-btn" data-prompt>Installeer op deze computer</button>' : ''}`;
+        <button class="pill sheet-btn" data-copy>${L('Kopieer link', 'Copy link')}</button>
+        ${deferred ? `<button class="pill primary sheet-btn" data-prompt>${L('Installeer op deze computer', 'Install on this computer')}</button>` : ''}`;
     }
     body.innerHTML = html;
     body.querySelectorAll('[data-copy]').forEach((b) => { b.onclick = () => copyLink(b); });

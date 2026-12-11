@@ -1,4 +1,4 @@
-// Bouwt epg/top.json, epg/nl.json, epg/uk.json en epg/us.json uit gratis
+// Bouwt epg/<lijst>.json (top, nl, uk, us, free, news, movies) uit gratis
 // XMLTV-gidsbestanden. Draait automatisch via .github/workflows/update.yml.
 //
 // Gebruik: node tools/build-epg.mjs
@@ -16,7 +16,7 @@ const DEFAULT_SOURCES = {
 };
 const SOURCES = process.env.EPG_SOURCES ? JSON.parse(process.env.EPG_SOURCES) : DEFAULT_SOURCES;
 // Welke bronnen per zenderlijst gebruikt worden.
-const LIST_SOURCES = { top: ['nl'], nl: ['nl'], uk: ['uk'], us: ['us'], free: ['nl', 'uk', 'us'] };
+const LIST_SOURCES = { top: ['nl'], nl: ['nl'], uk: ['uk'], us: ['us'], free: ['nl', 'uk', 'us'], news: ['uk', 'us'], movies: ['uk', 'us'] };
 const LISTS = Object.keys(LIST_SOURCES);
 
 const PAST = 3 * 3600;          // 3 uur terug

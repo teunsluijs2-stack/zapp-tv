@@ -11,14 +11,31 @@
 //  4. RTL- en themazenders: geen gratis legale stream; de app toont dan wel
 //     de programmering, maar kan de zender niet afspelen.
 
+import { L } from './i18n.js';
+
 // Gratis, legale manieren om te kijken.
+// button en sub zijn getters, zodat ze de gekozen taal volgen.
 export const APPS = {
-  npo: { label: 'NPO Start', url: 'https://npo.nl/start', button: 'Live in NPO Start', sub: 'Gratis live via NPO Start' },
+  npo: {
+    label: 'NPO Start', url: 'https://npo.nl/start',
+    get button() { return L('Live in NPO Start', 'Live on NPO Start'); },
+    get sub() { return L('Gratis live via NPO Start', 'Free live via NPO Start'); },
+  },
   // KIJK heeft geen livestream per zender, wel gratis terugkijken.
-  kijk: { label: 'KIJK', url: 'https://www.kijk.nl/', button: 'Terugkijken in KIJK', sub: 'Terugkijken via KIJK' },
+  kijk: {
+    label: 'KIJK', url: 'https://www.kijk.nl/',
+    get button() { return L('Terugkijken in KIJK', 'Catch up on KIJK'); },
+    get sub() { return L('Terugkijken via KIJK', 'Catch-up via KIJK'); },
+  },
   // NLZiet heeft de Talpa-zenders live; gratis proefperiode, daarna betaald als je niet opzegt.
-  nlziet: { label: 'NLZiet', url: 'https://www.nlziet.nl/nl/', button: 'Live in NLZiet (proef)', sub: 'NLZiet (proef)' },
+  nlziet: {
+    label: 'NLZiet', url: 'https://www.nlziet.nl/nl/',
+    get button() { return L('Live in NLZiet (proef)', 'Live on NLZiet (trial)'); },
+    get sub() { return L('NLZiet (proef)', 'NLZiet (trial)'); },
+  },
 };
+// Een kopie met een andere URL die de getters behoudt.
+const withUrl = (app, url) => Object.create(app, { url: { value: url, enumerable: true } });
 
 // RTL-zenders en themazenders hebben geen gratis legale livestream.
 const ROUTES = { npo: ['npo'], talpa: ['kijk', 'nlziet'], rtl: [], pakket: [] };
@@ -81,18 +98,18 @@ export function buildTop30(own = [], regional = []) {
     };
     for (const n of [t.name, ...t.aliases]) {
       const hit = ownByName.get(norm(n));
-      if (hit) return { ...base, logo: hit.logo, urls: hit.urls, via: 'eigen playlist' };
+      if (hit) return { ...base, logo: hit.logo, urls: hit.urls, via: 'own' };
     }
     if (t.freeId) {
       const free = regional.find((c) => c.id.split('.')[0] === t.freeId);
-      if (free) return { ...base, logo: free.logo, urls: free.urls, via: 'gratis stream' };
+      if (free) return { ...base, logo: free.logo, urls: free.urls, via: 'free' };
     }
     // NPO: direct naar de live-pagina van deze zender (npo.nl/start/live/<zender>),
     // zodat je alleen nog op afspelen hoeft te tikken.
     const apps = ROUTES[t.app].map((r) => {
-      if (r === 'npo' && t.live) return { ...APPS.npo, url: `https://npo.nl/start/live/${t.live}` };
-      if (r === 'kijk' && t.slug) return { ...APPS.kijk, url: `https://www.kijk.nl/${t.slug}` };
-      if (r === 'nlziet' && t.slug) return { ...APPS.nlziet, url: `https://www.nlziet.nl/nl/zender/${t.slug}/` };
+      if (r === 'npo' && t.live) return withUrl(APPS.npo, `https://npo.nl/start/live/${t.live}`);
+      if (r === 'kijk' && t.slug) return withUrl(APPS.kijk, `https://www.kijk.nl/${t.slug}`);
+      if (r === 'nlziet' && t.slug) return withUrl(APPS.nlziet, `https://www.nlziet.nl/nl/zender/${t.slug}/`);
       return APPS[r];
     });
     return { ...base, urls: [], external: apps, aliases: t.aliases };

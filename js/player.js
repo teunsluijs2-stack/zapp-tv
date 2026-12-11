@@ -51,7 +51,33 @@ export class Player extends EventTarget {
     for (const ev of ['waiting', 'playing', 'pause', 'play', 'timeupdate', 'progress', 'loadedmetadata']) {
       video.addEventListener(ev, () => this.#emit(ev));
     }
+    // Remote Playback API: casten vanuit Samsung Internet, Chrome en andere
+    // Android-browsers via het eigen cast-menu van de browser.
+    if (video.remote) {
+      for (const ev of ['connecting', 'connect', 'disconnect']) {
+        video.remote.addEventListener(ev, () => this.#emit('remote', { state: video.remote.state }));
+      }
+    }
   }
+
+  canRemote() { return !!this.video.remote && !this.video.webkitShowPlaybackTargetPicker; }
+
+  // Opent het cast-menu van de browser. Moet direct binnen de tik gebeuren.
+  // Een stream via hls.js (MediaSource) kan niet naar een tv; daarom eerst
+  // naar de directe stream, die de tv zelf kan ophalen.
+  remotePrompt() {
+    const v = this.video;
+    if (!v.remote) return Promise.reject(new DOMException('remote', 'NotSupportedError'));
+    if (this.mode === 'buffer' && this.channel && this.canNative) {
+      const url = this.url;
+      this.#teardown();
+      this.#loadNative(url);
+    }
+    v.disableRemotePlayback = false;
+    return v.remote.prompt();
+  }
+
+  get remoteConnected() { return this.video.remote?.state === 'connected'; }
 
   #emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
 
@@ -67,13 +93,13 @@ export class Player extends EventTarget {
     this.#teardown();
     const url = this.url;
     if (!url) { this.#emit('failed'); return; }
-    const airplaying = !!this.video.webkitCurrentPlaybackTargetIsWireless;
+    const airplaying = !!this.video.webkitCurrentPlaybackTargetIsWireless || this.remoteConnected;
     const useBuffer = !forceNative && !airplaying && this.preferBuffer && this.canBuffer;
     this.#emit('loading', { url });
     if (useBuffer) this.#loadHls(url);
     else if (this.canNative) this.#loadNative(url);
     else if (this.canBuffer) this.#loadHls(url);
-    else this.#emit('failed', { reason: 'Deze browser kan geen HLS afspelen.' });
+    else this.#emit('failed', { code: 'nohls' });
   }
 
   #loadNative(url, startAt) {
@@ -166,6 +192,9 @@ export class Player extends EventTarget {
     const take = (r) => { for (let i = 0; i < r.length; i++) { start = Math.min(start, r.start(i)); end = Math.max(end, r.end(i)); } };
     if (this.mode === 'buffer') {
       take(v.buffered);
+      // Biedt de omroep zelf een terugkijkvenster, dan kan hls.js ook daarin spoelen.
+      const frags = (this.hls?.latestLevelDetails || this.hls?.levels?.[this.hls.currentLevel]?.details)?.fragments;
+      if (frags?.length && isFinite(frags[0].start) && isFinite(end)) start = Math.min(start, frags[0].start);
       const live = this.hls?.liveSyncPosition;
       if (live != null) end = Math.max(end, live);
     } else {
@@ -196,6 +225,20 @@ export class Player extends EventTarget {
   }
 
   seekBy(delta) { this.seekTo(this.video.currentTime + delta); }
+
+  // Programma vanaf het begin: `ago` seconden terug vanaf live (zoals de kijker
+  // live ziet). Kan het niet zo ver terug, dan naar het vroegste punt.
+  // Geeft { ok, short } terug: short = hoeveel seconden er ontbreken.
+  startOver(ago) {
+    const r = this.range();
+    if (!r) return null;
+    const live = this.mode === 'buffer' && this.hls?.liveSyncPosition != null ? this.hls.liveSyncPosition : r.end;
+    const target = live - this.liveOffset - ago;
+    const earliest = r.start + 2;
+    this.video.currentTime = Math.min(Math.max(target, earliest), r.end - 1);
+    this.video.play().catch(() => {});
+    return { ok: target >= earliest, short: Math.max(0, earliest - target) };
+  }
 
   goLive() {
     const r = this.range();
@@ -259,7 +302,7 @@ export function setupCast() {
     const update = () => {
       const session = ctx.getCurrentSession();
       const connected = !!session && ctx.getCastState() === cast.framework.CastState.CONNECTED;
-      const name = connected ? (session.getCastDevice()?.friendlyName || 'je tv') : '';
+      const name = connected ? (session.getCastDevice()?.friendlyName || '') : '';
       if (connected !== api.connected || name !== api.deviceName) {
         api.connected = connected;
         api.deviceName = name;

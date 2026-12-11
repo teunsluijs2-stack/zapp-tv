@@ -1,6 +1,8 @@
 // Rondleiding voor nieuwe kijkers: een spotlight die over de echte knoppen in de app beweegt.
 // Start vanzelf bij het eerste bezoek (na het opstartscherm) en opnieuw via Instellingen.
 
+import { L } from './i18n.js';
+
 const DONE_KEY = 'zapp.tourDone';
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -14,7 +16,15 @@ const ICON = {
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   airplay: '<svg viewBox="0 0 24 24"><path d="M5 17H3V5h18v12h-2M7 21h10l-5-6z"/></svg>',
   cast: '<svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg>',
+  news: '<svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></svg>',
 };
+
+// Scrolt de tabbladen zo dat `el` helemaal in beeld is.
+async function showTab(el) {
+  const tabs = $('country-tabs');
+  if (el) tabs.scrollTo({ left: Math.max(0, el.offsetLeft + el.offsetWidth - tabs.clientWidth + 16), behavior: reduced() ? 'auto' : 'smooth' });
+  await wait(350);
+}
 
 function channelRow(name) {
   return [...document.querySelectorAll('#channel-list .channel')]
@@ -90,46 +100,57 @@ export function createTour({ isStandalone, openInstall } = {}) {
 
   const castButton = () => ($('btn-cast').hidden ? $('btn-cast-demo') : $('btn-cast'));
 
-  // ---------- Stappen ----------
-  const steps = [
+  // ---------- Stappen (opgebouwd bij elke start, in de gekozen taal) ----------
+  let steps = [];
+  let counted = 0;
+  const makeSteps = () => [
     {
       kind: 'card',
       hero: true,
-      title: 'Welkom bij Tony TV!',
-      text: 'Gratis tv uit Nederland, Groot-Brittannië en Amerika. In één minuut laten we zien hoe alles werkt.',
-      next: 'Laten we beginnen',
+      title: L('Welkom bij Tony TV!', 'Welcome to Tony TV!'),
+      text: L('Gratis tv uit Nederland, Groot-Brittannië en Amerika, plus nieuws en films van over de hele wereld. In één minuut laten we zien hoe alles werkt.',
+        'Free TV from the Netherlands, Britain and America, plus news and movies from around the world. In one minute we show you how everything works.'),
+      next: L('Laten we beginnen', "Let's start"),
     },
     {
       icon: ICON.tv,
       title: 'Top 30',
-      text: 'De 30 bekendste Nederlandse zenders, van NPO 1 tot Ziggo Sport. Tik op een zender om te kijken.',
+      text: L('De 30 bekendste Nederlandse zenders, van NPO 1 tot Ziggo Sport. Tik op een zender om te kijken.',
+        'The 30 best-known Dutch channels, from NPO 1 to Ziggo Sport. Tap a channel to watch.'),
       prep: async () => { clickNav('tv'); clickTab('top'); window.scrollTo({ top: 0 }); await wait(150); },
       target: () => tab('top'),
     },
     {
       icon: ICON.globe,
-      title: 'Regio, UK en US',
-      text: 'Lokale zenders zoals AT5 en NH, en gratis zenders uit Groot-Brittannië en Amerika. Die spelen direct hier in de app.',
-      prep: async () => {
-        const tabs = $('country-tabs');
-        const us = tab('us');
-        if (us) tabs.scrollTo({ left: Math.max(0, us.offsetLeft + us.offsetWidth - tabs.clientWidth + 16), behavior: reduced() ? 'auto' : 'smooth' });
-        await wait(350);
-      },
+      title: L('Regio, UK en US', 'Regional, UK and US'),
+      text: L('Lokale zenders zoals AT5 en NH, en gratis zenders uit Groot-Brittannië en Amerika. Die spelen direct hier in de app.',
+        'Local channels such as AT5 and NH, and free channels from Britain and America. They play right here in the app.'),
+      prep: () => showTab(tab('us')),
       target: () => [tab('nl'), tab('uk'), tab('us')],
       after: () => $('country-tabs').scrollTo({ left: 0 }),
     },
     {
+      icon: ICON.news,
+      title: L('Gratis, Nieuws en Films', 'Free, News and Movies'),
+      text: L('Nog meer gratis zenders, nieuwszenders van over de hele wereld (zoals DW, Al Jazeera en euronews) en een grote collectie gratis filmzenders.',
+        'Even more free channels, news channels from around the world (such as DW, Al Jazeera and euronews) and a large collection of free movie channels.'),
+      prep: () => showTab(tab('movies')),
+      target: () => [tab('free'), tab('news'), tab('movies')],
+      after: () => $('country-tabs').scrollTo({ left: 0 }),
+    },
+    {
       icon: ICON.clock,
-      title: 'Wat is er nu op?',
-      text: 'Achter elke zender zie je wat er nu op is. Het balkje laat zien hoe ver het programma is, en je ziet wat er daarna komt.',
+      title: L('Wat is er nu op?', "What's on now?"),
+      text: L('Achter elke zender zie je wat er nu op is. Het balkje laat zien hoe ver het programma is, en je ziet wat er daarna komt.',
+        'Next to each channel you see what is on now. The bar shows how far along the programme is, and you see what comes next.'),
       prep: async () => { window.scrollTo({ top: 0 }); await scrollSettled(); await bringIntoView(document.querySelector('#channel-list .channel')); },
       target: () => document.querySelector('#channel-list .channel'),
     },
     {
       icon: ICON.guide,
-      title: 'De tv-gids',
-      text: 'Tik onderin op Gids en dan op een zender. Je ziet de programmering van vandaag en morgen. Wat nu op is, staat gemarkeerd.',
+      title: L('De tv-gids', 'The TV guide'),
+      text: L('Tik onderin op Gids en dan op een zender voor de programmering. Met ▶ ga je direct naar de stream, en met Vanaf begin kijk je het programma van het begin af.',
+        'Tap Guide at the bottom and then a channel for its schedule. ▶ takes you straight to the stream, and Start over plays the programme from the beginning.'),
       prep: async () => {
         clickNav('guide');
         await wait(120);
@@ -150,10 +171,11 @@ export function createTour({ isStandalone, openInstall } = {}) {
     },
     {
       icon: ICON.lock,
-      title: 'Waarom KIJK en NLZiet een link zijn',
-      text: 'SBS6, Net5, Veronica en SBS9 beveiligen hun stream. Geen andere app mag die afspelen. Daarom brengt Tony TV je met één tik naar de juiste pagina.',
-      extra: `<div class="tour-mock"><span class="pill primary">Terugkijken in KIJK</span><span class="pill">Live in NLZiet (proef)</span></div>
-        <p class="tour-small">KIJK is gratis. NLZiet heeft een gratis proefperiode. NPO werkt net zo, via de gratis NPO Start-app.</p>`,
+      title: L('Waarom KIJK en NLZiet een link zijn', 'Why KIJK and NLZiet are links'),
+      text: L('SBS6, Net5, Veronica en SBS9 beveiligen hun stream. Geen andere app mag die afspelen. Daarom brengt Tony TV je met één tik naar de juiste pagina.',
+        'SBS6, Net5, Veronica and SBS9 protect their stream. No other app may play it. That is why Tony TV takes you to the right page with one tap.'),
+      extra: `<div class="tour-mock"><span class="pill primary">${L('Terugkijken in KIJK', 'Catch up on KIJK')}</span><span class="pill">${L('Live in NLZiet (proef)', 'Live on NLZiet (trial)')}</span></div>
+        <p class="tour-small">${L('KIJK is gratis. NLZiet heeft een gratis proefperiode. NPO werkt net zo, via de gratis NPO Start-app.', 'KIJK is free. NLZiet has a free trial. NPO works the same way, via the free NPO Start app.')}</p>`,
       prep: async () => {
         clickNav('tv'); clickTab('top');
         await wait(150);
@@ -165,16 +187,18 @@ export function createTour({ isStandalone, openInstall } = {}) {
     },
     {
       icon: ICON.airplay,
-      title: 'AirPlay naar je tv',
-      text: 'Kijk je op je iPhone? Tik op dit icoon en kies je Apple TV of AirPlay-tv. Beeld en geluid gaan dan samen naar je tv.',
+      title: L('AirPlay naar je tv', 'AirPlay to your TV'),
+      text: L('Kijk je op je iPhone? Tik op dit icoon en kies je Apple TV of AirPlay-tv. Beeld en geluid gaan dan samen naar je tv.',
+        'Watching on your iPhone? Tap this icon and choose your Apple TV or AirPlay TV. Picture and sound then go to your TV together.'),
       prep: async () => { window.scrollTo({ top: 0 }); demoOn(); await scrollSettled(); },
       target: () => $('btn-airplay'),
       pad: 4,
     },
     {
       icon: ICON.cast,
-      title: 'Chromecast: AirPlay voor Android',
-      text: 'Heb je een Chromecast, Google TV of een tv met Chromecast? Tik op dit icoon in Chrome en kies je tv. Op de iPhone gebruik je AirPlay.',
+      title: L('Casten: AirPlay voor Android', 'Casting: AirPlay for Android'),
+      text: L('Tik op dit icoon en kies je Chromecast, Google TV of smart-tv. Werkt in Chrome, Samsung Internet en andere Android-browsers. Op de iPhone gebruik je AirPlay.',
+        'Tap this icon and choose your Chromecast, Google TV or smart TV. Works in Chrome, Samsung Internet and other Android browsers. On iPhone you use AirPlay.'),
       prep: async () => { demoOn(); await wait(100); },
       target: () => castButton(),
       pad: 4,
@@ -183,12 +207,12 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       kind: 'card',
       finale: true,
-      title: 'Klaar! Veel kijkplezier.',
-      text: 'Tip: met het hartje zet je zenders bij je favorieten. De rondleiding vind je terug onder Instellingen.',
-      next: 'Begin met kijken',
+      title: L('Klaar! Veel kijkplezier.', 'All set! Enjoy watching.'),
+      text: L('Tip: met het hartje zet je zenders bij je favorieten. De rondleiding en de taal vind je onder Instellingen.',
+        'Tip: the heart adds channels to your favourites. The tour and the language are under Settings.'),
+      next: L('Begin met kijken', 'Start watching'),
     },
   ];
-  const counted = steps.filter((s) => s.kind !== 'card').length;
 
   // ---------- Opbouw ----------
   function build() {
@@ -238,7 +262,7 @@ export function createTour({ isStandalone, openInstall } = {}) {
 
   function dots() {
     const n = steps.slice(0, index + 1).filter((s) => s.kind !== 'card').length;
-    return `<div class="tour-progress"><span>${n} van ${counted}</span><span class="tour-dots">${
+    return `<div class="tour-progress"><span>${n} ${L('van', 'of')} ${counted}</span><span class="tour-dots">${
       Array.from({ length: counted }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>`;
   }
 
@@ -256,16 +280,16 @@ export function createTour({ isStandalone, openInstall } = {}) {
     let actions;
     if (s.finale) {
       actions = `<button class="pill primary" data-act="skip">${s.next}</button>${
-        isStandalone?.() ? '' : '<button class="pill" data-act="install">Zet Tony TV op je beginscherm</button>'}`;
+        isStandalone?.() ? '' : `<button class="pill" data-act="install">${L('Zet Tony TV op je beginscherm', 'Add Tony TV to your home screen')}</button>`}`;
     } else if (isCard) {
-      actions = `<button class="pill primary" data-act="next">${s.next}</button><button class="pill ghost" data-act="skip">Later</button>`;
+      actions = `<button class="pill primary" data-act="next">${s.next}</button><button class="pill ghost" data-act="skip">${L('Later', 'Later')}</button>`;
     } else {
-      actions = `<button class="pill ghost" data-act="back">Terug</button><button class="pill primary" data-act="next">${
-        index === steps.length - 2 ? 'Afronden' : 'Volgende'}</button>`;
+      actions = `<button class="pill ghost" data-act="back">${L('Terug', 'Back')}</button><button class="pill primary" data-act="next">${
+        index === steps.length - 2 ? L('Afronden', 'Finish') : L('Volgende', 'Next')}</button>`;
     }
     bubble.className = 'tour-bubble' + (isCard ? ' card' : '');
     bubble.innerHTML = `
-      ${isCard ? '' : '<button class="tour-x" data-act="skip" aria-label="Rondleiding overslaan">Overslaan</button>'}
+      ${isCard ? '' : `<button class="tour-x" data-act="skip" aria-label="${L('Rondleiding overslaan', 'Skip tour')}">${L('Overslaan', 'Skip')}</button>`}
       ${s.finale ? confetti() : ''}
       ${isCard ? `<div class="tour-hero">${logo}</div>` : `<div class="tour-icon">${s.icon}</div>`}
       <h3>${s.title}</h3>
@@ -349,6 +373,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
     if (running) return;
     running = true;
     index = 0;
+    steps = makeSteps();
+    counted = steps.filter((s) => s.kind !== 'card').length;
     document.body.classList.add('touring');
     build();
     go(0);

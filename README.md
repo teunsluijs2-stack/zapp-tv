@@ -1,6 +1,6 @@
 # Tony TV
 
-Een gratis web-app (PWA) voor iPhone met live tv en een tv-gids voor Nederland, het Verenigd Koninkrijk en de Verenigde Staten. Pauzeren en terugspoelen, streamen naar je tv via AirPlay of Chromecast. Het ontwerp is gebaseerd op Ziggo GO: donker thema, genummerde zenders, zappen met vegen, favorieten en een gids per zender.
+Een gratis web-app (PWA) voor iPhone en Android met live tv en een tv-gids voor Nederland, het Verenigd Koninkrijk en de Verenigde Staten, plus nieuws- en filmzenders van over de hele wereld. In het Nederlands en het Engels. Pauzeren, terugspoelen en een programma vanaf het begin kijken, streamen naar je tv via AirPlay of Chromecast. Het ontwerp is gebaseerd op Ziggo GO: donker thema, genummerde zenders, zappen met vegen, favorieten en een gids per zender.
 
 Alles in de app is gratis en legaal. Er worden geen betaalde diensten gebruikt.
 
@@ -30,13 +30,17 @@ Bij het eerste bezoek verschijnt onderin een balk "Tony TV als app". Tik je die 
 | 🇳🇱 Top 30 | De 30 grootste Nederlandse zenders met programmering. Zie hieronder wat er gratis kan. |
 | 🇬🇧 UK | 30 gratis zenders: GB News, TalkTV, talkSPORT, Sky News Weather, Bloomberg, FIFA+ ... |
 | 🇺🇸 US | 30 gratis zenders: NBC News NOW, CBS News, LiveNOW from FOX, PBS Kids, Weather Channel ... |
-| 🆓 Gratis | 18 gratis kanalen met reclame voor Nederland (Samsung TV Plus, Rakuten TV): TMF, Just For Laughs Gags, Homes Under the Hammer, Wicked Tuna, Waterbear ... |
+| 🆓 Gratis | 70 gratis kanalen met reclame (Samsung TV Plus, Rakuten TV): TMF, Just For Laughs Gags, Homes Under the Hammer, Wicked Tuna, Waterbear, History Hit ... |
+| 📰 Nieuws | 70 nieuwszenders van over de hele wereld: HLN Live, DW, Al Jazeera, euronews, Africanews, France 24, Reuters, CNN International, NBC News NOW, ABC News (Australië), CGTN, Arirang, Rai News 24 ... |
+| 🎬 Films | Ruim 40 gratis filmzenders: GREAT! movies, MovieSphere, Scares by Shudder, AMC Thrillers, Gravitas Movies, Rakuten TV-filmkanalen, MyTime Movie Network ... |
+
+Nieuws en Films komen van officiële gratis platforms en omroepen. Sommige zenders zijn alleen in bepaalde landen te zien.
 
 ### Eerste keer openen
 
-Tony TV start met een korte animatie: het logo springt aan als een oude tv. Daarna volgt bij het eerste bezoek een rondleiding van zeven stappen. Een spotlight licht steeds de echte knop in de app uit: Top 30, regio/UK/US, wat er nu op is, de gids, waarom KIJK en NLZiet een link zijn, AirPlay en Chromecast. Je kunt hem overslaan, en later terugzien via **Instellingen > Rondleiding**. Tik op het logo bovenin voor een kleine verrassing.
+Tony TV start met een korte animatie: het logo springt aan als een oude tv. Bij het eerste bezoek kies je daarna **Nederlands of English**, en volgt een rondleiding van acht stappen in die taal. Een spotlight licht steeds de echte knop in de app uit: Top 30, regio/UK/US, Gratis/Nieuws/Films, wat er nu op is, de gids, waarom KIJK en NLZiet een link zijn, AirPlay en casten. Je kunt hem overslaan, en later terugzien via **Instellingen > Rondleiding**. De taal wijzig je onder **Instellingen > Taal**. Tik op het logo bovenin voor een kleine verrassing.
 
-Onderin: **TV**, **Gids** (programmering per zender, tik op een programma voor de omschrijving), **Favorieten** en **Instellingen**.
+Onderin: **TV**, **Gids** (programmering per zender, tik op een programma voor de omschrijving, ▶ om direct naar de stream te gaan), **Favorieten** en **Instellingen**.
 
 ### Top 30: wat kun je gratis kijken?
 
@@ -53,15 +57,17 @@ Let op: SBS9 is in 2024 omgedoopt tot Viaplay TV, dus nummer 11 en 13 kunnen dez
 
 ## Functies
 
-- **Pauzeren en terugspoelen:** terugspoel-buffer (hls.js) tot 60 minuten vanaf het inschakelen. Knoppen voor -30 s en +30 s, een tijdlijn en een "Live"-knop.
+- **Pauzeren en terugspoelen:** terugspoel-buffer (hls.js) tot 60 minuten vanaf het inschakelen. Biedt de omroep zelf een terugkijkvenster, dan kun je ook daarin spoelen. Knoppen voor -30 s en +30 s, een tijdlijn en een "Live"-knop.
+- **Vanaf begin:** in de speler en bij het programma dat nu loopt in de gids. De app springt naar de start van het programma. Is dat begin niet meer beschikbaar, dan kijk je vanaf het vroegste punt en meldt de app hoeveel je mist.
 - **Tv-gids, realtime:** nu en straks bij elke zender, met een voortgangsbalk die per seconde meeloopt. Het programma wisselt automatisch op het moment dat het vorige eindigt, met een melding ("Nu op NPO 1: Journaal") en bijgewerkte info op het vergrendelscherm. Kijk je uitgesteld (gepauzeerd of teruggespoeld), dan toont de app het programma dat jij op dat moment ziet. Gidsgegevens worden elke 30 minuten en bij het openen van de app opnieuw opgehaald.
 - **Dag-overzicht per zender** in het tabblad Gids, met omschrijvingen; de NU-markering schuift vanzelf mee.
 - **Naar tv streamen:** AirPlay op iPhone en iPad. Bij AirPlay schakelt de app automatisch naar de directe stream, zodat je tv direct beeld en geluid krijgt.
-- **Chromecast (de Android-versie van AirPlay):** in Chrome op Android en in Chrome of Edge op de computer. Werkt met Chromecast, Google TV, Android TV en tv's met ingebouwde Chromecast. Tijdens het casten toont de speler "Speelt op <tv>", met pauze en stoppen; wisselen van zender gaat meteen naar de tv. Geen Chromecast gevonden of een andere browser? Dan legt de app uit wat je kunt doen, inclusief scherm casten (Smart View op Samsung).
+- **Casten (de Android-versie van AirPlay):** in Chrome op Android en in Chrome of Edge op de computer via Google Cast, met "Speelt op <tv>", pauze en stoppen; wisselen van zender gaat meteen naar de tv. In Samsung Internet en andere Android-browsers opent het cast-icoon het cast-menu van de browser zelf (Remote Playback). Werkt met Chromecast, Google TV, Android TV en tv's met ingebouwde Chromecast. Kan de browser niet casten (bijvoorbeeld Firefox), dan legt de app uit hoe het wel kan, inclusief scherm casten (Smart View op Samsung).
 - **Programma achter de zender:** in de lijst en in de speler staat het programma dat nu speelt direct achter de zendernaam, bijvoorbeeld "NPO 1 · NOS Journaal".
 - **Zappen:** vegen over het beeld, knoppen, pijltjestoetsen, vergrendelscherm.
 - **Favorieten, beeld-in-beeld, offline openen.**
 - **Eigen playlist:** M3U-link toevoegen in Instellingen.
+- **Nederlands en Engels:** de hele app, de rondleiding en de installatiehulp.
 
 ## Op je iPhone zetten (met tv-gids): GitHub Pages
 
@@ -100,6 +106,7 @@ js/player.js                    Speler: terugspoel-buffer, AirPlay, Chromecast
 js/lineup.js                    Playlists inlezen en zenders filteren
 js/top30.js                     Top 30 NL en gratis kijkroutes
 js/epg.js                       Gidsgegevens lezen in de app
+js/i18n.js                      Nederlands en Engels, taalkeuze
 js/snapshot.js                  Ingebouwde zenderlijst (fallback)
 js/vendor/hls.min.js            hls.js 1.7.5 (Apache 2.0)
 tools/build-snapshot.mjs        Zenderlijst genereren
@@ -117,7 +124,8 @@ sw.js, manifest.webmanifest, icons/   PWA
 ## Bekende beperkingen
 
 - RTL- en themazenders zijn niet gratis te kijken; de app toont alleen hun programmering.
-- Terugkijken van gemiste programma's (zoals Ziggo Replay) kan niet; wel terugspoelen binnen wat sinds het inschakelen is gebufferd. NPO Start en KIJK hebben zelf wel gratis terugkijken.
-- AirPlay schakelt over naar de directe stream; de terugspoel-buffer gaat dan niet mee.
+- Terugkijken van gemiste programma's (zoals Ziggo Replay) kan niet; wel terugspoelen en Vanaf begin binnen wat sinds het inschakelen is gebufferd, of binnen het terugkijkvenster van de omroep. NPO Start en KIJK hebben zelf wel gratis terugkijken.
+- AirPlay en casten via de browser schakelen over naar de directe stream; de terugspoel-buffer gaat dan niet mee.
+- Casten in Samsung Internet en andere browsers hangt af van de browser en de tv; niet elke combinatie ondersteunt het.
 - Losse streams en gidsbronnen kunnen tijdelijk offline zijn.
 - De gids volgt het geplande schema. Loopt een uitzending uit (bijvoorbeeld bij live sport), dan wisselt de app op het geplande tijdstip en niet op het werkelijke.

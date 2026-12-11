@@ -2,6 +2,8 @@
 // Formaat: { builtAt, channels: { <zender-key>: [[start, stop, titel, omschrijving], ...] } }
 // met start/stop in seconden (Unix-tijd).
 
+import { L, locale } from './i18n.js';
+
 const cache = new Map();
 
 export async function loadEpg(list, { force = false } = {}) {
@@ -35,14 +37,14 @@ export function nowNext(epg, key, at = nowSec()) {
   return { now, next: list[i + 1] || null, progress: (t - now.start) / (now.stop - now.start), remaining: now.stop - t };
 }
 
-export const hhmm = (sec) => new Date(sec * 1000).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+export const hhmm = (sec) => new Date(sec * 1000).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 export function dayLabel(sec) {
   const d = new Date(sec * 1000);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - today) / 86400000);
-  if (diff === 0) return 'Vandaag';
-  if (diff === 1) return 'Morgen';
-  if (diff === -1) return 'Gisteren';
-  return d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (diff === 0) return L('Vandaag', 'Today');
+  if (diff === 1) return L('Morgen', 'Tomorrow');
+  if (diff === -1) return L('Gisteren', 'Yesterday');
+  return d.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
 }

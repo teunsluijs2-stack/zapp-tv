@@ -4,8 +4,10 @@
 // kiest per land maximaal 30 zenders en laat alleen streams door die door de
 // omroep zelf of door een officieel gratis platform (FAST) worden aangeboden.
 
-export const PLAYLIST_URL = (file) =>
-  `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${file}.m3u`;
+export const PLAYLIST_URL = (file) => (file.startsWith('https://') ? file
+  : `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${file}.m3u`);
+const MOVIE_WORDS = /movie|film|cinema|kino|western|horror|thriller|cine\b|ciné/i;
+const CATEGORY = (c) => `https://raw.githubusercontent.com/iptv-org/iptv/gh-pages/categories/${c}.m3u`;
 
 export const MAX_PER_COUNTRY = 30;
 
@@ -14,15 +16,27 @@ export const COUNTRIES = [
   { code: 'uk', label: 'Verenigd Koninkrijk', flag: '🇬🇧' },
   { code: 'us', label: 'Verenigde Staten', flag: '🇺🇸' },
   // Gratis kanalen met reclame (Samsung TV Plus, Rakuten TV e.d.) voor Nederland.
-  { code: 'free', label: 'Gratis kanalen', flag: '🆓', files: ['nl_samsung', 'be_samsung', 'nl'] },
+  { code: 'free', label: 'Gratis kanalen', flag: '🆓', max: 70,
+    files: ['nl_samsung', 'be_samsung', 'nl', 'de_samsung', 'uk_samsung', 'uk_rakuten'] },
+  // Nieuwszenders van over de hele wereld en gratis filmzenders.
+  { code: 'news', label: 'Nieuws', flag: '📰', max: 70, files: [CATEGORY('news')] },
+  { code: 'movies', label: 'Films', flag: '🎬', max: 70,
+    files: [CATEGORY('movies'), ...['us_samsung', 'us_vizio', 'us_tubi', 'us_roku', 'us_xumo',
+      'uk_samsung', 'au_samsung', 'de_rakuten'].map((file) => ({ file, match: MOVIE_WORDS }))] },
 ];
 
-export const playlistFiles = (country) => country.files || [country.code];
+// Een bron is een bestandsnaam, een volledige URL, of { file, match } om alleen
+// zenders met een passende naam te nemen.
+export const playlistFiles = (country) => (country.files || [country.code]).map((f) => (typeof f === 'string' ? { file: f } : f));
 
 /** Haalt en combineert alle playlists van een lijst. `getText(url)` levert tekst. */
 export async function fetchEntries(country, getText) {
-  const parts = await Promise.all(playlistFiles(country).map((f) => getText(PLAYLIST_URL(f))));
-  return parts.flatMap(parseM3U);
+  const parts = await Promise.allSettled(playlistFiles(country).map(async ({ file, match }) => {
+    const entries = parseM3U(await getText(PLAYLIST_URL(file)));
+    return match ? entries.filter((e) => match.test(e.title)) : entries;
+  }));
+  if (parts.every((p) => p.status === 'rejected')) throw parts[0].reason;
+  return parts.flatMap((p) => (p.status === 'fulfilled' ? p.value : []));
 }
 
 // Redactionele volgorde per land. Een item is een tvg-id zonder feed
@@ -56,12 +70,30 @@ export const PRIORITY = {
     'TMF', 'INFAST', 'Qmusic', 'DanceTelevision', 'JustforLaughsGags', 'FailArmy',
     'HomesUnderHammer', 'StrongmanChampionsLeague', 'TennisChannel',
   ],
+  // Officiële nieuwszenders, verspreid over de wereld.
+  news: [
+    'HLNLive', 'DW.de@English', 'AlJazeera.qa@English', 'EuronewsFrench', 'EuronewsItalian',
+    'EuronewsGreek', 'EuronewsHungarian', 'AfricanewsEnglish', 'AfricanewsFrench',
+    'France24.fr@Spanish', 'France24.fr@Arabic', 'ReutersTV', 'CNNInternational.us@Europe',
+    'GBNews', 'CNBCUK', 'BloombergTV.us@Europe', 'NBCNewsNOW', 'ABCNewsLive1', 'CBSNewsNewYork',
+    'LiveNOWfromFOX', 'ScrippsNews', 'NewsmaxTV', 'News12NewYork', 'CBCNewsNetwork', 'IciRDI',
+    'CityNewsToronto', 'ABCNews.au@Sydney', 'CGTN', 'ArirangUN', 'KTV', 'i24NEWSEnglishWorld',
+    'AlArabiyaEnglish', 'SkyNewsArabia.ae@HD', 'AsharqNews', 'RaiNews24.it@SD', 'RTSInfo',
+    '24Horas.es', 'ERTNews', 'Digi24', 'ExpressenTV', 'MTVUutiset', 'DW.de@Espanol',
+    'DW.de@Arabic', 'CGTNFrench', 'CGTNSpanish', 'AlJazeera.qa@Arabic', 'CNNenEspanol',
+    'EstrellaNews', 'NewsmaxSpanish', 'Newsmax2', 'SalemNewsChannel', 'YahooFinance',
+  ],
+  movies: [
+    'GREATmovies', 'MovieSphere', 'ScaresbyShudder', 'AMCThrillers', 'GravitasMovies',
+    'MyTimeMovieNetwork', 'FilmRise', 'FilmRiseClassicTV', 'Cinevault', 'RakutenTVActionMovies',
+    'RakutenTVComedyMovies', 'RakutenTVDramaMovies', 'RakutenTVFamilyMovies',
+  ],
 };
 
 // Hosts van officiële gratis platforms. Alleen deze worden gebruikt om een
 // land aan te vullen tot 30 zenders.
 const PLATFORM_HOSTS = [
-  /\.amagi\.tv$/, /\.wurl\.com$/, /\.wurl\.tv$/, /\.transmit\.live$/, /\.lls\.pbs\.org$/,
+  /\.amagi\.tv$/, /\.mediatailor\.[a-z0-9-]+\.amazonaws\.com$/, /\.wurl\.com$/, /\.wurl\.tv$/, /\.transmit\.live$/, /\.lls\.pbs\.org$/,
   /(^|\.)pbskids\.org$/, /\.delivery\.roku\.com$/, /\.fast\.nbcuni\.com$/,
   /\.fast\.rakuten\.tv$/, /(^|\.)bloomberg\.com$/,
 ];
@@ -72,6 +104,11 @@ const BLOCKED_HOSTS = [
   /smartplaytv\.in$/, /stmify\.com$/, /cdn-redge\.media$/, /tvnow247/,
   /usnlive\.com$/, /cammonitorplus\.net$/, /protv\.ro$/, /\.lol$/, /rundle\.tv$/,
   /antik\.sk$/, /bhtelecom\.ba$/,
+  // Doorgeefluiken en herstreams van derden (ook in de nieuws- en filmlijsten).
+  /(^|\.)jmp2\.uk$/, /(^|\.)freem3u\.xyz$/, /pishow\.tv$/, /protokolldns\.xyz$/,
+  /duckdns\.org$/, /bozztv\.com$/, /mjunoon\.tv$/, /tamashaweb\.com$/, /ottlive\.co\.in$/,
+  /legitpro\.co\.in$/, /livelegitpro\.in$/, /tangotv\.in$/, /free\.hr$/, /bitred\.cl$/,
+  /^raw\.githubusercontent\.com$/, /^github\.com$/, /rumble\.com$/, /playontv\.in$/,
 ];
 
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
@@ -84,6 +121,7 @@ export function isAllowedUrl(url) {
   if (!url.startsWith('https://')) return false; // http faalt op een https-pagina
   const host = hostOf(url);
   if (!host || IPV4.test(host)) return false;
+  if (/\.mpd(\?|$)/.test(url)) return false; // DASH speelt niet via hls.js
   return !BLOCKED_HOSTS.some((r) => r.test(host));
 }
 
@@ -133,7 +171,7 @@ function matchesKey(id, key) {
  * Kiest maximaal `max` zenders: eerst de redactionele lijst (elke officieel
  * ogende host), daarna aanvulling uitsluitend van officiële FAST-platforms.
  */
-export function selectLineup(cc, entries, max = MAX_PER_COUNTRY) {
+export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code === cc)?.max || MAX_PER_COUNTRY) {
   const usable = entries
     .filter((e) => !e.needsHeaders && isAllowedUrl(e.url))
     .map((e) => ({ ...e, ...cleanName(e.title) }))

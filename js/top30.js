@@ -28,7 +28,7 @@ export const NL_TOP30 = [
   { name: 'NPO 3', app: 'npo', aliases: ['NPO3', 'Nederland 3', 'NPO Zapp'] },
   { name: 'RTL 5', app: 'rtl', aliases: ['RTL5'] },
   { name: 'RTL 7', app: 'rtl', aliases: ['RTL7'] },
-  { name: 'Veronica', app: 'talpa', aliases: ['Veronica TV', 'Veronica/Disney XD'] },
+  { name: 'Veronica', app: 'talpa', aliases: ['Veronica TV', 'Veronica/Disney XD', 'Veronica / Disney Jr.'] },
   { name: 'Net5', app: 'talpa', aliases: ['Net 5', 'NET5'] },
   { name: 'RTL 8', app: 'rtl', aliases: ['RTL8'] },
   { name: 'SBS9', app: 'talpa', aliases: ['SBS 9'] },
@@ -48,7 +48,7 @@ export const NL_TOP30 = [
   { name: 'NPO 2 Extra', app: 'npo', aliases: ['NPO2 Extra'] },
   { name: 'NPO Politiek en Nieuws', app: 'npo', aliases: ['NPO Politiek', 'NPO Nieuws'] },
   { name: 'ESPN 1', app: 'pakket', aliases: ['ESPN', 'ESPN NL'] },
-  { name: 'Ziggo Sport', app: 'pakket', aliases: ['Ziggo Sport Select'] },
+  { name: 'Ziggo Sport', app: 'pakket', aliases: ['Ziggo Sport 1', 'Ziggo Sport Select'] },
   { name: 'Eurosport 1', app: 'pakket', aliases: ['Eurosport', 'Eurosport 1 NL'] },
   { name: 'AT5', app: 'pakket', aliases: [], freeId: 'AT5' },
 ];

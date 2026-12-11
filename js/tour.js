@@ -25,9 +25,8 @@ function clickNav(view) {
   document.querySelector(`.nav-btn[data-view="${view}"]`)?.click();
 }
 
-function clickTab(index) {
-  document.querySelectorAll('#country-tabs .tab')[index]?.click();
-}
+const tab = (code) => document.querySelector(`#country-tabs .tab[data-code="${code}"]`);
+function clickTab(code) { tab(code)?.click(); }
 
 // Zorgt dat een element zichtbaar is onder de vaste speler en boven de onderbalk.
 async function bringIntoView(el, room = 230) {
@@ -104,8 +103,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
       icon: ICON.tv,
       title: 'Top 30',
       text: 'De 30 bekendste Nederlandse zenders, van NPO 1 tot Ziggo Sport. Tik op een zender om te kijken.',
-      prep: async () => { clickNav('tv'); clickTab(0); window.scrollTo({ top: 0 }); await wait(150); },
-      target: () => document.querySelectorAll('#country-tabs .tab')[0],
+      prep: async () => { clickNav('tv'); clickTab('top'); window.scrollTo({ top: 0 }); await wait(150); },
+      target: () => tab('top'),
     },
     {
       icon: ICON.globe,
@@ -113,11 +112,11 @@ export function createTour({ isStandalone, openInstall } = {}) {
       text: 'Lokale zenders zoals AT5 en NH, en gratis zenders uit Engeland en Amerika. Die spelen direct hier in de app.',
       prep: async () => {
         const tabs = $('country-tabs');
-        const us = tabs.querySelectorAll('.tab')[3];
+        const us = tab('us');
         if (us) tabs.scrollTo({ left: Math.max(0, us.offsetLeft + us.offsetWidth - tabs.clientWidth + 16), behavior: reduced() ? 'auto' : 'smooth' });
         await wait(350);
       },
-      target: () => [...document.querySelectorAll('#country-tabs .tab')].slice(1, 4),
+      target: () => [tab('nl'), tab('uk'), tab('us')],
       after: () => $('country-tabs').scrollTo({ left: 0 }),
     },
     {
@@ -156,7 +155,7 @@ export function createTour({ isStandalone, openInstall } = {}) {
       extra: `<div class="tour-mock"><span class="pill primary">Terugkijken in KIJK</span><span class="pill">Live in NLZiet (proef)</span></div>
         <p class="tour-small">KIJK is gratis. NLZiet heeft een gratis proefperiode. NPO werkt net zo, via de gratis NPO Start-app.</p>`,
       prep: async () => {
-        clickNav('tv'); clickTab(0);
+        clickNav('tv'); clickTab('top');
         await wait(150);
         window.scrollTo({ top: 0 });
         await scrollSettled();
@@ -174,8 +173,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
     },
     {
       icon: ICON.cast,
-      title: 'Chromecast',
-      text: 'Heb je een Chromecast of Google TV? Tik op dit icoon in Chrome op Android of op je computer. Op de iPhone gebruik je AirPlay.',
+      title: 'Chromecast: AirPlay voor Android',
+      text: 'Heb je een Chromecast, Google TV of een tv met Chromecast? Tik op dit icoon in Chrome en kies je tv. Op de iPhone gebruik je AirPlay.',
       prep: async () => { demoOn(); await wait(100); },
       target: () => castButton(),
       pad: 4,

@@ -223,36 +223,79 @@ export class Player extends EventTarget {
 
 // Chromecast via de Google Cast Web Sender SDK. Die werkt in Chrome (Android,
 // desktop), niet in Safari op iPhone. Daar gebruik je AirPlay.
-export function setupCast(onReady) {
-  const isChrome = /Chrome|CriOS/.test(navigator.userAgent) && !/iPhone|iPad|iPod/.test(navigator.userAgent);
-  if (!isChrome) return;
+// Google Cast: de Android-tegenhanger van AirPlay (Chromecast, Google TV, Android TV
+// en tv's met ingebouwde Chromecast). Werkt in Chrome en Edge op Android en de computer.
+// Geeft direct een object terug; `status` wordt 'ready' zodra de Cast-bibliotheek geladen is,
+// of 'unsupported' als deze browser geen Cast kent.
+export function setupCast() {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const listeners = new Set();
+  const api = {
+    status: ios ? 'ios' : 'loading',
+    connected: false,
+    deviceName: '',
+    onChange(cb) { listeners.add(cb); },
+    request() { return Promise.reject(new Error('unsupported')); },
+    stop() {},
+    cast() {},
+    togglePause() {},
+    hasDevices() { return false; },
+  };
+  const emit = () => listeners.forEach((cb) => cb(api));
+  if (ios) return api;
+  // Alleen Chromium-browsers ondersteunen de Cast-bibliotheek (Samsung Internet, Firefox en Opera niet).
+  const chromium = /Chrome\//.test(ua) && !/SamsungBrowser|Firefox|OPR\/|YaBrowser/.test(ua);
+  if (!chromium) { api.status = 'unsupported'; return api; }
+
+  const fail = setTimeout(() => { if (api.status === 'loading') { api.status = 'unsupported'; emit(); } }, 10000);
   window.__onGCastApiAvailable = (ok) => {
-    if (!ok) return;
+    clearTimeout(fail);
+    if (!ok) { api.status = 'unsupported'; emit(); return; }
     const ctx = cast.framework.CastContext.getInstance();
     ctx.setOptions({
       receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
       autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
     });
-    onReady({
+    const player = new cast.framework.RemotePlayer();
+    const controller = new cast.framework.RemotePlayerController(player);
+    const update = () => {
+      const session = ctx.getCurrentSession();
+      const connected = !!session && ctx.getCastState() === cast.framework.CastState.CONNECTED;
+      const name = connected ? (session.getCastDevice()?.friendlyName || 'je tv') : '';
+      if (connected !== api.connected || name !== api.deviceName) {
+        api.connected = connected;
+        api.deviceName = name;
+        emit();
+      }
+    };
+    Object.assign(api, {
+      status: 'ready',
+      hasDevices: () => ctx.getCastState() !== cast.framework.CastState.NO_DEVICES_AVAILABLE,
+      request: () => ctx.requestSession(),
+      stop: () => ctx.endCurrentSession(true),
+      togglePause: () => controller.playOrPause(),
+      isPaused: () => player.isPaused,
       cast(channel) {
         const session = ctx.getCurrentSession();
-        if (!session || !channel?.urls?.length) return;
+        if (!session || !channel?.urls?.length) return Promise.resolve(false);
         const info = new chrome.cast.media.MediaInfo(channel.urls[0], 'application/x-mpegURL');
         info.streamType = chrome.cast.media.StreamType.LIVE;
         info.metadata = new chrome.cast.media.GenericMediaMetadata();
         info.metadata.title = channel.name;
         if (channel.logo) info.metadata.images = [new chrome.cast.Image(channel.logo)];
-        session.loadMedia(new chrome.cast.media.LoadRequest(info)).catch(() => {});
-      },
-      onSession(cb) {
-        ctx.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED, (e) => {
-          if (e.sessionState === cast.framework.SessionState.SESSION_STARTED ||
-              e.sessionState === cast.framework.SessionState.SESSION_RESUMED) cb();
-        });
+        return session.loadMedia(new chrome.cast.media.LoadRequest(info)).then(() => true, () => false);
       },
     });
+    ctx.addEventListener(cast.framework.CastContextEventType.CAST_STATE_CHANGED, update);
+    ctx.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED, update);
+    controller.addEventListener(cast.framework.RemotePlayerEventType.IS_PAUSED_CHANGED, emit);
+    emit();
+    update();
   };
   const s = document.createElement('script');
   s.src = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+  s.onerror = () => { clearTimeout(fail); api.status = 'unsupported'; emit(); };
   document.head.appendChild(s);
+  return api;
 }

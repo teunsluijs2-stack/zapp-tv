@@ -34,8 +34,9 @@ let castApi = null;
 // ---------- Zenderdata ----------
 
 function tabs() {
-  const t = [{ code: 'top', label: '🇳🇱 Top 30' }];
-  t.push(...COUNTRIES.map((c) => ({ code: c.code, label: `${c.flag} ${{ nl: 'NL regio', free: 'Gratis' }[c.code] || c.code.toUpperCase()}` })));
+  const t = COUNTRIES.map((c) => ({ code: c.code, label: `${c.flag} ${{ nl: 'NL regio', free: 'Gratis' }[c.code] || c.code.toUpperCase()}` }));
+  // Top 30 als tweede tabblad, na NL regio.
+  t.splice(1, 0, { code: 'top', label: '🇳🇱 Top 30' });
   if (state.lineups.own?.length) t.push({ code: 'own', label: '★ Eigen' });
   return t;
 }
@@ -129,6 +130,7 @@ function renderTabs() {
     b.className = 'tab' + (t.code === state.country ? ' active' : '');
     b.textContent = t.label;
     b.setAttribute('role', 'tab');
+    b.dataset.code = t.code;
     b.onclick = () => { state.country = t.code; store.set('country', t.code); render(); };
     nav.appendChild(b);
   }
@@ -354,6 +356,86 @@ function render() {
   renderList();
 }
 
+// ---------- Casten naar tv (Google Cast, de Android-versie van AirPlay) ----------
+
+const CAST_TIPS = `
+  <li><strong>Zelfde wifi</strong><span>Je telefoon en je Chromecast of tv moeten op hetzelfde wifi-netwerk zitten.</span></li>
+  <li><strong>Tv zonder Chromecast?</strong><span>Samsung: veeg omlaag en tik op <b>Smart View</b>. Andere Android-telefoons: snelle instellingen, <b>Scherm casten</b>. Je hele scherm gaat dan naar de tv.</span></li>`;
+
+function castSheet(kind) {
+  const android = /Android/.test(navigator.userAgent);
+  const body = $('cast-body');
+  if (kind === 'connected') {
+    body.innerHTML = `<p class="install-lead">Tony TV speelt op <strong></strong>. Kies een zender in de lijst om te wisselen.</p>
+      <button class="pill primary sheet-btn" data-stop>Stoppen met casten</button>`;
+    body.querySelector('strong').textContent = castApi.deviceName || 'je tv';
+  } else if (kind === 'loading') {
+    body.innerHTML = '<p class="install-lead">Even geduld, Tony TV zoekt naar je Chromecast. Probeer het over een paar seconden opnieuw.</p>';
+  } else if (kind === 'nodevices') {
+    body.innerHTML = `<p class="install-lead">Er is geen Chromecast of Google TV gevonden.</p><ul class="cast-tips">${CAST_TIPS}</ul>`;
+  } else {
+    const intent = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+    body.innerHTML = `<p class="install-lead">Casten naar een Chromecast of Google TV werkt in <strong>Chrome</strong>${android ? '' : ' of Edge'}.</p>
+      ${android ? `<a class="pill primary sheet-btn" href="${intent}">Open in Chrome</a>` : ''}
+      <ul class="cast-tips" style="margin-top:12px">${android ? CAST_TIPS : '<li><strong>Op de computer</strong><span>Open Tony TV in Chrome of Edge en tik op het cast-icoon.</span></li>'}</ul>`;
+  }
+  body.querySelector('[data-stop]')?.addEventListener('click', () => { castApi.stop(); $('cast-sheet').hidden = true; });
+  $('cast-sheet').hidden = false;
+}
+
+function castTo(c) {
+  if (!c?.urls?.length) return;
+  castApi.cast(c).then((ok) => { if (!ok) toast(`${c.name} kan niet naar je tv. Probeer een andere zender.`); });
+}
+
+function renderCast() {
+  if (!castApi) return;
+  const on = castApi.connected;
+  $('btn-cast').classList.toggle('on', on);
+  $('cast-overlay').hidden = !on || !state.current || !!state.current.external;
+  $('cast-device').textContent = castApi.deviceName || 'je tv';
+  $('cast-channel').textContent = state.current ? `${state.current.number} · ${state.current.name}` : '';
+  $('cast-pause').textContent = castApi.isPaused?.() ? 'Verder' : 'Pauze';
+}
+
+function setupCasting() {
+  castApi = setupCast();
+  if (castApi.status === 'ios') return; // op iPhone en iPad is AirPlay de weg naar de tv
+  $('btn-cast').hidden = false;
+  let wasConnected = false;
+  castApi.onChange(() => {
+    if (castApi.connected && !wasConnected) {
+      // Niet tegelijk op telefoon en tv: lokaal stoppen en de zender naar de tv sturen.
+      player.stop();
+      $('spinner').hidden = true;
+      if (state.current?.urls?.length) {
+        castTo(state.current); // het vak 'Speelt op ...' in de speler laat zien dat het gelukt is
+      } else {
+        toast(`Verbonden met ${castApi.deviceName}. Kies een zender.`);
+      }
+    } else if (!castApi.connected && wasConnected) {
+      toast('Casten gestopt. Je kijkt weer op dit scherm.');
+      if (state.current?.urls?.length && !state.current.external) player.play(state.current);
+    }
+    wasConnected = castApi.connected;
+    renderCast();
+  });
+  $('btn-cast').onclick = async () => {
+    if (castApi.connected) { castSheet('connected'); return; }
+    if (castApi.status !== 'ready') { castSheet(castApi.status); return; }
+    try {
+      await castApi.request();
+    } catch (e) {
+      const code = typeof e === 'string' ? e : e?.code;
+      if (code !== 'cancel') castSheet('nodevices');
+    }
+  };
+  $('cast-stop').onclick = () => castApi.stop();
+  $('cast-pause').onclick = () => { castApi.togglePause(); setTimeout(renderCast, 300); };
+  $('cast-close').onclick = () => { $('cast-sheet').hidden = true; };
+  $('cast-sheet').addEventListener('click', (e) => { if (e.target === $('cast-sheet')) $('cast-sheet').hidden = true; });
+}
+
 // ---------- Afspelen ----------
 
 function tune(c) {
@@ -367,8 +449,9 @@ function tune(c) {
   $('osd-number').textContent = c.number;
   $('osd-name').textContent = c.name;
   $('btn-fav').classList.toggle('on', state.favorites.has(favKey(c)));
-  player.play(c);
-  if (castApi) castApi.cast(c);
+  // Wordt er gecast, dan gaat de nieuwe zender naar de tv in plaats van naar de telefoon.
+  if (castApi?.connected) castTo(c); else player.play(c);
+  renderCast();
   showOsd();
   renderList();
   updateLive();
@@ -377,6 +460,7 @@ function tune(c) {
 // Beveiligde zender: niet afspeelbaar in Tony TV, wel via de officiële app.
 function showExternal(c) {
   player.stop();
+  if (castApi?.connected) toast(`${c.name} kan niet naar je tv; open de officiële app en cast vanuit daar.`);
   $('spinner').hidden = true;
   $('osd').hidden = true;
   const ph = $('placeholder');
@@ -524,15 +608,7 @@ function bind() {
     $('btn-airplay').onclick = () => player.airplay();
   }
 
-  setupCast((api) => {
-    castApi = api;
-    $('btn-cast').hidden = false;
-    api.onSession(() => {
-      if (!state.current?.urls?.length) return;
-      video.pause(); // niet tegelijk op telefoon en tv
-      api.cast(state.current);
-    });
-  });
+  setupCasting();
 
   player.addEventListener('loading', () => ($('spinner').hidden = false));
   player.addEventListener('playing', () => ($('spinner').hidden = true));

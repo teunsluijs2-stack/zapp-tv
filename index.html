@@ -40,6 +40,15 @@
         <p>Kies een zender om te kijken</p>
       </div>
       <div id="spinner" class="spinner" hidden></div>
+      <div id="cast-overlay" class="cast-overlay" hidden>
+        <div class="cast-ico"><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></div>
+        <p class="cast-to">Speelt op <strong id="cast-device">je tv</strong></p>
+        <p id="cast-channel" class="cast-channel"></p>
+        <div class="cast-actions">
+          <button id="cast-pause" class="pill">Pauze</button>
+          <button id="cast-stop" class="pill primary">Stoppen met casten</button>
+        </div>
+      </div>
       <div id="osd" class="osd" hidden>
         <div class="osd-top">
           <span id="osd-number" class="osd-number"></span>
@@ -47,7 +56,7 @@
           <span id="osd-badge" class="badge live">LIVE</span>
           <div class="osd-actions">
             <button id="btn-airplay" class="icon-btn" aria-label="AirPlay naar tv" hidden><svg viewBox="0 0 24 24"><path d="M5 17H3V5h18v12h-2M7 21h10l-5-6z"/></svg></button>
-            <google-cast-launcher id="btn-cast" class="cast-btn" hidden></google-cast-launcher>
+            <button id="btn-cast" class="icon-btn" aria-label="Casten naar tv (Chromecast)" hidden><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></button>
             <button id="btn-cast-demo" class="icon-btn" aria-hidden="true" tabindex="-1" hidden><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></button>
             <button id="btn-pip" class="icon-btn" aria-label="Beeld-in-beeld" hidden><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 12h7v5h-7z"/></svg></button>
             <button id="btn-fav" class="icon-btn" aria-label="Favoriet"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
@@ -138,6 +147,16 @@
       </div>
       <div id="install-body"></div>
       <button id="install-close" class="pill sheet-close">Sluiten</button>
+    </div>
+  </div>
+  <div id="cast-sheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cast-title">
+      <div class="sheet-head">
+        <span class="tour-icon cast-head"><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></span>
+        <div><h2 id="cast-title">Naar je tv casten</h2><small>De Android-versie van AirPlay</small></div>
+      </div>
+      <div id="cast-body"></div>
+      <button id="cast-close" class="pill sheet-close">Sluiten</button>
     </div>
   </div>
   <div id="install-pointer" class="install-pointer" hidden aria-hidden="true">

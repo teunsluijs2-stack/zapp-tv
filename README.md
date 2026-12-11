@@ -26,8 +26,8 @@ Bij het eerste bezoek verschijnt onderin een balk "Tony TV als app". Tik je die 
 
 | Tabblad | Inhoud |
 |---|---|
-| 🇳🇱 Top 30 | De 30 grootste Nederlandse zenders met programmering. Zie hieronder wat er gratis kan. |
 | 🇳🇱 NL regio | 30 regionale en lokale omroepen, Tweede Kamer, TMF, Qmusic. Spelen direct. |
+| 🇳🇱 Top 30 | De 30 grootste Nederlandse zenders met programmering. Zie hieronder wat er gratis kan. |
 | 🇬🇧 UK | 30 gratis zenders: GB News, TalkTV, talkSPORT, Sky News Weather, Bloomberg, FIFA+ ... |
 | 🇺🇸 US | 30 gratis zenders: NBC News NOW, CBS News, LiveNOW from FOX, PBS Kids, Weather Channel ... |
 | 🆓 Gratis | 18 gratis kanalen met reclame voor Nederland (Samsung TV Plus, Rakuten TV): TMF, Just For Laughs Gags, Homes Under the Hammer, Wicked Tuna, Waterbear ... |
@@ -56,7 +56,8 @@ Let op: SBS9 is in 2024 omgedoopt tot Viaplay TV, dus nummer 11 en 13 kunnen dez
 - **Pauzeren en terugspoelen:** terugspoel-buffer (hls.js) tot 60 minuten vanaf het inschakelen. Knoppen voor -30 s en +30 s, een tijdlijn en een "Live"-knop.
 - **Tv-gids, realtime:** nu en straks bij elke zender, met een voortgangsbalk die per seconde meeloopt. Het programma wisselt automatisch op het moment dat het vorige eindigt, met een melding ("Nu op NPO 1: Journaal") en bijgewerkte info op het vergrendelscherm. Kijk je uitgesteld (gepauzeerd of teruggespoeld), dan toont de app het programma dat jij op dat moment ziet. Gidsgegevens worden elke 30 minuten en bij het openen van de app opnieuw opgehaald.
 - **Dag-overzicht per zender** in het tabblad Gids, met omschrijvingen; de NU-markering schuift vanzelf mee.
-- **Naar tv streamen:** AirPlay (iPhone) en Chromecast (Chrome op Android of computer). Bij AirPlay schakelt de app automatisch naar de directe stream, zodat je tv direct beeld en geluid krijgt.
+- **Naar tv streamen:** AirPlay op iPhone en iPad. Bij AirPlay schakelt de app automatisch naar de directe stream, zodat je tv direct beeld en geluid krijgt.
+- **Chromecast (de Android-versie van AirPlay):** in Chrome op Android en in Chrome of Edge op de computer. Werkt met Chromecast, Google TV, Android TV en tv's met ingebouwde Chromecast. Tijdens het casten toont de speler "Speelt op <tv>", met pauze en stoppen; wisselen van zender gaat meteen naar de tv. Geen Chromecast gevonden of een andere browser? Dan legt de app uit wat je kunt doen, inclusief scherm casten (Smart View op Samsung).
 - **Programma achter de zender:** in de lijst en in de speler staat het programma dat nu speelt direct achter de zendernaam, bijvoorbeeld "NPO 1 · NOS Journaal".
 - **Zappen:** vegen over het beeld, knoppen, pijltjestoetsen, vergrendelscherm.
 - **Favorieten, beeld-in-beeld, offline openen.**

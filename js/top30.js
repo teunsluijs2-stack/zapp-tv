@@ -27,15 +27,15 @@ const ROUTES = { npo: ['npo'], talpa: ['kijk', 'nlziet'], rtl: [], pakket: [] };
 export const NL_TOP30 = [
   { name: 'NPO 1', app: 'npo', live: 'npo1', aliases: ['NPO1', 'Nederland 1'] },
   { name: 'RTL 4', app: 'rtl', aliases: ['RTL4'] },
-  { name: 'SBS6', app: 'talpa', aliases: ['SBS 6'] },
+  { name: 'SBS6', app: 'talpa', slug: 'sbs6', aliases: ['SBS 6'] },
   { name: 'NPO 2', app: 'npo', live: 'npo2', aliases: ['NPO2', 'Nederland 2'] },
   { name: 'NPO 3', app: 'npo', live: 'npo3', aliases: ['NPO3', 'Nederland 3', 'NPO Zapp'] },
   { name: 'RTL 5', app: 'rtl', aliases: ['RTL5'] },
   { name: 'RTL 7', app: 'rtl', aliases: ['RTL7'] },
-  { name: 'Veronica', app: 'talpa', aliases: ['Veronica TV', 'Veronica/Disney XD', 'Veronica / Disney Jr.'] },
-  { name: 'Net5', app: 'talpa', aliases: ['Net 5', 'NET5'] },
+  { name: 'Veronica', app: 'talpa', slug: 'veronica', aliases: ['Veronica TV', 'Veronica/Disney XD', 'Veronica / Disney Jr.'] },
+  { name: 'Net5', app: 'talpa', slug: 'net5', aliases: ['Net 5', 'NET5'] },
   { name: 'RTL 8', app: 'rtl', aliases: ['RTL8'] },
-  { name: 'SBS9', app: 'talpa', aliases: ['SBS 9'] },
+  { name: 'SBS9', app: 'talpa', slug: 'sbs9', aliases: ['SBS 9'] },
   { name: 'RTL Z', app: 'rtl', aliases: ['RTLZ'] },
   { name: 'Viaplay TV', app: 'talpa', aliases: ['ViaplayTV'] },
   { name: 'STAR Channel', app: 'pakket', aliases: ['Star Channel NL', 'Fox'] },
@@ -89,9 +89,12 @@ export function buildTop30(own = [], regional = []) {
     }
     // NPO: direct naar de live-pagina van deze zender (npo.nl/start/live/<zender>),
     // zodat je alleen nog op afspelen hoeft te tikken.
-    const apps = ROUTES[t.app].map((r) => (r === 'npo' && t.live
-      ? { ...APPS.npo, url: `https://npo.nl/start/live/${t.live}` }
-      : APPS[r]));
+    const apps = ROUTES[t.app].map((r) => {
+      if (r === 'npo' && t.live) return { ...APPS.npo, url: `https://npo.nl/start/live/${t.live}` };
+      if (r === 'kijk' && t.slug) return { ...APPS.kijk, url: `https://www.kijk.nl/${t.slug}` };
+      if (r === 'nlziet' && t.slug) return { ...APPS.nlziet, url: `https://www.nlziet.nl/nl/zender/${t.slug}/` };
+      return APPS[r];
+    });
     return { ...base, urls: [], external: apps, aliases: t.aliases };
   });
 }

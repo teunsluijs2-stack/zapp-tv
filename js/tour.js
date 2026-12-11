@@ -197,8 +197,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       icon: ICON.cast,
       title: L('Casten: AirPlay voor Android', 'Casting: AirPlay for Android'),
-      text: L('Tik op dit icoon en kies je Chromecast, Google TV of smart-tv. Werkt in Chrome, Samsung Internet en andere Android-browsers. Op de iPhone gebruik je AirPlay.',
-        'Tap this icon and choose your Chromecast, Google TV or smart TV. Works in Chrome, Samsung Internet and other Android browsers. On iPhone you use AirPlay.'),
+      text: L('Tik op dit icoon. Heb je een Chromecast of Google TV, dan kies je die direct. Voor elke andere smart-tv (Samsung, LG, Philips) opent de zender in een gratis cast-app. Op de iPhone gebruik je AirPlay.',
+        'Tap this icon. If you have a Chromecast or Google TV, you pick it right away. For any other smart TV (Samsung, LG, Philips) the channel opens in a free cast app. On iPhone you use AirPlay.'),
       prep: async () => { demoOn(); await wait(100); },
       target: () => castButton(),
       pad: 4,

@@ -62,7 +62,7 @@ Let op: SBS9 is in 2024 omgedoopt tot Viaplay TV, dus nummer 11 en 13 kunnen dez
 - **Tv-gids, realtime:** nu en straks bij elke zender, met een voortgangsbalk die per seconde meeloopt. Het programma wisselt automatisch op het moment dat het vorige eindigt, met een melding ("Nu op NPO 1: Journaal") en bijgewerkte info op het vergrendelscherm. Kijk je uitgesteld (gepauzeerd of teruggespoeld), dan toont de app het programma dat jij op dat moment ziet. Gidsgegevens worden elke 30 minuten en bij het openen van de app opnieuw opgehaald.
 - **Dag-overzicht per zender** in het tabblad Gids, met omschrijvingen; de NU-markering schuift vanzelf mee.
 - **Naar tv streamen:** AirPlay op iPhone en iPad. Bij AirPlay schakelt de app automatisch naar de directe stream, zodat je tv direct beeld en geluid krijgt.
-- **Casten (de Android-versie van AirPlay):** in Chrome op Android en in Chrome of Edge op de computer via Google Cast, met "Speelt op <tv>", pauze en stoppen; wisselen van zender gaat meteen naar de tv. In Samsung Internet en andere Android-browsers opent het cast-icoon het cast-menu van de browser zelf (Remote Playback). Werkt met Chromecast, Google TV, Android TV en tv's met ingebouwde Chromecast. Kan de browser niet casten (bijvoorbeeld Firefox), dan legt de app uit hoe het wel kan, inclusief scherm casten (Smart View op Samsung).
+- **Casten (de Android-versie van AirPlay):** in Chrome op Android en in Chrome of Edge op de computer via Google Cast, met "Speelt op <tv>", pauze en stoppen; wisselen van zender gaat meteen naar de tv. Op Android gaat het cast-icoon direct naar het Chromecast-menu als er een Chromecast of Google TV op het wifi-netwerk is. Anders toont het een keuze: **elke smart-tv** (de zender opent via een Android-intent in een gratis cast-app zoals Web Video Caster, die ook Samsung, LG, Philips, Sony, Fire TV en Roku vindt; zonder zo'n app opent de Play Store), Chromecast zoeken (Google Cast of het cast-menu van de browser) of het scherm spiegelen (Smart View op Samsung). AirPlay zelf bestaat alleen op Apple-apparaten.
 - **Programma achter de zender:** in de lijst en in de speler staat het programma dat nu speelt direct achter de zendernaam, bijvoorbeeld "NPO 1 · NOS Journaal".
 - **Zappen:** vegen over het beeld, knoppen, pijltjestoetsen, vergrendelscherm.
 - **Favorieten, beeld-in-beeld, offline openen.**
@@ -139,6 +139,7 @@ python3 tools/build-logos.py /tmp/tv-logos
 - RTL- en themazenders zijn niet gratis te kijken; de app toont alleen hun programmering.
 - Terugkijken van gemiste programma's (zoals Ziggo Replay) kan niet; wel terugspoelen en Vanaf begin binnen wat sinds het inschakelen is gebufferd, of binnen het terugkijkvenster van de omroep. NPO Start en KIJK hebben zelf wel gratis terugkijken.
 - AirPlay en casten via de browser schakelen over naar de directe stream; de terugspoel-buffer gaat dan niet mee.
-- Casten in Samsung Internet en andere browsers hangt af van de browser en de tv; niet elke combinatie ondersteunt het.
+- Casten in Samsung Internet en andere browsers hangt af van de browser en de tv; niet elke combinatie ondersteunt het. De cast-app-route werkt met de meeste smart-tv's.
+- **Nachtmodus op Android:** de app meldt zich als donker (`color-scheme: dark`), zodat Chrome en Samsung Internet hem niet omkleuren.
 - Losse streams en gidsbronnen kunnen tijdelijk offline zijn.
 - De gids volgt het geplande schema. Loopt een uitzending uit (bijvoorbeeld bij live sport), dan wisselt de app op het geplande tijdstip en niet op het werkelijke.

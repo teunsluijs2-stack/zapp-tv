@@ -1,6 +1,6 @@
 // Gegenereerd door tools/build-snapshot.mjs
 export default {
- "builtAt": "2026-12-11T18:40:30.318Z",
+ "builtAt": "2026-12-11T18:45:05.370Z",
  "countries": {
   "nl": [
    {
@@ -206,8 +206,7 @@ export default {
     "part247": false,
     "logo": "https://i.imgur.com/X9fezZ8.png",
     "urls": [
-     "https://livestreaming.b67buv2.tweedekamer.nl/live/plenairezaal/index.m3u8?hd=1&keyframes=1&subtitles=live",
-     "https://livestream.tweedekamer.nl/live/plenaire_zaal/index.m3u8?hd=1&sourcetimestamps=1&subtitles=live"
+     "https://livestreaming.b67buv2.tweedekamer.nl/live/plenairezaal/index.m3u8?hd=1&keyframes=1&subtitles=live"
     ],
     "number": 16,
     "country": "nl"
@@ -233,8 +232,7 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/fMTuqDu.png",
     "urls": [
-     "https://stream.qmusic.nl/qmusic/videohls.m3u8",
-     "https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8"
+     "https://stream.qmusic.nl/qmusic/videohls.m3u8"
     ],
     "number": 18,
     "country": "nl"
@@ -419,19 +417,6 @@ export default {
     "country": "uk"
    },
    {
-    "key": "SkyNewsWeather.uk@SD",
-    "id": "SkyNewsWeather.uk@SD",
-    "name": "Sky News Weather",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://pbs.twimg.com/profile_images/1604994875459518464/lGt2wEqM_400x400.jpg",
-    "urls": [
-     "https://distro001-gb-hls1-prd.delivery.skycdp.com/easel_cdn/ngrp:weather_loop.stream_all/playlist.m3u8"
-    ],
-    "number": 2,
-    "country": "uk"
-   },
-   {
     "key": "TalkTV.uk@SD",
     "id": "TalkTV.uk@SD",
     "name": "TalkTV",
@@ -441,7 +426,7 @@ export default {
     "urls": [
      "https://488f4ce4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfVGFsa19ITFM/playlist.m3u8"
     ],
-    "number": 3,
+    "number": 2,
     "country": "uk"
    },
    {
@@ -454,7 +439,7 @@ export default {
     "urls": [
      "https://af7a8b4e.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfdGFsa1NQT1JUX0hMUw/playlist.m3u8"
     ],
-    "number": 4,
+    "number": 3,
     "country": "uk"
    },
    {
@@ -467,7 +452,7 @@ export default {
     "urls": [
      "https://bloomberg.com/media-manifest/streams/eu.m3u8"
     ],
-    "number": 5,
+    "number": 4,
     "country": "uk"
    },
    {
@@ -480,7 +465,7 @@ export default {
     "urls": [
      "https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8"
     ],
-    "number": 6,
+    "number": 5,
     "country": "uk"
    },
    {
@@ -493,7 +478,7 @@ export default {
     "urls": [
      "https://a62dad94.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0ZJRkFQbHVzRW5nbGlzaF9ITFM/playlist.m3u8"
     ],
-    "number": 7,
+    "number": 6,
     "country": "uk"
    },
    {
@@ -506,7 +491,7 @@ export default {
     "urls": [
      "https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8"
     ],
-    "number": 8,
+    "number": 7,
     "country": "uk"
    },
    {
@@ -519,7 +504,7 @@ export default {
     "urls": [
      "https://amg01753-narrativeuk-amg01753c3-lg-gb-1833.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatmovies-lggb/playlist.m3u8"
     ],
-    "number": 9,
+    "number": 8,
     "country": "uk"
    },
    {
@@ -532,7 +517,7 @@ export default {
     "urls": [
      "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     ],
-    "number": 10,
+    "number": 9,
     "country": "uk"
    },
    {
@@ -545,7 +530,7 @@ export default {
     "urls": [
      "https://amg00654-itv-amg00654c35-rakuten-gb-7598.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 11,
+    "number": 10,
     "country": "uk"
    },
    {
@@ -558,7 +543,7 @@ export default {
     "urls": [
      "https://amg00627-amg00627c40-rakuten-uk-5725.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanpopupcc-rakutenuk/playlist.m3u8"
     ],
-    "number": 12,
+    "number": 11,
     "country": "uk"
    },
    {
@@ -573,7 +558,7 @@ export default {
      "https://amg01753-narrativeuk-amg01753c1-lg-gb-1830.playouts.now.amagi.tv/ts-us-e2-n2/playlist/amg01753-narrativeuk-tinypop-lggb/playlist.m3u8",
      "https://amg01753-narrativeuk-amg01753c1-rakuten-uk-2339.playouts.now.amagi.tv/ts-us-e2-n2/playlist/amg01753-narrativeuk-tinypop-rakutenuk/cb7d3e4f7b726f8c9999376cd9f547f3d1006681563ad7316cad5e9420c91853d7b9f7c0e74feb690dbd7ba33e40340d0136d41cc07c11dfa32bfb086a384837c293a20287dd4755a2a55e793acc190e39ee0f15ce24562999fb0c52d468e137555aa82e6b553982f25bad7752c5810a8a6f5fd2ef88376635455e9a5943e5b24aa0ade75a44df64a9ac14489c2f58e68314c8c915ee84dc469745d722f247999aa482db16888cab43f803f10b1a4c3078988d709dce62bfdee82f53d8227a431a04b5a696b3186ad6450e08fafbcef267f942cbc470d13064ec549e1fd136df3af071cd8e4fa4be84db475730a7c164753eb0e0d2ef915624b864a1ea83af72788ac913794af66ed730393d9cfcdf1b96b167fcc672d3e23c456f99c211cbc9e5d2b6e7df10e64fbac6f08b025242621d079462b59369cf21af1ec2aa42780e1d1ed8f03bc582ca613467598f835beb1f16ada9e8e9be5f61b80a715bec73e656047ec731780e81479b8f3736f54c7884312ec44a21967dffb722e1a2d5f13932b1aca1289b3ab8ed5288b668d16c384a3da1e63a60464373c4eb68190f75c24be3c6cbe6727b648695c8f09a125276381341338af2f74f889acf3b1829d4412a12187a7d8405dd7ccb05474e3adf44afc6667581151e29e3b1365e5f539bc9ba84f5bfa023b376c1cafb3637611909cb32013551d0b9834df8365f41795c940a634caf0e5f5198f3a381b0a14c9fc636c050631070fae007480d2035094ecdc23b840db1c745f4cd9d0f95a2d943118771fa07479b9d8a39febf8493185bc6fd064f3deab957c4773ef813d13d81d175e7bd5a0219303221a8e973da719cedb3e471e346c24e076dd57cbe8aeab0d3594fe290584155633146260526767dd2bdd4601344e9b231943b8c8f45bb4d50697b2db283044db9f87818a3216770a0d2bfe1dfda0f11d36be665c86706995a042af3c334e6d9c89997866b473fcca5ae5e84b59191c9a4a34c191d652392d550472d9d4c9e8d03f2921c6cffb689f0d46a9b709046d1f5b521e972b2cab71bba9593eaed39005b580d6ea39d8a15dfaf3542bf6bc9722e179299e1fa718967de6dc2887ed18b3e3dbe394f53f0f8eb03e92899c41b0fc9a4677fd25513e0c1de073de9058429035cd0ecb7363cece22ec76cbc94d5386daf1e19c5667f408d32c3a69e484ec09d322170cc2a49a55a87dbeb447a27ada651032108383f58e06c4f09e1075b9d4ba1c5e5b66301af20ab2c1e96708ee074838329c7d1f5d2fefc1d448ed63f37d02ec6289801e7f8a6da1a8672508b63b23b6583fef9dfe9cdee96eefc3f7817bf65b828df54bbef80b057272b58fb2d1a6b0add3ee22a0072b5e574eb866e45a7d9dc35e2277164093511ea3898b730696002a8c75cbcfe4369486b11c9e227963295642aa57e569f3b4e3b2e267b6083b1ec3ad920db5690c57821e2a4968307c68d1effae81cf9f6803e373076f69b894aea0f16032ddb5abb0044da0ca449431543e0aa0fb836618e3e42301d987ac559a9d528e39172b4ef3a98f13ee5ea313cb7e7efb1af0de6c4cecac3d151aa41eb7ec526087079970759616fd0d7eda126a534a39b87ac769146c5b8917e7f7ae5228019600d40f1246dadde98a983d5e1c01531119617d12db4832a26b4321f55761f99099c29f859e1d1131e35db3db838b4a498386a499875db2d787fce6b7011d1aad370a1ff20e409172cb1815d2b252bd78869297865f07ba8275a03f85e655767210e98b316b192c68938740c15624de0dffda8af0c46ac3cdf237306e7e770a42d36f866463460de97dbec4193cf4ff9e6b0ad08ff2a3e4cfb38553e2a0f2509a9a446ad5fab530f0ebb436f55d0655850b571607b9b0505b39cc20a9ebd7e94303a22e954d582dece7fd3bb1b7147e539661b460ab772f53856e0168710b8bc55d8adcc55a7a2515490cedd4638a5e08a5742301c093438adf8f06c10090c0afff406a1c7134f87436233582496c5105fcb9f2c31c3be406f02b65a6d9b99e1a54698a9b58959d3e748194b800c871ec75ef72ff2c461c7dc7777d719d3e240a2d7b2018a94921e59aa6ecb4348c2dfc7b4cc800a57d37ba92021b82df7d8e7d7d539fd21441af67a13fa6998850e6786ee58eebcc0a/27/1920x1080_5903040/index.m3u8"
     ],
-    "number": 13,
+    "number": 12,
     "country": "uk"
    },
    {
@@ -588,7 +573,7 @@ export default {
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01753-narrativeentert-popkids-lggb/playlist.m3u8",
      "https://rakutenaa-narrative-popkids-rakuten-uwrx0.amagi.tv/ts-eu-w1-n2/playlist/rakutenAA-narrative-popkids-rakuten/cb553d1e726c648b9dd43e6fd4ef41a8dd2406fc087a8d6933fb4b926bc10f41f8eda29ab30fb02b04940fa73f4e380d4d1a9a4ace0362d7b66aa9512a7d127f8adaf471d89c1617b2c11f5d7fe021414efc0e14d025522288a93c019738b3761d5cb95c3a1862cff90bfc7000c7800bda62218ba4dd7c387c0c5e820c5feda643a6fde90e43d038a4e21e1bc72560ddbc139d9773efd59202cd16e92aac50bfa1cabad21aadbcb032fd14dd370656367897944694cc53a4dfe80353f472204f1251f4a69da43f56e146474fc7fac5a9179979aa99378e646de16ae84e8023b578be1ba2e043a9a3bce04b454be2ae1f3575a4e1f9d9f9617ee437fda0a489212d9fbb4d2814cb20dc202a6e94adca40d2931095ec51efde68192bff9c448996b7979dd4e728892e90879ee03c465d5c16169062a19563cf2cd36c97c2122f5b5845aa9f27a0ecbb5b3e3836ecef5fd00024bdde9d8adc0b04d3651a489a06b33f54359b6436078f5cf89e2f53992a0b9c302fc450308945f4ac5e93cdbfb45663e584bf28906eeba635d6f314a06e396616aae2292d20261ec7eb64574513aa44e0c0f5f3631f09e885a594a6016f5661420a56d9888f719f9dff390d1fc521600a30431390078e39885904022b994b9ef85e25d44b7928b7f272595c35959ae58584d39a14ec25afa592382b286667b8250c256becbb8c52f84a22141d5b891d6145b21f000a80e7c8e18abf69cf915ba937700666c9f1034e1b2001097acac13a8f06b3ca48efca9a0498bdd4431ff856d300148defd869eee482c270029fae521515feb940e25603e225fd08d2ae1aaab15115232e545efd8d5bf14bbcd18ef8229e5ecb25672ab220ebc6a6d9b86752f4ae4b232336570271567a297ecbb0a4670f76a2ae26ed48f2ee5bbd541a243a4584c26a2887ec64239f3a7074a0aedfb4aecb1715cd61e67ccc7371c03d6907c0ee69b0f9d883fb837c6b10d5b7b249a99e9f88c8c2c25418610861c2930f0f0db24bf18814deb80e79fdb69ffcca6be51c8852ad8da527f033b2912e6cc4e09cfae848105a4a45c3c2f8f407deb21e370619b1f74f3bad84dda775fcebb23e2bfa5ac186264c8c1b507ec78dfc25e90a99c7180bc6a64a50e45513e0d6a7213fe905f301157cd3faa04d2dc8e22eb26cbadbce2e6dad293fc5667f408d5db4ae926a7cd3a4305552d93c218772b0e2886d75618b975f14125c1f340ed64b7d0dc51f498433bbc5c0924c01ab28a83e1eef608ae37e86912dccd2e5d08fc711448ed52e34d33ec6009a02c9fcaedd198572488b49b23b40a9f6fddde9fbe596e6f63f7839b766be2be957b8e78ab0540f2b5bff2e1a6b0bd53cc42a3f72b5e174c1866c49a7f8d626e2237564233511ec30b5bd12696402a8c75cbcfc4b43404d12c9e22f86329d642aa27656ba1368333e367360a5b6ec3aff08fd5690c65e29c0a4bc8307c68d1effbfa7d79b680fe373076f79bc96aeb0f16014fbb5a8b01449a2ca44b232541c0aa3fb837632e3e40502d987ac55989d42a639172b4ef3ad8f13ec5ea313cb7e7efb1af2de6c4c97c976583a812ca9df7c459949ff0a01e56684406dd91d6753563d867ac7580b602df17283f8fc1a4e748501c96a683cbbe3fe8da83f57220d440f54051271ce412dc5192c4bea132f9b368dc28fec6585ee428d299dfdb38d1521d8c5f0c5922e892fe19290d28ce7b0ae685d481cc8b3c606a42905c4fd69b10cf3fe3406ec17a28b7387405e60c7060763cb9661176182a37d8deb4fb16b8b1ebafa88e1cd6fc8dbb5022bbe5407f552c22990723e574fcd60ad882b27e3aee91ba46d4ef0e5a9bbc4fe41e5f3c126db4da0c79ab0a805aad763294685386e1b742329ec749c3f0e907ef142f95da37d23fb268f455e31e5a99e61f1e35b38447e03d75a92772652d22229293040d7c538a6de867c4771221a55e6da1bd1114dbb225451968722e9d6f7619553d59eb5f650295a7b34fd71385575d06b6f5d16bca7f5c7033bc63aca1e0ab39093e9790a218b9b58bb910461c1f1c626f73dd57de405a670124f089d5d571cbd176d3e631d7e739c4b27ef8ca396a52e2c6364b0cb38015abbf0a149bf386d7a45138130513026/17/1920x1080_5903040/index.m3u8"
     ],
-    "number": 14,
+    "number": 13,
     "country": "uk"
    },
    {
@@ -601,7 +586,7 @@ export default {
     "urls": [
      "https://lightning-now80s-samsungnz.amagi.tv/playlist720p.m3u8"
     ],
-    "number": 15,
+    "number": 14,
     "country": "uk"
    },
    {
@@ -614,7 +599,7 @@ export default {
     "urls": [
      "https://amg01076-amg01076c19-rakuten-gb-8653.playouts.now.amagi.tv/ts-eu-w1-n2/playlist/amg01076-lightning-now90s00s-rakutengb/cb513f19657460909bce2167d0d334dd844c3bdd0b61cb3071aa448f049f4b1bdae5a5d3ec4ae47821c04d873d5f66411f21c118dc7c1fc7c76adf046727486b9b9ab265d9896450f08d597562ac7b1c51e00e07c47100238ebb4e5dd670e7295243a5583f5063c0bf5fab704fc1d50bd8767dd8a9d963317c383ea57e657305d692dfd07777ae0eb3876a0ac47116b2a063f3e669dea0488f5371ac408451dfcdb0def92098b6937091938145c78e2062208d51b3b0e4ebc3a2a1ecfe51622a3b40f4ac83fb010c87554a4fc219aad541d21cd480298d6178ee4ec80fcc11846fb806aee50ef1fce09f6f4e3badc85e3a67b2f3fadba9657ded2fbb85ecde7873d6a7462809992dfe2b393d96f2d35bd59145d8e651e8de0e3c36c4834a9299c0e1bee1f705f642ffc9ff963255401972258353a78864d869fc76acdc1c28580d69a2985cc8839b321d6d4d8f8c5b942313b6d58e89bd566e2a01dfdb52cdbf8ef6cea6a54bcf99790ab8c7b3a23d0c/85/1920x1080_4716800/index.m3u8"
     ],
-    "number": 16,
+    "number": 15,
     "country": "uk"
    },
    {
@@ -627,7 +612,7 @@ export default {
     "urls": [
      "https://hnc-free-viewlift.amagi.tv/HNC_AUSTRALIA.m3u8"
     ],
-    "number": 17,
+    "number": 16,
     "country": "uk"
    },
    {
@@ -640,7 +625,7 @@ export default {
     "urls": [
      "https://qvcuk-live.akamaized.net/hls/live/2097112/qvc/master.m3u8"
     ],
-    "number": 18,
+    "number": 17,
     "country": "uk"
    },
    {
@@ -653,7 +638,7 @@ export default {
     "urls": [
      "https://qvcuk-live.akamaized.net/hls/live/2097112/qby/master.m3u8"
     ],
-    "number": 19,
+    "number": 18,
     "country": "uk"
    },
    {
@@ -666,7 +651,7 @@ export default {
     "urls": [
      "https://qvcuk-live.akamaized.net/hls/live/2097112/qex/master.m3u8"
     ],
-    "number": 20,
+    "number": 19,
     "country": "uk"
    },
    {
@@ -679,7 +664,7 @@ export default {
     "urls": [
      "https://qvcuk-live.akamaized.net/hls/live/2097112/qst/master.m3u8"
     ],
-    "number": 21,
+    "number": 20,
     "country": "uk"
    },
    {
@@ -692,7 +677,7 @@ export default {
     "urls": [
      "https://lo3.gemporia.com/abrgemporiaukgfx/smil:livestream.smil/playlist.m3u8"
     ],
-    "number": 22,
+    "number": 21,
     "country": "uk"
    },
    {
@@ -706,20 +691,7 @@ export default {
      "https://cdn-shop-lc-01.akamaized.net/Content/HLS_HLS/Live/channel(TJCOTT)/index.m3u8",
      "https://cdn-shop-lc-01.vos360.video/Content/HLS_HLS/Live/channel(HDTJCcustomGFX)/master.m3u8"
     ],
-    "number": 23,
-    "country": "uk"
-   },
-   {
-    "key": "ZeeOne.uk@UK",
-    "id": "ZeeOne.uk@UK",
-    "name": "Zee One",
-    "quality": "1080p",
-    "part247": true,
-    "logo": "https://upload.wikimedia.org/wikipedia/commons/2/24/Zee_One_Logo_2025.png",
-    "urls": [
-     "https://4bc5d2b3.wurl.com/v1/asia_tv_limited_zeeworld_1/ohlscdn_us/V00000001/7200/HLS/playlist.m3u8"
-    ],
-    "number": 24,
+    "number": 22,
     "country": "uk"
    },
    {
@@ -732,21 +704,20 @@ export default {
     "urls": [
      "https://live-tbn-ssai.simplestreamcdn.com/v1/master/774d979dd66704abea7c5b62cb34c6815fda0d35/tbn-live/manifest.m3u8"
     ],
-    "number": 25,
+    "number": 23,
     "country": "uk"
    },
    {
     "key": "GODTV.uk@SD",
     "id": "GODTV.uk@SD",
     "name": "GOD TV",
-    "quality": "576p",
+    "quality": "396p",
     "part247": true,
     "logo": "https://i.imgur.com/hW4g2oe.png",
     "urls": [
-     "https://fl-dvr.iptvcdn.tv/chid_1/playlist.m3u8",
      "https://d1msejlow1t3l4.cloudfront.net/211125/godtv/chunks.m3u8"
     ],
-    "number": 26,
+    "number": 24,
     "country": "uk"
    },
    {
@@ -759,7 +730,7 @@ export default {
     "urls": [
      "https://bloomberg.com/media-manifest/streams/eu-event.m3u8"
     ],
-    "number": 27,
+    "number": 25,
     "country": "uk"
    },
    {
@@ -772,7 +743,7 @@ export default {
     "urls": [
      "https://37b4c228.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWZyX0ZJRkFQbHVzRnJlbmNoX0hMUw/playlist.m3u8"
     ],
-    "number": 28,
+    "number": 26,
     "country": "uk"
    },
    {
@@ -785,7 +756,7 @@ export default {
     "urls": [
      "https://4397879b.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWRlX0ZJRkFQbHVzR2VybWFuX0hMUw/playlist.m3u8"
     ],
-    "number": 29,
+    "number": 27,
     "country": "uk"
    },
    {
@@ -797,6 +768,32 @@ export default {
     "logo": "https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg",
     "urls": [
      "https://6c849fb3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctbXhfRklGQVBsdXNTcGFuaXNoLTFfSExT/playlist.m3u8"
+    ],
+    "number": 28,
+    "country": "uk"
+   },
+   {
+    "key": "FIFAPlus.uk@Italy",
+    "id": "FIFAPlus.uk@Italy",
+    "name": "FIFA+ Italy",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg",
+    "urls": [
+     "https://5d95f7d7.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWl0X0ZJRkFQbHVzSXRhbGlhbl9ITFM/playlist.m3u8"
+    ],
+    "number": 29,
+    "country": "uk"
+   },
+   {
+    "key": "FIFAPlus.uk@Portuguese",
+    "id": "FIFAPlus.uk@Portuguese",
+    "name": "FIFA+ Portuguese",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg",
+    "urls": [
+     "https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8"
     ],
     "number": 30,
     "country": "uk"
@@ -844,19 +841,6 @@ export default {
     "country": "us"
    },
    {
-    "key": "CBSNewsNewYork.us@SD",
-    "id": "CBSNewsNewYork.us@SD",
-    "name": "CBS News New York",
-    "quality": "",
-    "part247": true,
-    "logo": "https://i.imgur.com/bpc4v0u.png",
-    "urls": [
-     "https://dai.google.com/linear/hls/pa/event/jeTDC610T-OSPdiWhcl0Pg/stream/67b84198-17c3-4469-9294-92447e1ef8bf:CHS/variant/8abba06fc58700dc51d38101ab44d8fd/bandwidth/2121077.m3u8"
-    ],
-    "number": 4,
-    "country": "us"
-   },
-   {
     "key": "CBSNewsLosAngeles.us@SD",
     "id": "CBSNewsLosAngeles.us@SD",
     "name": "CBS News Los Angeles",
@@ -866,7 +850,7 @@ export default {
     "urls": [
      "https://dai.google.com/linear/hls/pa/event/K_2aA7OVRTacJJli1oSi8w/stream/42e4ec14-fe53-469b-bc85-677ed0b245f4:ATL/variant/344ab3b460bc514714f94805d600b130/bandwidth/2121247.m3u8"
     ],
-    "number": 5,
+    "number": 4,
     "country": "us"
    },
    {
@@ -879,7 +863,7 @@ export default {
     "urls": [
      "https://bloomberg.com/media-manifest/streams/us.m3u8"
     ],
-    "number": 6,
+    "number": 5,
     "country": "us"
    },
    {
@@ -892,7 +876,7 @@ export default {
     "urls": [
      "https://d1ewctnvcwvvvu.cloudfront.net/playlist.m3u8"
     ],
-    "number": 7,
+    "number": 6,
     "country": "us"
    },
    {
@@ -906,7 +890,7 @@ export default {
      "https://aka-live1050.delivery.roku.com/2ff50939-341e-4fa8-becf-718769322f14/t2-origin/out/v1/live.m3u8",
      "https://247wlive.foxweather.com/stream/index.m3u8"
     ],
-    "number": 8,
+    "number": 7,
     "country": "us"
    },
    {
@@ -919,7 +903,7 @@ export default {
     "urls": [
      "https://twcprod-live.twc-tv.com/v1/manifest/b4d4d63a49309cc5140171fb2e92485c31be1e9e/DSP_6228e4760505741a116f1ba2_twcprod-live/6bf09ce5-366b-463c-b67e-c4b799f73c3f/4.m3u8"
     ],
-    "number": 9,
+    "number": 8,
     "country": "us"
    },
    {
@@ -933,7 +917,7 @@ export default {
      "https://aka-live1050.delivery.roku.com/90ba101a-eef0-4c48-b464-b5ef935b5dcb/t2-origin/out/v1/live.m3u8",
      "https://d2ferbiwcx1539.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-8zd06wicndthf-ssai-prd/WNNationalSamsung/WNNationalSamsung.m3u8"
     ],
-    "number": 10,
+    "number": 9,
     "country": "us"
    },
    {
@@ -946,7 +930,7 @@ export default {
     "urls": [
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-courttv-tablo/playlist.m3u8"
     ],
-    "number": 11,
+    "number": 10,
     "country": "us"
    },
    {
@@ -959,7 +943,7 @@ export default {
     "urls": [
      "https://nmx1ota.akamaized.net/hls/live/2107010/Live_1/index.m3u8"
     ],
-    "number": 12,
+    "number": 11,
     "country": "us"
    },
    {
@@ -973,7 +957,7 @@ export default {
      "https://d4whmvwm0rdvi.cloudfront.net/10007/99993007/hls/master.m3u8?ads.xumo_channelId=99993007",
      "https://dz59iptwz5rxs.cloudfront.net/live/master.m3u8"
     ],
-    "number": 13,
+    "number": 12,
     "country": "us"
    },
    {
@@ -986,7 +970,7 @@ export default {
     "urls": [
      "https://nbculocallive.akamaized.net/hls/live/2037096/lx/use1.m3u8"
     ],
-    "number": 14,
+    "number": 13,
     "country": "us"
    },
    {
@@ -999,7 +983,7 @@ export default {
     "urls": [
      "https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8"
     ],
-    "number": 15,
+    "number": 14,
     "country": "us"
    },
    {
@@ -1012,7 +996,7 @@ export default {
     "urls": [
      "https://world.lls.pbs.org/index.m3u8"
     ],
-    "number": 16,
+    "number": 15,
     "country": "us"
    },
    {
@@ -1025,7 +1009,7 @@ export default {
     "urls": [
      "https://create.lls.pbs.org/index.m3u8"
     ],
-    "number": 17,
+    "number": 16,
     "country": "us"
    },
    {
@@ -1038,7 +1022,7 @@ export default {
     "urls": [
      "https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8"
     ],
-    "number": 18,
+    "number": 17,
     "country": "us"
    },
    {
@@ -1051,7 +1035,7 @@ export default {
     "urls": [
      "https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8?ads.xumo_channelId=99993008"
     ],
-    "number": 19,
+    "number": 18,
     "country": "us"
    },
    {
@@ -1062,10 +1046,9 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/tsljAnY.png",
     "urls": [
-     "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8",
-     "https://rezofoot.tv/Tennis/index.m3u8"
+     "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01444-tennischannelth-tennischnlintl-lggb/playlist.m3u8"
     ],
-    "number": 20,
+    "number": 19,
     "country": "us"
    },
    {
@@ -1078,7 +1061,7 @@ export default {
     "urls": [
      "https://bein-xtra-bein.amagi.tv/playlist.m3u8"
     ],
-    "number": 21,
+    "number": 20,
     "country": "us"
    },
    {
@@ -1092,7 +1075,7 @@ export default {
      "https://xumo-xumoent-vc-103-d3uqt.fast.nbcuni.com/live/master.m3u8",
      "https://d4whmvwm0rdvi.cloudfront.net/10007/99993017/hls/master.m3u8?ads.xumo_channelId=99993017"
     ],
-    "number": 22,
+    "number": 21,
     "country": "us"
    },
    {
@@ -1107,7 +1090,7 @@ export default {
      "https://wurlrainbowmedia.global.transmit.live/hls/68c49e4709574e8405506cb3/v1/amc_scaresbyshudder_1/lg_us/latest/main/hls/playlist.m3u8",
      "https://d3pxo1qcgzxtxs.cloudfront.net/10005/99951349/hls/playlist.m3u8?ads.xumo_channelId=99951349"
     ],
-    "number": 23,
+    "number": 22,
     "country": "us"
    },
    {
@@ -1120,7 +1103,7 @@ export default {
     "urls": [
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ionplus-tablo/playlist.m3u8"
     ],
-    "number": 24,
+    "number": 23,
     "country": "us"
    },
    {
@@ -1133,7 +1116,7 @@ export default {
     "urls": [
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-gritxtra-tablo/playlist.m3u8"
     ],
-    "number": 25,
+    "number": 24,
     "country": "us"
    },
    {
@@ -1146,7 +1129,7 @@ export default {
     "urls": [
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-bouncexl-tablo/playlist.m3u8"
     ],
-    "number": 26,
+    "number": 25,
     "country": "us"
    },
    {
@@ -1159,7 +1142,7 @@ export default {
     "urls": [
      "https://amg00600-amg00600c1-thecountrynetwork-us-5497.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 27,
+    "number": 26,
     "country": "us"
    },
    {
@@ -1172,7 +1155,7 @@ export default {
     "urls": [
      "https://86fdc85a.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfQmxvb21iZXJnT3JpZ2luYWxzX0hMUw/playlist.m3u8"
     ],
-    "number": 28,
+    "number": 27,
     "country": "us"
    },
    {
@@ -1185,7 +1168,7 @@ export default {
     "urls": [
      "https://amg00732-salemmediagroup-snc-ono-ekp8j.amagi.tv/playlist/amg00732-salemmediagroup-snc-ono/playlist.m3u8"
     ],
-    "number": 29,
+    "number": 28,
     "country": "us"
    },
    {
@@ -1197,6 +1180,19 @@ export default {
     "logo": "https://press.upentertainment.com/wp-content/uploads/2022/03/aspire-tv-life-logo.jpg",
     "urls": [
      "https://uptv-aspiretvlife-klowdtv.amagi.tv/playlist.m3u8"
+    ],
+    "number": 29,
+    "country": "us"
+   },
+   {
+    "key": "VevoPop.us@SD",
+    "id": "VevoPop.us@SD",
+    "name": "Vevo Pop",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/dZHktKR.png",
+    "urls": [
+     "https://amg00056-amg00056c6-rakuten-uk-3235.playouts.now.amagi.tv/playlist.m3u8"
     ],
     "number": 30,
     "country": "us"
@@ -1240,8 +1236,7 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/fMTuqDu.png",
     "urls": [
-     "https://stream.qmusic.nl/qmusic/videohls.m3u8",
-     "https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8"
+     "https://stream.qmusic.nl/qmusic/videohls.m3u8"
     ],
     "number": 3,
     "country": "free"
@@ -2130,19 +2125,6 @@ export default {
   ],
   "news": [
    {
-    "key": "HLNLive.be@SD",
-    "id": "HLNLive.be@SD",
-    "name": "HLN Live",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.ibb.co/zbCrZG9/hq-hln.png",
-    "urls": [
-     "https://dpg-eventstreams.akamaized.net/hlnlivesrt-xmr/streamx/hlnlivesrt_720p.m3u8"
-    ],
-    "number": 1,
-    "country": "news"
-   },
-   {
     "key": "DW.de@English",
     "id": "DW.de@English",
     "name": "DW English",
@@ -2152,7 +2134,7 @@ export default {
     "urls": [
      "https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/playlist.m3u8"
     ],
-    "number": 2,
+    "number": 1,
     "country": "news"
    },
    {
@@ -2165,7 +2147,7 @@ export default {
     "urls": [
      "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8"
     ],
-    "number": 3,
+    "number": 2,
     "country": "news"
    },
    {
@@ -2178,7 +2160,7 @@ export default {
     "urls": [
      "https://2f6c5bf4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/playlist.m3u8"
     ],
-    "number": 4,
+    "number": 3,
     "country": "news"
    },
    {
@@ -2191,7 +2173,7 @@ export default {
     "urls": [
      "https://acb6ca89.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0l0YWxpYW5vX0hMUw/playlist.m3u8"
     ],
-    "number": 5,
+    "number": 4,
     "country": "news"
    },
    {
@@ -2204,7 +2186,7 @@ export default {
     "urls": [
      "https://cdn-euronews.akamaized.net/live/eds/euronews-el/25068/index.m3u8"
     ],
-    "number": 6,
+    "number": 5,
     "country": "news"
    },
    {
@@ -2217,7 +2199,7 @@ export default {
     "urls": [
      "https://cdn-euronews.akamaized.net/live/eds/euronews-hu/25075/index.m3u8"
     ],
-    "number": 7,
+    "number": 6,
     "country": "news"
    },
    {
@@ -2230,7 +2212,7 @@ export default {
     "urls": [
      "https://cdn-euronews.akamaized.net/live/eds/africanews-en/25049/index.m3u8"
     ],
-    "number": 8,
+    "number": 7,
     "country": "news"
    },
    {
@@ -2243,7 +2225,7 @@ export default {
     "urls": [
      "https://cdn-euronews.akamaized.net/live/eds/africanews-fr/25050/index.m3u8"
     ],
-    "number": 9,
+    "number": 8,
     "country": "news"
    },
    {
@@ -2256,7 +2238,7 @@ export default {
     "urls": [
      "https://live.france24.com/hls/live/2037220-b/F24_ES_HI_HLS/master_5000.m3u8"
     ],
-    "number": 10,
+    "number": 9,
     "country": "news"
    },
    {
@@ -2269,7 +2251,7 @@ export default {
     "urls": [
      "https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8"
     ],
-    "number": 11,
+    "number": 10,
     "country": "news"
    },
    {
@@ -2282,7 +2264,7 @@ export default {
     "urls": [
      "https://amg00453-reuters-amg00453c1-rakuten-uk-2110.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-rakutenuk/playlist.m3u8"
     ],
-    "number": 12,
+    "number": 11,
     "country": "news"
    },
    {
@@ -2295,7 +2277,7 @@ export default {
     "urls": [
      "https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8"
     ],
-    "number": 13,
+    "number": 12,
     "country": "news"
    },
    {
@@ -2308,7 +2290,7 @@ export default {
     "urls": [
      "https://amg01076-lightningintern-gbnewsau-samsungau-et7fz.amagi.tv/playlist/amg01076-lightningintern-gbnewsau-samsungau/playlist.m3u8"
     ],
-    "number": 14,
+    "number": 13,
     "country": "news"
    },
    {
@@ -2321,7 +2303,7 @@ export default {
     "urls": [
      "https://amg01079-nbcuuk-amg01079c2-samsung-gb-1258.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 15,
+    "number": 14,
     "country": "news"
    },
    {
@@ -2334,7 +2316,7 @@ export default {
     "urls": [
      "https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001"
     ],
-    "number": 16,
+    "number": 15,
     "country": "news"
    },
    {
@@ -2347,20 +2329,7 @@ export default {
     "urls": [
      "https://abcnews-livestreams.akamaized.net/out/v1/42a9b78d0a1f4b6599bbdfb1ae512bc4/abcn-live-01-cmaf-manifest/abcn-live-01-index.m3u8"
     ],
-    "number": 17,
-    "country": "news"
-   },
-   {
-    "key": "CBSNewsNewYork.us@SD",
-    "id": "CBSNewsNewYork.us@SD",
-    "name": "CBS News New York",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/bpc4v0u.png",
-    "urls": [
-     "https://cbsn-ny.cbsnstream.cbsnews.com/out/v1/ec3897d58a9b45129a77d67aa247d136/master.m3u8"
-    ],
-    "number": 18,
+    "number": 16,
     "country": "news"
    },
    {
@@ -2373,7 +2342,7 @@ export default {
     "urls": [
      "https://aka-live1050.delivery.roku.com/eaf7d889-16e0-4c14-a299-a2932df9f467/t2-origin/out/v1/live.m3u8"
     ],
-    "number": 19,
+    "number": 17,
     "country": "news"
    },
    {
@@ -2386,7 +2355,7 @@ export default {
     "urls": [
      "https://aka-live1050.delivery.roku.com/a48b72c9-5755-4ede-9dac-9e51e4ca5cc8/t2-origin/out/v1/live.m3u8"
     ],
-    "number": 20,
+    "number": 18,
     "country": "news"
    },
    {
@@ -2399,7 +2368,7 @@ export default {
     "urls": [
      "https://nmx1ota.akamaized.net/hls/live/2107010/Live_1/index.m3u8"
     ],
-    "number": 21,
+    "number": 19,
     "country": "news"
    },
    {
@@ -2412,7 +2381,7 @@ export default {
     "urls": [
      "https://cda7bae2.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fTmV3czEyTmV3WW9ya19ITFM/playlist.m3u8"
     ],
-    "number": 22,
+    "number": 20,
     "country": "news"
    },
    {
@@ -2425,7 +2394,7 @@ export default {
     "urls": [
      "https://aka-live1050.delivery.roku.com/0c24a9ef-e9c3-485c-bf68-3f1ae5ef3e85/t2-origin/out/v1/live.m3u8"
     ],
-    "number": 23,
+    "number": 21,
     "country": "news"
    },
    {
@@ -2438,7 +2407,7 @@ export default {
     "urls": [
      "https://rcavlive.akamaized.net/hls/live/704026/canrdi/master.m3u8"
     ],
-    "number": 24,
+    "number": 22,
     "country": "news"
    },
    {
@@ -2451,7 +2420,7 @@ export default {
     "urls": [
      "https://citynewsregional.akamaized.net/hls/live/1024052/Regional_Live_7/master.m3u8"
     ],
-    "number": 25,
+    "number": 23,
     "country": "news"
    },
    {
@@ -2464,7 +2433,7 @@ export default {
     "urls": [
      "https://abc-news-dmd-streams-1.akamaized.net/out/v1/701126012d044971b3fa89406a440133/index.m3u8"
     ],
-    "number": 26,
+    "number": 24,
     "country": "news"
    },
    {
@@ -2477,7 +2446,7 @@ export default {
     "urls": [
      "https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8"
     ],
-    "number": 27,
+    "number": 25,
     "country": "news"
    },
    {
@@ -2490,7 +2459,7 @@ export default {
     "urls": [
      "https://amdlive-ch02-ctnd-com.akamaized.net/arirang_2ch/smil:arirang_2ch.smil/playlist.m3u8"
     ],
-    "number": 28,
+    "number": 26,
     "country": "news"
    },
    {
@@ -2503,7 +2472,7 @@ export default {
     "urls": [
      "https://hlive.ktv.go.kr/live/klive_h.stream/playlist.m3u8"
     ],
-    "number": 29,
+    "number": 27,
     "country": "news"
    },
    {
@@ -2516,7 +2485,7 @@ export default {
     "urls": [
      "https://hlspackager.akamaized.net/live/DB/i24_ENGLISH/HLS/i24_ENGLISH.m3u8"
     ],
-    "number": 30,
+    "number": 28,
     "country": "news"
    },
    {
@@ -2529,7 +2498,7 @@ export default {
     "urls": [
      "https://live.alarabiya.net/alarabiapublish/english/playlist_dvr.m3u8"
     ],
-    "number": 31,
+    "number": 29,
     "country": "news"
    },
    {
@@ -2542,7 +2511,7 @@ export default {
     "urls": [
      "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8"
     ],
-    "number": 32,
+    "number": 30,
     "country": "news"
    },
    {
@@ -2555,7 +2524,7 @@ export default {
     "urls": [
      "https://live-news.asharq.com/asharq.m3u8"
     ],
-    "number": 33,
+    "number": 31,
     "country": "news"
    },
    {
@@ -2568,7 +2537,7 @@ export default {
     "urls": [
      "https://rainews1-live.akamaized.net/hls/live/598326/rainews1/rainews1/playlist.m3u8"
     ],
-    "number": 34,
+    "number": 32,
     "country": "news"
    },
    {
@@ -2581,7 +2550,7 @@ export default {
     "urls": [
      "https://rtsinfo-d.akamaized.net/out/v1/2b7ae2e1ba3f43c6aba15bced153baf5/index.m3u8"
     ],
-    "number": 35,
+    "number": 33,
     "country": "news"
    },
    {
@@ -2594,7 +2563,7 @@ export default {
     "urls": [
      "https://ert-ucdn.broadpeak-aas.com/bpk-tv/ERTNews/default/index.m3u8"
     ],
-    "number": 36,
+    "number": 34,
     "country": "news"
    },
    {
@@ -2607,7 +2576,7 @@ export default {
     "urls": [
      "https://edge-ar.rcs-rds.ro/digi24ar/index.m3u8"
     ],
-    "number": 37,
+    "number": 35,
     "country": "news"
    },
    {
@@ -2620,20 +2589,7 @@ export default {
     "urls": [
      "https://cdn0-03837-liveedge0.dna.ip-only.net/03837-liveedge0/smil:03837-tx2/playlist.m3u8"
     ],
-    "number": 38,
-    "country": "news"
-   },
-   {
-    "key": "MTVUutiset.fi@SD",
-    "id": "MTVUutiset.fi@SD",
-    "name": "MTV Uutiset",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/ZO8ShOK.png",
-    "urls": [
-     "https://live.streaming.a2d.tv/asset/20025962.isml/.m3u8"
-    ],
-    "number": 39,
+    "number": 36,
     "country": "news"
    },
    {
@@ -2646,7 +2602,7 @@ export default {
     "urls": [
      "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8"
     ],
-    "number": 40,
+    "number": 37,
     "country": "news"
    },
    {
@@ -2659,7 +2615,7 @@ export default {
     "urls": [
      "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8"
     ],
-    "number": 41,
+    "number": 38,
     "country": "news"
    },
    {
@@ -2672,7 +2628,7 @@ export default {
     "urls": [
      "https://francais-liveali.cgtn.com/hls/LSvev95OuFZtKLc6CeKEFYXj220802LSTeV6PO0Ut9r71Uq3k5goCA220802cd/playlist.m3u8"
     ],
-    "number": 42,
+    "number": 39,
     "country": "news"
    },
    {
@@ -2685,7 +2641,7 @@ export default {
     "urls": [
      "https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd/playlist.m3u8"
     ],
-    "number": 43,
+    "number": 40,
     "country": "news"
    },
    {
@@ -2698,7 +2654,7 @@ export default {
     "urls": [
      "https://live-hls-apps-aja-fa.getaj.net/AJA/01.m3u8"
     ],
-    "number": 44,
+    "number": 41,
     "country": "news"
    },
    {
@@ -2711,7 +2667,7 @@ export default {
     "urls": [
      "https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 45,
+    "number": 42,
     "country": "news"
    },
    {
@@ -2724,7 +2680,7 @@ export default {
     "urls": [
      "https://estrella-news-oando.amagi.tv/playlist.m3u8"
     ],
-    "number": 46,
+    "number": 43,
     "country": "news"
    },
    {
@@ -2737,7 +2693,7 @@ export default {
     "urls": [
      "https://n1ottesorkatv.akamaized.net/hls/live/2113795/Live_1/index.m3u8"
     ],
-    "number": 47,
+    "number": 44,
     "country": "news"
    },
    {
@@ -2750,7 +2706,7 @@ export default {
     "urls": [
      "https://amg00217-newsmax-newsmax-zeasn-022k9.amagi.tv/playlist.m3u8"
     ],
-    "number": 48,
+    "number": 45,
     "country": "news"
    },
    {
@@ -2763,7 +2719,7 @@ export default {
     "urls": [
      "https://amg00732-salemmediagroup-snc-ono-ekp8j.amagi.tv/playlist/amg00732-salemmediagroup-snc-ono/playlist.m3u8"
     ],
-    "number": 49,
+    "number": 46,
     "country": "news"
    },
    {
@@ -2776,7 +2732,7 @@ export default {
     "urls": [
      "https://amg19223-amg19223c12-amgplt0352.playout.now3.amagi.tv/playlist/amg19223-amg19223c12-amgplt0352/playlist.m3u8"
     ],
-    "number": 50,
+    "number": 47,
     "country": "news"
    },
    {
@@ -2789,7 +2745,7 @@ export default {
     "urls": [
      "https://amg30483-amg30483c23-amgplt0794.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg30483-amg30483c23-amgplt0794/playlist.m3u8?ads.appname=[APP_NAME]&ads.appstoreurl=[APP_STOREURL]&ads.appversion=[APP_VERSION]&ads.bundleid=[APP_BUNDLE]&ads.coppa=0&ads.country=[COUNTRY]&ads.deviceid=[DEVICE_ID]&ads.devicemake=[DEVICE_MAKE]&ads.devicemodel=[DEVICE_MODEL]&ads.devicetype=[DEVICE_TYPE]&ads.donotsell=[DNS]&ads.fck=[FCK]&ads.gdpr=[GDPR]&ads.gdprconsent=[GDPR_CONSENT]&ads.givn=[NONCE]&ads.ic=[IC]&ads.ifa=[IFA]&ads.ifatype=[IFA_TYPE]&ads.ip=[IP]&ads.lat=[LMT]&ads.network_name=[networkname]&ads.targetad=[TARGETAD_ALLOWED]&ads.ua=[UA]&ads.usprivacy=[US_PRIVACY]&ads.viewsize=[VIEWSIZE]"
     ],
-    "number": 51,
+    "number": 48,
     "country": "news"
    },
    {
@@ -2802,7 +2758,7 @@ export default {
     "urls": [
      "https://amg13737-amg13737c1-amgplt0016.playout.now3.amagi.tv/playlist/amg13737-amg13737c1-amgplt0016/playlist.m3u8"
     ],
-    "number": 52,
+    "number": 49,
     "country": "news"
    },
    {
@@ -2815,7 +2771,7 @@ export default {
     "urls": [
      "https://amg01918-cnnus-amg01918c2-vizio-us-9192.playouts.now.amagi.tv/playlist/amg01918-cnnus-cnnoriginals-vizious/playlist.m3u8"
     ],
-    "number": 53,
+    "number": 50,
     "country": "news"
    },
    {
@@ -2828,7 +2784,7 @@ export default {
     "urls": [
      "https://amg01106-amg01106c3-amgplt0747.playout.now3.amagi.tv/amg01106c3/hls.m3u8"
     ],
-    "number": 54,
+    "number": 51,
     "country": "news"
    },
    {
@@ -2841,7 +2797,7 @@ export default {
     "urls": [
      "https://amg01448-samsungin-news18bangla-samsungin-ad-qy.amagi.tv/playlist/amg01448-samsungin-news18bangla-samsungin/playlist.m3u8"
     ],
-    "number": 55,
+    "number": 52,
     "country": "news"
    },
    {
@@ -2854,7 +2810,7 @@ export default {
     "urls": [
      "https://amg01076-lightning-amg01076c5-rakuten-us-1788.playouts.now.amagi.tv/playlist/amg01076-lightning-newsworld-rakutenus/playlist.m3u8"
     ],
-    "number": 56,
+    "number": 53,
     "country": "news"
    },
    {
@@ -2867,7 +2823,7 @@ export default {
     "urls": [
      "https://amg17596-ntdtv-amg17596c1-rakuten-gb-6741.playouts.now.amagi.tv/playlist/amg17596-newtangdynastytelevision-ntdtv-rakutengb/playlist.m3u8"
     ],
-    "number": 57,
+    "number": 54,
     "country": "news"
    },
    {
@@ -2880,7 +2836,7 @@ export default {
     "urls": [
      "https://oan-plus-tcl.amagi.tv/playlist.m3u8"
     ],
-    "number": 58,
+    "number": 55,
     "country": "news"
    },
    {
@@ -2893,7 +2849,7 @@ export default {
     "urls": [
      "https://samsung-republictv.amagi.tv/ts-ap-s1-n1/playlist/samsungin-republictv-samsungindia/playlist.m3u8"
     ],
-    "number": 59,
+    "number": 56,
     "country": "news"
    },
    {
@@ -2906,7 +2862,7 @@ export default {
     "urls": [
      "https://thefirst-oando.amagi.tv/playlist.m3u8"
     ],
-    "number": 60,
+    "number": 57,
     "country": "news"
    },
    {
@@ -2919,7 +2875,7 @@ export default {
     "urls": [
      "https://tyt-samsungus.amagi.tv/playlist.m3u8"
     ],
-    "number": 61,
+    "number": 58,
     "country": "news"
    },
    {
@@ -2932,7 +2888,7 @@ export default {
     "urls": [
      "https://amg01821-lovetvchannels-lovemagazineuk-samsungse-p1sf1.amagi.tv/playlist/amg01821-lovetvchannels-lovemagazineuk-samsungse/playlist.m3u8"
     ],
-    "number": 62,
+    "number": 59,
     "country": "news"
    },
    {
@@ -2945,7 +2901,7 @@ export default {
     "urls": [
      "https://amg01106-amg01106c1-amgplt0747.playout.now3.amagi.tv/amg01106c1/hls.m3u8"
     ],
-    "number": 63,
+    "number": 60,
     "country": "news"
    },
    {
@@ -2958,7 +2914,7 @@ export default {
     "urls": [
      "https://amg01106-amg01106c2-amgplt0747.playout.now3.amagi.tv/amg01106c2/hls.m3u8"
     ],
-    "number": 64,
+    "number": 61,
     "country": "news"
    },
    {
@@ -2971,7 +2927,7 @@ export default {
     "urls": [
      "https://amg01106-amg01106c6-amgplt0747.playout.now3.amagi.tv/amg01106c6/hls.m3u8"
     ],
-    "number": 65,
+    "number": 62,
     "country": "news"
    },
    {
@@ -2984,7 +2940,7 @@ export default {
     "urls": [
      "https://amg01106-amg01106c5-amgplt0747.playout.now3.amagi.tv/amg01106c5/hls.m3u8"
     ],
-    "number": 66,
+    "number": 63,
     "country": "news"
    },
    {
@@ -2997,7 +2953,7 @@ export default {
     "urls": [
      "https://amg01106-amg01106c7-amgplt0747.playout.now3.amagi.tv/amg01106c7/hls.m3u8"
     ],
-    "number": 67,
+    "number": 64,
     "country": "news"
    },
    {
@@ -3010,7 +2966,7 @@ export default {
     "urls": [
      "https://amg01106-amg01106c4-amgplt0747.playout.now3.amagi.tv/amg01106c4/hls.m3u8"
     ],
-    "number": 68,
+    "number": 65,
     "country": "news"
    },
    {
@@ -3023,7 +2979,7 @@ export default {
     "urls": [
      "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg00731-gannettcoinc-usatodaynews-plex/playlist.m3u8"
     ],
-    "number": 69,
+    "number": 66,
     "country": "news"
    },
    {
@@ -3036,7 +2992,7 @@ export default {
     "urls": [
      "https://amg01438-amg01438c12-vizio-us-10904.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 70,
+    "number": 67,
     "country": "news"
    }
   ],
@@ -3063,7 +3019,6 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/h1ejU90.png",
     "urls": [
-     "https://amg00353-lionsgatestudio-moviesphere-xumo-zh5u0.amagi.tv/playlist.m3u8",
      "https://amg00353-lionsgatestudio-moviesphere-xumo-zh5u0.amagi.tv/playlist.m3u8"
     ],
     "number": 2,
@@ -3090,7 +3045,6 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/EVD0aIt.png",
     "urls": [
-     "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8",
      "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8"
     ],
     "number": 4,
@@ -3104,7 +3058,6 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/H2hD4vT.png",
     "urls": [
-     "https://d6dg3ebeih71x.cloudfront.net/Gravitas_Movies.m3u8",
      "https://d6dg3ebeih71x.cloudfront.net/Gravitas_Movies.m3u8"
     ],
     "number": 5,
@@ -3124,58 +3077,6 @@ export default {
     "country": "movies"
    },
    {
-    "key": "RakutenTVActionMovies.es@Austria",
-    "id": "RakutenTVActionMovies.es@Austria",
-    "name": "Rakuten TV Action Movies Austria",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/Meew6eX.png",
-    "urls": [
-     "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8"
-    ],
-    "number": 7,
-    "country": "movies"
-   },
-   {
-    "key": "RakutenTVComedyMovies.es@Austria",
-    "id": "RakutenTVComedyMovies.es@Austria",
-    "name": "Rakuten TV Comedy Movies Austria",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/Meew6eX.png",
-    "urls": [
-     "https://7ed752b220a441b7b22bdf697c6c4df8.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenComedyMovies-1/playlist.m3u8"
-    ],
-    "number": 8,
-    "country": "movies"
-   },
-   {
-    "key": "RakutenTVDramaMovies.es@Austria",
-    "id": "RakutenTVDramaMovies.es@Austria",
-    "name": "Rakuten TV Drama Movies Austria",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/Meew6eX.png",
-    "urls": [
-     "https://df1aa472ff5b4780a8d91fe319778b4d.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenTVShows-1/playlist.m3u8"
-    ],
-    "number": 9,
-    "country": "movies"
-   },
-   {
-    "key": "RakutenTVFamilyMovies.es@Austria",
-    "id": "RakutenTVFamilyMovies.es@Austria",
-    "name": "Rakuten TV Family Movies Austria",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/Meew6eX.png",
-    "urls": [
-     "https://9fa8baba055e4a52b0a8d1ae7d78bed8.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenFamily-1/playlist.m3u8"
-    ],
-    "number": 10,
-    "country": "movies"
-   },
-   {
     "key": "AndTV.in@International",
     "id": "AndTV.in@International",
     "name": "&TV International",
@@ -3185,7 +3086,7 @@ export default {
     "urls": [
      "https://3f56f997.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BbmRUVl9ITFM/playlist.m3u8"
     ],
-    "number": 11,
+    "number": 7,
     "country": "movies"
    },
    {
@@ -3198,7 +3099,7 @@ export default {
     "urls": [
      "https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 12,
+    "number": 8,
     "country": "movies"
    },
    {
@@ -3211,7 +3112,7 @@ export default {
     "urls": [
      "https://amg01448-samsungin-enterr10bhojpuri-samsungin-ad-fv.amagi.tv/playlist/amg01448-samsungin-enterr10bhojpuri-samsungin/playlist.m3u8"
     ],
-    "number": 13,
+    "number": 9,
     "country": "movies"
    },
    {
@@ -3224,7 +3125,7 @@ export default {
     "urls": [
      "https://zylo-cinenanar-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 14,
+    "number": 10,
     "country": "movies"
    },
    {
@@ -3237,7 +3138,7 @@ export default {
     "urls": [
      "https://amg00711-zylo-amg00711c8-rakuten-uk-2686.playouts.now.amagi.tv/playlist/amg00711-zylofast-cinewestern-rakutenuk/playlist.m3u8"
     ],
-    "number": 15,
+    "number": 11,
     "country": "movies"
    },
    {
@@ -3250,7 +3151,7 @@ export default {
     "urls": [
      "https://rakutenaa-zylo-emotional-rakuten-r1zkm.amagi.tv/playlist/rakutenAA-zylo-emotional-rakuten/playlist.m3u8"
     ],
-    "number": 16,
+    "number": 12,
     "country": "movies"
    },
    {
@@ -3263,7 +3164,7 @@ export default {
     "urls": [
      "https://amg01753-narrativeuk-amg01753c2-lg-gb-1832.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatchristmas-lggb/playlist.m3u8"
     ],
-    "number": 17,
+    "number": 13,
     "country": "movies"
    },
    {
@@ -3277,7 +3178,7 @@ export default {
      "https://amogonetworx-grjngo-3-dk.samsung.wurl.tv/playlist.m3u8",
      "https://amogonetworx-grjngo-3-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 18,
+    "number": 14,
     "country": "movies"
    },
    {
@@ -3290,7 +3191,7 @@ export default {
     "urls": [
      "https://cdn-apse1-prod.tsv2.amagi.tv/linear/amg02159-kcglobalmediasi-kcm-asia-hls-sooka-sooka/playlist.m3u8"
     ],
-    "number": 19,
+    "number": 15,
     "country": "movies"
    },
    {
@@ -3303,7 +3204,7 @@ export default {
     "urls": [
      "https://connection3-ent-nz.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 20,
+    "number": 16,
     "country": "movies"
    },
    {
@@ -3316,10 +3217,9 @@ export default {
     "urls": [
      "https://maverick-maverick-black-cinema-3-us.roku.wurl.tv/playlist.m3u8",
      "https://maverick-maverick-black-cinema-1-us.samsung.wurl.tv/playlist.m3u8",
-     "https://wurlmaverickentertainment.global.transmit.live/hls/699df6f877454f2624d7653d/playlist.m3u8",
-     "https://maverick-maverick-black-cinema-3-us.roku.wurl.tv/playlist.m3u8"
+     "https://wurlmaverickentertainment.global.transmit.live/hls/699df6f877454f2624d7653d/playlist.m3u8"
     ],
-    "number": 21,
+    "number": 17,
     "country": "movies"
    },
    {
@@ -3330,10 +3230,9 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/h1ejU90.png",
     "urls": [
-     "https://amg00353-lionsgatefilmsi-moviesphereaus-samsungau-7qzhf.amagi.tv/playlist/amg00353-lionsgatefilmsi-moviesphereaus-samsungau/playlist.m3u8",
      "https://amg00353-lionsgatefilmsi-moviesphereaus-samsungau-7qzhf.amagi.tv/playlist/amg00353-lionsgatefilmsi-moviesphereaus-samsungau/playlist.m3u8"
     ],
-    "number": 22,
+    "number": 18,
     "country": "movies"
    },
    {
@@ -3344,10 +3243,9 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/h1ejU90.png",
     "urls": [
-     "https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8",
      "https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8"
     ],
-    "number": 23,
+    "number": 19,
     "country": "movies"
    },
    {
@@ -3360,7 +3258,7 @@ export default {
     "urls": [
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ionmystery-tablo/playlist.m3u8"
     ],
-    "number": 24,
+    "number": 20,
     "country": "movies"
    },
    {
@@ -3373,7 +3271,7 @@ export default {
     "urls": [
      "https://appletree-mytime-samsungmexico.amagi.tv/playlist.m3u8"
     ],
-    "number": 25,
+    "number": 21,
     "country": "movies"
    },
    {
@@ -3386,7 +3284,7 @@ export default {
     "urls": [
      "https://appletree-mytimespain-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 26,
+    "number": 22,
     "country": "movies"
    },
    {
@@ -3399,7 +3297,7 @@ export default {
     "urls": [
      "https://appletree-mytimeuk-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 27,
+    "number": 23,
     "country": "movies"
    },
    {
@@ -3411,10 +3309,9 @@ export default {
     "logo": "https://i.imgur.com/HYgxPVQ.png",
     "urls": [
      "https://appletree-mytimeau-samsung.amagi.tv/playlist.m3u8",
-     "https://mytimeuk-rakuten-samsung.amagi.tv/playlist.m3u8",
-     "https://appletree-mytimeau-samsung.amagi.tv/playlist.m3u8"
+     "https://mytimeuk-rakuten-samsung.amagi.tv/playlist.m3u8"
     ],
-    "number": 28,
+    "number": 24,
     "country": "movies"
    },
    {
@@ -3427,20 +3324,7 @@ export default {
     "urls": [
      "https://amg02784-amg02784c2-amgplt0002.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg02784-amg02784c2-amgplt0002/playlist.m3u8"
     ],
-    "number": 29,
-    "country": "movies"
-   },
-   {
-    "key": "RakutenTVFamilyMovies.es@Switzerland",
-    "id": "RakutenTVFamilyMovies.es@Switzerland",
-    "name": "Rakuten TV Family Movies Switzerland",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/Meew6eX.png",
-    "urls": [
-     "https://a24daf1125344b9cab66eed2fcff8821.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-ch_RakutenFamily-1/playlist.m3u8"
-    ],
-    "number": 30,
+    "number": 25,
     "country": "movies"
    },
    {
@@ -3453,20 +3337,7 @@ export default {
     "urls": [
      "https://rakutenaa-zylo-screamin-rakuten-p11ej.amagi.tv/playlist/rakutenAA-zylo-screamin-rakuten/playlist.m3u8"
     ],
-    "number": 31,
-    "country": "movies"
-   },
-   {
-    "key": "SonyCanalNovelas.us@SD",
-    "id": "SonyCanalNovelas.us@SD",
-    "name": "Sony Canal Novelas",
-    "quality": "",
-    "part247": true,
-    "logo": "",
-    "urls": [
-     "https://a89829b8dca2471ab52ea9a57bc28a35.mediatailor.us-east-1.amazonaws.com/v1/master/0fb304b2320b25f067414d481a779b77db81760d/CanelaTV_SonyCanalNovelas/playlist.m3u8"
-    ],
-    "number": 32,
+    "number": 26,
     "country": "movies"
    },
    {
@@ -3479,7 +3350,7 @@ export default {
     "urls": [
      "https://49d735318d6b4c30a24a7997ea594e1b.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-820-FR-SONYONEFAVORIS-LG_FR/playlist.m3u8"
     ],
-    "number": 33,
+    "number": 27,
     "country": "movies"
    },
    {
@@ -3492,7 +3363,7 @@ export default {
     "urls": [
      "https://5098a8b860504a3690fd2e7c0a18d68f.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-817-FR-SONYONEHITSACTION-LG_FR/playlist.m3u8"
     ],
-    "number": 34,
+    "number": 28,
     "country": "movies"
    },
    {
@@ -3505,7 +3376,7 @@ export default {
     "urls": [
      "https://7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-818-FR-SONYONEHITSCOMDIE-LG_FR/playlist.m3u8"
     ],
-    "number": 35,
+    "number": 29,
     "country": "movies"
    },
    {
@@ -3518,7 +3389,7 @@ export default {
     "urls": [
      "https://amg00862-amg00862c9-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c9-amgplt0173/playlist.m3u8"
     ],
-    "number": 36,
+    "number": 30,
     "country": "movies"
    },
    {
@@ -3531,7 +3402,7 @@ export default {
     "urls": [
      "https://5ee29b66.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fSG9saWRheU1vdmllRmF2b3JpdGVzYnlMaWZldGltZV9ITFM/playlist.m3u8"
     ],
-    "number": 37,
+    "number": 31,
     "country": "movies"
    },
    {
@@ -3544,7 +3415,7 @@ export default {
     "urls": [
      "https://xumo-xumoent-ch834-iwtka.fast.nbcuni.com/live/master.m3u8"
     ],
-    "number": 38,
+    "number": 32,
     "country": "movies"
    },
    {
@@ -3557,7 +3428,7 @@ export default {
     "urls": [
      "https://iconfilmsdistribution-iconfilmchannelclassics-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 39,
+    "number": 33,
     "country": "movies"
    },
    {
@@ -3570,7 +3441,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c21-samsung-gb-5270.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 40,
+    "number": 34,
     "country": "movies"
    },
    {
@@ -3583,7 +3454,7 @@ export default {
     "urls": [
      "https://candlelightmedia-sparklemovies-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 41,
+    "number": 35,
     "country": "movies"
    },
    {
@@ -3596,20 +3467,7 @@ export default {
     "urls": [
      "https://amg01076-lightningintern-actionhollywood-samsungau-rs69y.amagi.tv/playlist/amg01076-lightningintern-actionhollywood-samsungau/playlist.m3u8"
     ],
-    "number": 42,
-    "country": "movies"
-   },
-   {
-    "key": "Surf Cinema",
-    "id": "",
-    "name": "Surf Cinema",
-    "quality": "1080p",
-    "part247": true,
-    "logo": "",
-    "urls": [
-     "https://amg13231-actve-amg13231c4-samsung-au-2990.playouts.now.amagi.tv/playlist/amg13231-actvefast-surfer-samsungau/playlist.m3u8"
-    ],
-    "number": 43,
+    "number": 36,
     "country": "movies"
    },
    {
@@ -3622,7 +3480,7 @@ export default {
     "urls": [
      "https://mainstreamfilmgold-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 44,
+    "number": 37,
     "country": "movies"
    },
    {
@@ -3635,7 +3493,7 @@ export default {
     "urls": [
      "https://appletree-mytimemoviegerman-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 45,
+    "number": 38,
     "country": "movies"
    }
   ]

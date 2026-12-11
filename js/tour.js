@@ -96,7 +96,7 @@ export function createTour({ isStandalone, openInstall } = {}) {
       kind: 'card',
       hero: true,
       title: 'Welkom bij Tony TV!',
-      text: 'Gratis tv uit Nederland, Engeland en Amerika. In één minuut laten we zien hoe alles werkt.',
+      text: 'Gratis tv uit Nederland, Groot-Brittannië en Amerika. In één minuut laten we zien hoe alles werkt.',
       next: 'Laten we beginnen',
     },
     {
@@ -109,7 +109,7 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       icon: ICON.globe,
       title: 'Regio, UK en US',
-      text: 'Lokale zenders zoals AT5 en NH, en gratis zenders uit Engeland en Amerika. Die spelen direct hier in de app.',
+      text: 'Lokale zenders zoals AT5 en NH, en gratis zenders uit Groot-Brittannië en Amerika. Die spelen direct hier in de app.',
       prep: async () => {
         const tabs = $('country-tabs');
         const us = tab('us');
@@ -215,7 +215,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
 
   function onKey(e) {
     if (!running) return;
-    if (e.key === 'ArrowRight' || e.key === 'Enter') go(index + 1);
+    // Enter op een knop doet al wat die knop zegt; niet nog een keer 'volgende'.
+    if (e.key === 'ArrowRight' || (e.key === 'Enter' && !e.target.closest?.('button'))) go(index + 1);
     else if (e.key === 'ArrowLeft') go(index - 1);
     else if (e.key === 'Escape') finish();
   }

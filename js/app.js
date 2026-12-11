@@ -34,7 +34,7 @@ let castApi = null;
 // ---------- Zenderdata ----------
 
 function tabs() {
-  const t = COUNTRIES.map((c) => ({ code: c.code, label: `${c.flag} ${{ nl: 'NL regio', free: 'Gratis' }[c.code] || c.code.toUpperCase()}` }));
+  const t = COUNTRIES.map((c) => ({ code: c.code, label: `${c.code === 'nl' ? '📍' : c.flag} ${{ nl: 'NL regio', free: 'Gratis' }[c.code] || c.code.toUpperCase()}` }));
   // Top 30 als tweede tabblad, na NL regio.
   t.splice(1, 0, { code: 'top', label: '🇳🇱 Top 30' });
   if (state.lineups.own?.length) t.push({ code: 'own', label: '★ Eigen' });
@@ -131,6 +131,7 @@ function renderTabs() {
     b.textContent = t.label;
     b.setAttribute('role', 'tab');
     b.dataset.code = t.code;
+    b.setAttribute('aria-selected', String(t.code === state.country));
     b.onclick = () => { state.country = t.code; store.set('country', t.code); render(); };
     nav.appendChild(b);
   }
@@ -274,7 +275,7 @@ function updateLive() {
     if ('mediaSession' in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: nn?.now?.title || c.name, artist: nn?.now ? c.name : 'Tony TV · live',
-        artwork: c.logo ? [{ src: c.logo, sizes: '512x512' }] : [],
+        artwork: c.logo ? [{ src: c.logo }] : [],
       });
     }
   }
@@ -295,11 +296,23 @@ function renderGuide(c) {
   li._ch = c;
   const list = programmes(state.epg[c.country], c.key);
   const t = Date.now() / 1000;
-  if (!c.external || c.external.length) {
+  if (c.external?.length) {
+    // Zelfde knoppen als op de zenderkaart: direct naar de juiste pagina.
+    const row = document.createElement('div');
+    row.className = 'guide-actions';
+    c.external.forEach((a, i) => {
+      const el = document.createElement('a');
+      el.href = a.url; el.target = '_blank'; el.rel = 'noopener';
+      el.className = 'pill' + (i === 0 ? ' primary' : '');
+      el.textContent = a.button;
+      row.appendChild(el);
+    });
+    li.appendChild(row);
+  } else if (!c.external) {
     const watch = document.createElement('button');
     watch.className = 'pill primary';
-    watch.textContent = c.external ? c.external[0].button : `Kijk ${c.name} live`;
-    watch.onclick = () => tune(c);
+    watch.textContent = `Kijk ${c.name} live`;
+    watch.onclick = () => { state.view = 'tv'; render(); tune(c); window.scrollTo({ top: 0 }); };
     li.appendChild(watch);
   }
   if (!list.length) {
@@ -345,13 +358,17 @@ function renderSettings() {
   $('about-source').textContent =
     `Bron: ${state.source}, bijgewerkt ${when}. De zenders komen uit de openbare playlists van ` +
     `iptv-org en worden gefilterd op streams die door de omroep zelf of door een officieel gratis ` +
-    `platform worden aangeboden. De beveiligde zenders in Top 30 (NPO, RTL, Talpa en themazenders) ` +
-    `openen in de gratis apps NPO Start en KIJK. RTL- en themazenders hebben geen gratis legale stream. ` +
+    `platform worden aangeboden. Beveiligde zenders in Top 30 spelen niet in Tony TV: NPO opent live in ` +
+    `NPO Start (gratis), SBS6, Net5, Veronica en SBS9 openen in KIJK (gratis terugkijken) of NLZiet ` +
+    `(live, proefperiode). RTL- en themazenders hebben geen gratis legale stream. ` +
     `Gids: ${Object.values(state.epg).some((e) => e.builtAt) ? 'bijgewerkt ' + new Date(Object.values(state.epg).find((e) => e.builtAt).builtAt).toLocaleString('nl-NL') : 'nog niet beschikbaar'}.`;
 }
 
 function render() {
-  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
+  document.querySelectorAll('.nav-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.view === state.view);
+    if (b.dataset.view === state.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   renderTabs();
   renderList();
 }
@@ -442,7 +459,7 @@ function tune(c) {
   state.current = c;
   tunedAt = Date.now();
   store.set('last', { country: c.country, key: c.key });
-  if (c.external) { showExternal(c); renderList(); return; }
+  if (c.external) { showExternal(c); renderCast(); renderList(); return; }
   $('placeholder').onclick = null;
   $('placeholder').hidden = true;
   $('osd').hidden = false;
@@ -622,6 +639,7 @@ function bind() {
   });
   player.addEventListener('failed', (e) => {
     $('spinner').hidden = true;
+    if (castApi?.connected) return; // de tv speelt; een fout van de telefoon-speler is dan niet relevant
     toast(e.detail?.reason || 'Deze zender is nu niet beschikbaar. Probeer later opnieuw of kies een andere zender.');
   });
 
@@ -643,6 +661,8 @@ function bind() {
 
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
+    if (document.body.classList.contains('touring') || document.querySelector('.sheet-backdrop:not([hidden])')) return;
+    if (castApi?.connected && e.key === ' ') { e.preventDefault(); castApi.togglePause(); return; }
     if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); zap(-1); }
     else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); zap(1); }
     else if (e.key === ' ') { e.preventDefault(); player.togglePlay(); }

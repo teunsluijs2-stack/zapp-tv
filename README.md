@@ -26,7 +26,7 @@ Bij het eerste bezoek verschijnt onderin een balk "Tony TV als app". Tik je die 
 
 | Tabblad | Inhoud |
 |---|---|
-| 🇳🇱 NL regio | 30 regionale en lokale omroepen, Tweede Kamer, TMF, Qmusic. Spelen direct. |
+| 📍 NL regio | 30 regionale en lokale omroepen, Tweede Kamer, TMF, Qmusic. Spelen direct. |
 | 🇳🇱 Top 30 | De 30 grootste Nederlandse zenders met programmering. Zie hieronder wat er gratis kan. |
 | 🇬🇧 UK | 30 gratis zenders: GB News, TalkTV, talkSPORT, Sky News Weather, Bloomberg, FIFA+ ... |
 | 🇺🇸 US | 30 gratis zenders: NBC News NOW, CBS News, LiveNOW from FOX, PBS Kids, Weather Channel ... |

@@ -221,8 +221,6 @@ export class Player extends EventTarget {
   }
 }
 
-// Chromecast via de Google Cast Web Sender SDK. Die werkt in Chrome (Android,
-// desktop), niet in Safari op iPhone. Daar gebruik je AirPlay.
 // Google Cast: de Android-tegenhanger van AirPlay (Chromecast, Google TV, Android TV
 // en tv's met ingebouwde Chromecast). Werkt in Chrome en Edge op Android en de computer.
 // Geeft direct een object terug; `status` wordt 'ready' zodra de Cast-bibliotheek geladen is,
@@ -240,7 +238,6 @@ export function setupCast() {
     stop() {},
     cast() {},
     togglePause() {},
-    hasDevices() { return false; },
   };
   const emit = () => listeners.forEach((cb) => cb(api));
   if (ios) return api;
@@ -271,7 +268,6 @@ export function setupCast() {
     };
     Object.assign(api, {
       status: 'ready',
-      hasDevices: () => ctx.getCastState() !== cast.framework.CastState.NO_DEVICES_AVAILABLE,
       request: () => ctx.requestSession(),
       stop: () => ctx.endCurrentSession(true),
       togglePause: () => controller.playOrPause(),

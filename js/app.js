@@ -140,6 +140,40 @@ function renderTabs() {
     b.onclick = () => { state.country = t.code; store.set('country', t.code); render(); };
     nav.appendChild(b);
   }
+  // Actief tabblad altijd in beeld (Nieuws en Films staan op kleine schermen rechts buiten beeld).
+  const active = nav.querySelector('.tab.active');
+  if (active && !nav.hidden) {
+    const l = active.offsetLeft - nav.offsetLeft;
+    if (l < nav.scrollLeft || l + active.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = l - (nav.clientWidth - active.offsetWidth) / 2;
+    }
+  }
+  tabHints();
+}
+
+// Vervaagde rand aan de kant waar nog meer tabbladen staan.
+function tabHints() {
+  const nav = $('country-tabs');
+  nav.classList.toggle('more-left', nav.scrollLeft > 4);
+  nav.classList.toggle('more-right', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+}
+
+// Naam van een lijst zonder icoon, bijvoorbeeld voor Favorieten.
+const listName = (code) => (tabs().find((t) => t.code === code)?.label || code).replace(/^\S+\s/, '');
+
+// Herkomst van een zender uit de iptv-org-ID: "DW.de@English" -> 🇩🇪 Engels.
+const LANGS = {
+  English: ['Engels', 'English'], Arabic: ['Arabisch', 'Arabic'], French: ['Frans', 'French'],
+  Spanish: ['Spaans', 'Spanish'], Espanol: ['Spaans', 'Spanish'], Russian: ['Russisch', 'Russian'],
+  German: ['Duits', 'German'], Hindi: ['Hindi', 'Hindi'], Portuguese: ['Portugees', 'Portuguese'],
+};
+function origin(c) {
+  const m = /\.([a-z]{2})(?:@(\w+))?$/.exec(c.id || '');
+  if (!m) return '';
+  const cc = (m[1] === 'uk' ? 'gb' : m[1]).toUpperCase();
+  const flag = String.fromCodePoint(...[...cc].map((ch) => 0x1f1a5 + ch.charCodeAt(0)));
+  const lang = LANGS[m[2]];
+  return lang ? `${flag} ${L(lang[0], lang[1])}` : flag;
 }
 
 function initials(name) {
@@ -169,7 +203,8 @@ function renderList() {
       ? `<div class="ch-logo"><img loading="lazy" alt="" src="${encodeURI(c.logo)}" referrerpolicy="no-referrer"></div>`
       : `<div class="ch-logo fallback">${initials(c.name)}</div>`;
     const sub = [
-      state.view === 'fav' ? c.country.toUpperCase() : '',
+      state.view === 'fav' ? listName(c.country) : '',
+      ['news', 'movies', 'free', 'fav'].includes(state.view === 'fav' ? 'fav' : c.country) ? origin(c) : '',
       c.quality,
       c.part247 ? '' : `<span class="warn">${L('niet 24/7', 'not 24/7')}</span>`,
       c.external ? (c.external.length ? c.external.map((a) => a.sub).join(' · ') : `<span class="warn">${L('geen gratis stream', 'no free stream')}</span>`) : '',
@@ -328,7 +363,7 @@ function renderGuide(c) {
   } else if (!c.external) {
     const watch = document.createElement('button');
     watch.className = 'pill primary';
-    watch.textContent = L(`Kijk ${c.name} live`, `Watch ${c.name} live`);
+    watch.textContent = L(`Kijk ${c.name}`, `Watch ${c.name}`);
     watch.onclick = () => watchNow(c);
     li.appendChild(watch);
   }
@@ -360,7 +395,7 @@ function renderGuide(c) {
     row.querySelector('.title').textContent = prog.title;
     row.querySelector('p').textContent = `${hhmm(prog.start)} - ${hhmm(prog.stop)}${prog.desc ? '. ' + prog.desc : ''}`;
     // Programma dat nu loopt: vanaf het begin kijken.
-    if (!c.external && prog.start <= t && prog.stop > t) {
+    if (!c.external && prog.stop > t) {
       const b = document.createElement('button');
       b.className = 'pill restart-pill';
       b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 5v14M19 6l-9 6 9 6z"/></svg><span></span>';
@@ -581,7 +616,11 @@ function watchNow(c, startAt) {
   if (startAt == null || c.external) return;
   if (same) { restartProgramme(startAt); return; }
   // Eerst laten starten; daarna is er een bereik om in te spoelen.
-  const once = () => { player.removeEventListener('playing', once); setTimeout(() => restartProgramme(startAt), 1500); };
+  const once = () => {
+    player.removeEventListener('playing', once);
+    // Alleen als de kijker nog op deze zender zit.
+    setTimeout(() => { if (state.current && favKey(state.current) === favKey(c)) restartProgramme(startAt); }, 1500);
+  };
   player.addEventListener('playing', once);
 }
 
@@ -670,6 +709,8 @@ function toast(msg) {
 function bind() {
   document.querySelectorAll('.nav-btn').forEach((b) => (b.onclick = () => { state.view = b.dataset.view; render(); window.scrollTo({ top: 0 }); }));
   $('search').oninput = (e) => { state.query = e.target.value; renderList(); };
+  $('country-tabs').addEventListener('scroll', tabHints, { passive: true });
+  addEventListener('resize', tabHints);
   $('btn-refresh').onclick = async () => {
     toast(L('Zenderlijst verversen...', 'Refreshing channel list...'));
     await refreshLineups(true); await loadOwnPlaylist(); rebuildTop(); render();
@@ -748,7 +789,9 @@ function bind() {
     if (castApi?.connected) return; // de tv speelt; een fout van de telefoon-speler is dan niet relevant
     toast(e.detail?.code === 'nohls'
       ? L('Deze browser kan geen HLS afspelen.', 'This browser cannot play HLS.')
-      : L('Deze zender is nu niet beschikbaar. Probeer later opnieuw of kies een andere zender.', 'This channel is not available right now. Try again later or pick another channel.'));
+      : ['news', 'movies', 'free', 'uk', 'us'].includes(state.current?.country)
+        ? L('Deze zender speelt nu niet. Mogelijk is hij alleen in bepaalde landen te zien. Kies een andere zender.', 'This channel is not playing right now. It may only be available in certain countries. Pick another channel.')
+        : L('Deze zender is nu niet beschikbaar. Probeer later opnieuw of kies een andere zender.', 'This channel is not available right now. Try again later or pick another channel.'));
   });
 
   $('opt-timeshift').onchange = (e) => {

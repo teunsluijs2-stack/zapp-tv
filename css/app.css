@@ -457,5 +457,13 @@ body:has(#install-banner:not([hidden])) { padding-bottom: calc(140px + var(--saf
 .restart-pill { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none; color: var(--text); }
 .restart-pill svg { width: 13px; height: 13px; fill: currentColor; stroke: currentColor; stroke-width: 2; }
 .prog summary .restart-pill { padding: 4px 10px; font-size: 12px; margin-left: auto; }
-@media (max-width: 360px) { .timeline .restart-pill span { display: none; } }
+.restart-pill .short { display: none; }
+@media (max-width: 360px) { .timeline .restart-pill .long { display: none; } .timeline .restart-pill .short { display: inline; } }
+/* Vanaf begin alleen bij het programma dat nu loopt */
+.prog:not(.live) summary .restart-pill { display: none; }
 .timeline .restart-pill { padding: 5px 10px; font-size: 12px; }
+
+/* Tabbalk: vervaagde rand waar nog meer tabbladen staan */
+.tabs.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.tabs.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px); mask-image: linear-gradient(90deg, transparent, #000 44px); }
+.tabs.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }

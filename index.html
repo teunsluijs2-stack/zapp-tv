@@ -72,7 +72,7 @@
           <div class="timeline">
             <span id="time-behind" class="time-behind">Live</span>
             <input id="scrubber" type="range" min="0" max="1000" value="1000" step="1" aria-label="Terugspoelen" data-en-label="Rewind">
-            <button id="btn-restart" class="pill restart-pill" type="button" title="Programma vanaf het begin" data-en-title="Start the programme over"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 6l-9 6 9 6z"/></svg><span data-en="Start over">Vanaf begin</span></button>
+            <button id="btn-restart" class="pill restart-pill" type="button" title="Programma vanaf het begin" data-en-title="Start the programme over"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 6l-9 6 9 6z"/></svg><span class="long" data-en="Start over">Vanaf begin</span><span class="short" data-en="Start">Begin</span></button>
             <button id="btn-live" class="pill" type="button">Live</button>
           </div>
           <div class="controls">
@@ -92,7 +92,7 @@
 
   <main>
     <div class="search-row">
-      <input id="search" type="search" placeholder="Zoek een zender of typ een nummer" data-en-ph="Search a channel or type a number" autocomplete="off">
+      <input id="search" type="search" placeholder="Zoek op naam of nummer" data-en-ph="Search by name or number" autocomplete="off">
     </div>
     <ul id="channel-list" class="channel-list" aria-live="polite"></ul>
 

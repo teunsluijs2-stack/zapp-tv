@@ -1,5 +1,6 @@
 import { COUNTRIES, fetchEntries, parseM3U, selectLineup } from './lineup.js';
 import snapshot from './snapshot.js';
+import LOGOS from './logos.js';
 import { Player, setupCast } from './player.js';
 import { buildTop30 } from './top30.js';
 import { setupInstall } from './install.js';
@@ -126,6 +127,9 @@ function currentList() {
 
 const favKey = (c) => `${c.country}:${c.key}`;
 
+// Eigen logo (tv-logos, gemaakt voor een donkere achtergrond) gaat voor; anders het logo uit iptv-org.
+const logoOf = (c) => LOGOS[c.key] || c.logo || '';
+
 function renderTabs() {
   const nav = $('country-tabs');
   nav.hidden = state.view !== 'tv' && state.view !== 'guide';
@@ -199,8 +203,8 @@ function renderList() {
   for (const c of list) {
     const li = document.createElement('li');
     li.className = 'channel' + (state.current && favKey(state.current) === favKey(c) ? ' playing' : '');
-    const logo = c.logo
-      ? `<div class="ch-logo"><img loading="lazy" alt="" src="${encodeURI(c.logo)}" referrerpolicy="no-referrer"></div>`
+    const logo = logoOf(c)
+      ? `<div class="ch-logo${LOGOS[c.key] ? ' tv' : ''}"><img loading="lazy" alt="" src="${encodeURI(logoOf(c))}" referrerpolicy="no-referrer"></div>`
       : `<div class="ch-logo fallback">${initials(c.name)}</div>`;
     const sub = [
       state.view === 'fav' ? listName(c.country) : '',
@@ -327,7 +331,7 @@ function updateLive() {
     if ('mediaSession' in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: nn?.now?.title || c.name, artist: nn?.now ? c.name : 'Tony TV · live',
-        artwork: c.logo ? [{ src: c.logo }] : [],
+        artwork: logoOf(c) ? [{ src: new URL(logoOf(c), location.href).href }] : [],
       });
     }
   }
@@ -581,6 +585,7 @@ function showExternal(c) {
   ph.hidden = false;
   ph.onclick = null;
   ph.innerHTML = `<div class="ext-card">
+      ${LOGOS[c.key] ? `<img class="ext-logo" alt="" src="${LOGOS[c.key]}">` : ''}
       <div class="ext-num">${c.number}</div>
       <h3></h3>
       <p class="ext-now"></p>

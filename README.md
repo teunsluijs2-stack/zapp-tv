@@ -107,10 +107,12 @@ js/lineup.js                    Playlists inlezen en zenders filteren
 js/top30.js                     Top 30 NL en gratis kijkroutes
 js/epg.js                       Gidsgegevens lezen in de app
 js/i18n.js                      Nederlands en Engels, taalkeuze
+js/logos.js, logos/             Zenderlogo's (gegenereerd)
 js/snapshot.js                  Ingebouwde zenderlijst (fallback)
 js/vendor/hls.min.js            hls.js 1.7.5 (Apache 2.0)
 tools/build-snapshot.mjs        Zenderlijst genereren
 tools/build-epg.mjs             Tv-gids genereren
+tools/build-logos.py            Zenderlogo's zoeken en verkleinen (handmatig, zie hieronder)
 .github/workflows/update.yml    Automatisch bijwerken elke 6 uur
 sw.js, manifest.webmanifest, icons/   PWA
 ```
@@ -119,6 +121,17 @@ sw.js, manifest.webmanifest, icons/   PWA
 
 - [iptv-org/iptv](https://github.com/iptv-org/iptv) en [iptv-org/database](https://github.com/iptv-org/database) (Unlicense)
 - [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0)
+- [tv-logo/tv-logos](https://github.com/tv-logo/tv-logos): zenderlogo's voor een donkere achtergrond. De logo's zijn merken van de zenders zelf.
+
+### Zenderlogo's bijwerken
+
+Tony TV gebruikt eigen, verkleinde logo's uit tv-logos (map `logos/`). Zenders die daar niet in staan, tonen het logo uit iptv-org. Bijwerken na nieuwe zenders:
+
+```
+git clone --depth 1 https://github.com/tv-logo/tv-logos /tmp/tv-logos
+pip install pillow
+python3 tools/build-logos.py /tmp/tv-logos
+```
 - Inspiratie: [4gray/iptvnator](https://github.com/4gray/iptvnator), [Web-IPTV/iptv](https://github.com/Web-IPTV/iptv)
 
 ## Bekende beperkingen

@@ -1,9 +1,9 @@
 // App-shell cache: de app opent ook zonder verbinding. Streams en playlists
 // gaan altijd via het netwerk.
-const CACHE = 'tony-v7';
+const CACHE = 'tony-v8';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'js/app.js', 'js/player.js', 'js/lineup.js',
-  'js/snapshot.js', 'js/top30.js', 'js/epg.js', 'js/install.js', 'js/vendor/hls.min.js', 'manifest.webmanifest',
+  'js/snapshot.js', 'js/top30.js', 'js/epg.js', 'js/install.js', 'js/vendor/hls.min.js', 'js/vendor/qrcode.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 self.addEventListener('install', (e) => {

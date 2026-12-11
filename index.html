@@ -109,15 +109,26 @@
     </section>
   </main>
 
+  <div id="install-banner" class="install-banner" hidden>
+    <span class="brand-mark">T</span>
+    <span class="txt"><strong>Tony TV als app</strong><small>Gratis, zonder App Store</small></span>
+    <button class="pill primary" data-open>Installeer</button>
+    <button class="icon-btn small" data-close aria-label="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
   <div id="install-sheet" class="sheet-backdrop" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="install-title">
       <div class="sheet-head">
         <span class="brand-mark">T</span>
         <div><h2 id="install-title">Installeer Tony TV</h2><small>Gratis, geen App Store nodig</small></div>
       </div>
-      <ol id="install-steps" class="install-steps"></ol>
-      <button id="install-close" class="pill primary sheet-close">Begrepen</button>
+      <div id="install-body"></div>
+      <button id="install-close" class="pill sheet-close">Sluiten</button>
     </div>
+  </div>
+  <div id="install-pointer" class="install-pointer" hidden aria-hidden="true">
+    <span class="label"></span>
+    <svg viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg>
   </div>
 
   <nav class="bottombar" aria-label="Navigatie">

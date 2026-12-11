@@ -4,6 +4,24 @@ Een gratis web-app (PWA) voor iPhone met live tv en een tv-gids voor Nederland, 
 
 Alles in de app is gratis en legaal. Er worden geen betaalde diensten gebruikt.
 
+## App installeren
+
+Scan de code met de camera van je iPhone, of open **https://teunsluijs2-stack.github.io/zapp-tv/?install** in Safari. Het installatiescherm opent dan vanzelf.
+
+<img src="icons/install-qr.svg" width="180" alt="QR-code naar Tony TV">
+
+Tony TV kiest per situatie de kortste route:
+
+| Waar je de link opent | Wat er gebeurt |
+|---|---|
+| Safari op iPhone of iPad | Drie stappen, met een bewegende pijl naar de knop waarop je moet tikken (Delen, of ••• op iOS 26). |
+| Chrome, Firefox of Edge op iPhone | Knop "Open in Safari": daar gaat installeren het makkelijkst. |
+| Instagram, Facebook, TikTok enz. | Daar kan installeren niet. Knop om de pagina in Safari (iPhone) of Chrome (Android) te openen. |
+| Chrome op Android of computer | Direct het installatievenster van de browser. |
+| Computer zonder installatieknop | QR-code om met je iPhone te scannen. |
+
+Bij het eerste bezoek verschijnt onderin een balk "Tony TV als app". Tik je die weg, dan komt hij pas na 14 dagen terug. De knop **Installeer app** bovenin en de optie onder Instellingen blijven altijd beschikbaar, en verdwijnen zodra Tony TV als app draait.
+
 ## Tabbladen
 
 | Tabblad | Inhoud |
@@ -48,7 +66,7 @@ De tv-gids wordt elke 6 uur automatisch bijgewerkt door een GitHub Action. Daarv
 2. Upload de inhoud van deze map (via "Add file" → "Upload files"; sleep alle bestanden en mappen erin, ook de map `.github`).
 3. Ga naar **Settings → Pages**: kies "Deploy from a branch", branch `main`, map `/ (root)` → Save.
 4. Ga naar **Actions** → "Gids en zenders bijwerken" → **Run workflow**. Na een paar minuten staat de gids klaar; daarna gebeurt dit vanzelf elke 6 uur.
-5. Open `https://<gebruikersnaam>.github.io/zapp-tv/` in **Safari** op je iPhone, tik op het deelicoon en kies **Zet op beginscherm**.
+5. Open `https://<gebruikersnaam>.github.io/zapp-tv/` in **Safari** op je iPhone en tik op **Installeer app** (zie [App installeren](#app-installeren)).
 
 Tip: verborgen mappen zoals `.github` worden op een Mac soms niet meegesleept. Maak dan op GitHub via "Add file" → "Create new file" het bestand `.github/workflows/update.yml` en plak de inhoud erin.
 

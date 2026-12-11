@@ -2,6 +2,7 @@
   "name": "Tony TV",
   "short_name": "Tony TV",
   "description": "Live tv uit Nederland, het Verenigd Koninkrijk en de Verenigde Staten.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

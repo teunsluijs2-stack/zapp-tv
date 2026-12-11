@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-11T18:45:04.802Z",
+ "checkedAt": "2026-12-11T19:48:45.600Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://4bc5d2b3.wurl.com/v1/asia_tv_limited_zeeworld_1/ohlscdn_us/V00000001/7200/HLS/playlist.m3u8",
@@ -21,21 +21,16 @@ export default {
   "https://rezofoot.tv/Tennis/index.m3u8"
  ],
  "nocors": [
-  "https://aenetworks-insidecrime-rakuten.amagi.tv/playlist.m3u8",
-  "https://appletree-mytime-samsungmexico.amagi.tv/playlist.m3u8",
   "https://appletree-mytimeau-samsung.amagi.tv/playlist.m3u8",
   "https://appletree-mytimemoviegerman-rakuten.amagi.tv/playlist.m3u8",
   "https://appletree-mytimeuk-rakuten.amagi.tv/playlist.m3u8",
   "https://bein-xtra-bein.amagi.tv/playlist.m3u8",
-  "https://lds-timeline-rakuten.amagi.tv/playlist.m3u8",
   "https://live-gbnews-ssai-test.simplestreamcdn.com/v1/master/82267e84b9e5053b3fd0ade12cb1a146df74169a/gbnews-live-TEST/index.m3u8",
   "https://live-gbnews.simplestreamcdn.com/live5/gbnews/bitrate1.isml/manifest.m3u8",
   "https://live-gbnews.simplestreamcdn.com/s3/gbnews_subs/index.m3u8",
   "https://live-tbn-ssai.simplestreamcdn.com/v1/master/774d979dd66704abea7c5b62cb34c6815fda0d35/tbn-live/manifest.m3u8",
-  "https://mainstreamfilmgold-rakuten.amagi.tv/playlist.m3u8",
   "https://mytimeuk-rakuten-samsung.amagi.tv/playlist.m3u8",
   "https://oan-plus-tcl.amagi.tv/playlist.m3u8",
-  "https://tennischannelintl-rakuten.amagi.tv/playlist.m3u8",
   "https://uptv-aspiretvlife-klowdtv.amagi.tv/playlist.m3u8"
  ]
 };

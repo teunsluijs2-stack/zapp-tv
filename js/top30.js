@@ -4,7 +4,7 @@
 // Er bestaan geen openbare, legale streamlinks voor. De app speelt een zender
 // daarom op een van deze manieren af:
 //  1. Staat de zender in je eigen M3U-playlist (van een legaal IPTV-abonnement),
-//     dan speelt hij direct in Zapp TV.
+//     dan speelt hij direct in Tony TV.
 //  2. Heeft de omroep zelf een gratis open stream (AT5), dan speelt die direct.
 //  3. NPO-zenders openen in NPO Start, Talpa-zenders in KIJK (beide gratis).
 //  4. RTL- en themazenders: geen gratis legale stream; de app toont dan wel

@@ -1,6 +1,6 @@
 {
-  "name": "Zapp TV",
-  "short_name": "Zapp TV",
+  "name": "Tony TV",
+  "short_name": "Tony TV",
   "description": "Live tv uit Nederland, het Verenigd Koninkrijk en de Verenigde Staten.",
   "start_url": "./",
   "scope": "./",

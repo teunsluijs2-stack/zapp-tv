@@ -48,7 +48,7 @@ function xmltvTime(v) {
 async function openStream(src) {
   let stream;
   if (/^https?:/.test(src)) {
-    const res = await fetch(src, { headers: { 'user-agent': 'zapp-tv-epg/1.0' }, signal: AbortSignal.timeout(5 * 60 * 1000) });
+    const res = await fetch(src, { headers: { 'user-agent': 'tony-tv-epg/1.0' }, signal: AbortSignal.timeout(5 * 60 * 1000) });
     if (!res.ok) throw new Error(`${src}: HTTP ${res.status}`);
     stream = Readable.fromWeb(res.body);
   } else {

@@ -1,4 +1,4 @@
-# Zapp TV
+# Tony TV
 
 Een gratis web-app (PWA) voor iPhone met live tv en een tv-gids voor Nederland, het Verenigd Koninkrijk en de Verenigde Staten. Pauzeren en terugspoelen, streamen naar je tv via AirPlay of Chromecast. Het ontwerp is gebaseerd op Ziggo GO: donker thema, genummerde zenders, zappen met vegen, favorieten en een gids per zender.
 
@@ -22,7 +22,7 @@ Onderin: **TV**, **Gids** (programmering per zender, tik op een programma voor d
 |---|---|
 | NPO 1, NPO 2, NPO 3, NPO 1 Extra, NPO 2 Extra, NPO Politiek en Nieuws | Ja, de app opent **NPO Start** (gratis) |
 | SBS6, Net5, Veronica, SBS9, Viaplay TV | Ja, de app opent **KIJK** (gratis) |
-| AT5 | Ja, speelt direct in Zapp TV |
+| AT5 | Ja, speelt direct in Tony TV |
 | RTL 4, 5, 7, 8, RTL Z en de themazenders (Discovery, TLC, National Geographic, Comedy Central, ESPN, Ziggo Sport, Eurosport ...) | Nee. Er bestaat geen gratis legale livestream. De programmering staat wel in de gids. |
 
 NPO- en Talpa-zenders zijn beveiligd met kopieerbeveiliging (DRM) en kunnen daarom alleen in hun eigen app spelen. Vanuit NPO Start en KIJK kun je zelf ook naar je tv streamen.
@@ -34,7 +34,8 @@ Let op: SBS9 is in 2024 omgedoopt tot Viaplay TV, dus nummer 11 en 13 kunnen dez
 - **Pauzeren en terugspoelen:** terugspoel-buffer (hls.js) tot 60 minuten vanaf het inschakelen. Knoppen voor -30 s en +30 s, een tijdlijn en een "Live"-knop.
 - **Tv-gids, realtime:** nu en straks bij elke zender, met een voortgangsbalk die per seconde meeloopt. Het programma wisselt automatisch op het moment dat het vorige eindigt, met een melding ("Nu op NPO 1: Journaal") en bijgewerkte info op het vergrendelscherm. Kijk je uitgesteld (gepauzeerd of teruggespoeld), dan toont de app het programma dat jij op dat moment ziet. Gidsgegevens worden elke 30 minuten en bij het openen van de app opnieuw opgehaald.
 - **Dag-overzicht per zender** in het tabblad Gids, met omschrijvingen; de NU-markering schuift vanzelf mee.
-- **Naar tv streamen:** AirPlay (iPhone) en Chromecast (Chrome op Android of computer).
+- **Naar tv streamen:** AirPlay (iPhone) en Chromecast (Chrome op Android of computer). Bij AirPlay schakelt de app automatisch naar de directe stream, zodat je tv direct beeld en geluid krijgt.
+- **Programma achter de zender:** in de lijst en in de speler staat het programma dat nu speelt direct achter de zendernaam, bijvoorbeeld "NPO 1 · NOS Journaal".
 - **Zappen:** vegen over het beeld, knoppen, pijltjestoetsen, vergrendelscherm.
 - **Favorieten, beeld-in-beeld, offline openen.**
 - **Eigen playlist:** M3U-link toevoegen in Instellingen.

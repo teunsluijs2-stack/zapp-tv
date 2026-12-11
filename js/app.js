@@ -167,12 +167,12 @@ function renderList() {
     ].filter(Boolean).join(' · ');
     li._ch = c;
     li.innerHTML = `<span class="ch-num">${c.number}</span>${logo}
-      <div class="ch-meta"><div class="ch-name"></div>
+      <div class="ch-meta"><div class="ch-name"><span class="n"></span><span class="np"></span></div>
         <div class="ch-now" hidden><span class="t"></span><span class="bar"><i></i></span></div>
         <div class="ch-sub">${sub || 'Live'}</div></div>
       <button class="icon-btn ch-fav${state.favorites.has(favKey(c)) ? ' on' : ''}" aria-label="Favoriet">
         <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>`;
-    li.querySelector('.ch-name').textContent = c.name;
+    li.querySelector('.ch-name .n').textContent = c.name;
     fillNow(li, c);
     const img = li.querySelector('img');
     if (img) img.onerror = () => { img.parentElement.className = 'ch-logo fallback'; img.parentElement.textContent = initials(c.name); };
@@ -204,10 +204,14 @@ function fillNow(li, c) {
   const nn = nowNext(state.epg[c.country], c.key, viewerTime(c));
   const el = li.querySelector('.ch-now');
   if (!el) return;
+  // Huidig programma direct achter de zendernaam.
+  const np = li.querySelector('.ch-name .np');
+  const nowText = nn?.now ? nn.now.title : '';
+  if (np.textContent !== nowText) np.textContent = nowText;
   el.hidden = !nn;
   if (!nn) return;
   const text = nn.now
-    ? `${nn.now.title}${nn.next ? ` · daarna ${hhmm(nn.next.start)} ${nn.next.title}` : ''}`
+    ? (nn.next ? `daarna ${hhmm(nn.next.start)} ${nn.next.title}` : `tot ${hhmm(nn.now.stop)}`)
     : `${hhmm(nn.next.start)} ${nn.next.title}`;
   const t = el.querySelector('.t');
   if (t.textContent !== text) t.textContent = text;
@@ -237,18 +241,22 @@ function updateLive() {
   const at = viewerTime(c);
   const nn = nowNext(state.epg[c.country], c.key, at);
 
-  // Speler-OSD
+  // Speler-OSD: programma direct achter de zendernaam
+  const osdName = nn?.now ? `${c.name} · ${nn.now.title}` : c.name;
+  if ($('osd-name').textContent !== osdName) $('osd-name').textContent = osdName;
   const prog = $('osd-prog');
   prog.hidden = !nn?.now;
   if (nn?.now) {
-    prog.querySelector('.t').textContent = nn.now.title;
+    prog.querySelector('.t').textContent = nn.next ? `Daarna: ${hhmm(nn.next.start)} ${nn.next.title}` : '';
     prog.querySelector('.m').textContent = `${hhmm(nn.now.start)} - ${hhmm(nn.now.stop)} · ${fmtLeft(nn.remaining)}`;
     prog.querySelector('i').style.width = (nn.progress * 100).toFixed(1) + '%';
   }
 
   // Kaart van een beveiligde zender
   const ext = document.querySelector('.ext-now');
-  if (ext) ext.textContent = nn?.now ? `Nu: ${nn.now.title} (${hhmm(nn.now.start)} - ${hhmm(nn.now.stop)}, ${fmtLeft(nn.remaining)})` : '';
+  const h3 = document.querySelector('.ext-card h3');
+  if (h3?.dataset.name === c.name) h3.textContent = nn?.now ? `${c.name} · ${nn.now.title}` : c.name;
+  if (ext) ext.textContent = nn?.now ? `${hhmm(nn.now.start)} - ${hhmm(nn.now.stop)}, ${fmtLeft(nn.remaining)}${nn.next ? ` · daarna ${nn.next.title}` : ''}` : '';
 
   // Programmawissel: melding en vergrendelscherm bijwerken
   const key = `${favKey(c)}|${nn?.now?.start ?? ''}`;
@@ -261,7 +269,7 @@ function updateLive() {
     if (forward && watching && Date.now() - tunedAt > 8000) toast(`Nu op ${c.name}: ${nn.now.title}`);
     if ('mediaSession' in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: nn?.now?.title || c.name, artist: nn?.now ? c.name : 'Zapp TV · live',
+        title: nn?.now?.title || c.name, artist: nn?.now ? c.name : 'Tony TV · live',
         artwork: c.logo ? [{ src: c.logo, sizes: '512x512' }] : [],
       });
     }
@@ -364,7 +372,7 @@ function tune(c) {
   updateLive();
 }
 
-// Beveiligde zender: niet afspeelbaar in Zapp TV, wel via de officiële app.
+// Beveiligde zender: niet afspeelbaar in Tony TV, wel via de officiële app.
 function showExternal(c) {
   player.stop();
   $('spinner').hidden = true;
@@ -380,6 +388,7 @@ function showExternal(c) {
       <div class="ext-actions"></div>
     </div>`;
   ph.querySelector('h3').textContent = c.name;
+  ph.querySelector('h3').dataset.name = c.name;
   ph.querySelector('.ext-text').textContent = c.external.length
     ? 'Deze zender is beveiligd en speelt daarom in de gratis app van de omroep. Vandaar kun je ook naar je tv streamen (AirPlay of Chromecast).'
     : 'Deze zender heeft geen gratis legale livestream; hij is alleen te zien met een betaald abonnement. De programmering staat wel in de Gids.';
@@ -525,8 +534,9 @@ function bind() {
   player.addEventListener('pause', () => { $('spinner').hidden = true; showOsd(); });
   for (const ev of ['timeupdate', 'progress', 'pause', 'play', 'loadedmetadata']) player.addEventListener(ev, updateTimeline);
   player.addEventListener('needs-tap', () => { $('spinner').hidden = true; toast('Tik op afspelen om te starten.'); updateTimeline(); });
-  player.addEventListener('fallback', (e) => {
-    if (e.detail?.reason === 'airplay') toast('AirPlay gebruikt de directe stream.');
+  player.addEventListener('airplay', (e) => {
+    $('btn-airplay').classList.toggle('on', e.detail.wireless);
+    toast(e.detail.wireless ? 'AirPlay: beeld en geluid op je tv.' : 'AirPlay gestopt.');
   });
   player.addEventListener('failed', (e) => {
     $('spinner').hidden = true;

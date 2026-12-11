@@ -28,6 +28,17 @@ export class Player extends EventTarget {
     this.canBuffer = !!(Hls && Hls.isSupported());
 
     video.addEventListener('error', () => this.#onNativeError());
+    // AirPlay gekozen terwijl de terugspoelstand (hls.js) actief is: iOS stuurt
+    // dan alleen geluid. Schakel direct naar de directe HLS-stream, zodat de tv
+    // beeld én geluid krijgt.
+    video.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
+      const wireless = !!video.webkitCurrentPlaybackTargetIsWireless;
+      this.#emit('airplay', { wireless });
+      if (wireless && this.mode === 'buffer' && this.channel) {
+        this.#teardown();
+        this.#loadNative(this.url);
+      }
+    });
     video.addEventListener('playing', () => {
       if (!this.needBaseline) return;
       // Even wachten tot de positie stabiel is, dan het nulpunt vastleggen.
@@ -56,7 +67,8 @@ export class Player extends EventTarget {
     this.#teardown();
     const url = this.url;
     if (!url) { this.#emit('failed'); return; }
-    const useBuffer = !forceNative && this.preferBuffer && this.canBuffer;
+    const airplaying = !!this.video.webkitCurrentPlaybackTargetIsWireless;
+    const useBuffer = !forceNative && !airplaying && this.preferBuffer && this.canBuffer;
     this.#emit('loading', { url });
     if (useBuffer) this.#loadHls(url);
     else if (this.canNative) this.#loadNative(url);
@@ -97,6 +109,19 @@ export class Player extends EventTarget {
       // Netwerk/CORS-fout: probeer de systeemspeler, daarna een alternatieve URL.
       if (this.canNative) { this.#teardown(); this.#loadNative(url); this.#emit('fallback'); }
       else this.#next();
+    });
+    hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+      // iOS (ManagedMediaSource): hls.js zet disableRemotePlayback aan. Met een
+      // HLS-bron als AirPlay-alternatief mag het weer uit: Safari geeft dan bij
+      // AirPlay de stream zelf door aan de tv (beeld en geluid).
+      const v = this.video;
+      if (window.ManagedMediaSource && this.canNative) {
+        const alt = document.createElement('source');
+        alt.type = 'application/x-mpegURL';
+        alt.src = url;
+        v.appendChild(alt);
+        v.disableRemotePlayback = false;
+      }
     });
     hls.attachMedia(this.video);
     hls.loadSource(url);
@@ -183,17 +208,14 @@ export class Player extends EventTarget {
     if (this.video.paused) this.video.play().catch(() => {}); else this.video.pause();
   }
 
-  // AirPlay werkt alleen met de systeemspeler (hls.js schakelt het uit).
-  // Schakel direct over en open de keuzelijst nog binnen dezelfde tik:
-  // Safari weigert de keuzelijst na een await.
+  // Open de AirPlay-keuzelijst direct binnen de tik (Safari weigert hem na een
+  // await). De bron wordt hier niet gewisseld: dat gaf een leeg video-element,
+  // waarop iOS alleen geluid koos. De wissel naar de directe stream gebeurt
+  // zodra AirPlay actief is (zie de listener in de constructor).
   airplay() {
     const v = this.video;
-    if (!v.webkitShowPlaybackTargetPicker || !this.channel) return false;
-    if (this.mode !== 'native') {
-      this.#teardown();
-      this.#loadNative(this.url);
-      this.#emit('fallback', { reason: 'airplay' });
-    }
+    if (!v.webkitShowPlaybackTargetPicker) return false;
+    v.disableRemotePlayback = false;
     v.webkitShowPlaybackTargetPicker();
     return true;
   }

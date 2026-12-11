@@ -32,7 +32,7 @@ jobs:
         run: node tools/build-epg.mjs
       - name: Wijzigingen opslaan
         run: |
-          git config user.name "zapp-tv-bot"
+          git config user.name "tony-tv-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add epg js/snapshot.js
           git diff --cached --quiet && exit 0

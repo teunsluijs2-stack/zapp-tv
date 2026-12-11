@@ -2,6 +2,7 @@ import { COUNTRIES, fetchEntries, parseM3U, selectLineup } from './lineup.js';
 import snapshot from './snapshot.js';
 import { Player, setupCast } from './player.js';
 import { buildTop30 } from './top30.js';
+import { setupInstall } from './install.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
 
 const $ = (id) => document.getElementById(id);
@@ -584,6 +585,7 @@ function bind() {
 
 async function start() {
   bind();
+  setupInstall({ toast });
   rebuildTop();
   if (!tabs().some((t) => t.code === state.country)) state.country = 'top';
   render();

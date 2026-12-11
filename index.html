@@ -18,6 +18,9 @@
   <header class="topbar">
     <div class="brand"><span class="brand-mark">T</span>Tony TV</div>
     <div class="topbar-actions">
+      <button id="btn-install" class="pill install-pill" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Installeer app
+      </button>
       <button id="btn-refresh" class="icon-btn" aria-label="Zenderlijst verversen" title="Zenderlijst verversen">
         <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>
       </button>
@@ -92,12 +95,30 @@
           <button id="btn-save-m3u" class="pill">Opslaan</button>
         </div>
       </div>
+      <div id="install-row" class="row" hidden>
+        <span>
+          <strong>Tony TV als app</strong>
+          <small>Zet Tony TV op je beginscherm. Hij opent dan schermvullend, zonder adresbalk, net als een gewone app.</small>
+        </span>
+        <button id="btn-install-2" class="pill primary">Installeer</button>
+      </div>
       <div class="row column">
         <strong>Over de zenders</strong>
         <small id="about-source"></small>
       </div>
     </section>
   </main>
+
+  <div id="install-sheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="install-title">
+      <div class="sheet-head">
+        <span class="brand-mark">T</span>
+        <div><h2 id="install-title">Installeer Tony TV</h2><small>Gratis, geen App Store nodig</small></div>
+      </div>
+      <ol id="install-steps" class="install-steps"></ol>
+      <button id="install-close" class="pill primary sheet-close">Begrepen</button>
+    </div>
+  </div>
 
   <nav class="bottombar" aria-label="Navigatie">
     <button class="nav-btn active" data-view="tv"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM8 21h8"/></svg>TV</button>

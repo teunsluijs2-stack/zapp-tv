@@ -6,18 +6,22 @@
 //  1. Staat de zender in je eigen M3U-playlist (van een legaal IPTV-abonnement),
 //     dan speelt hij direct in Tony TV.
 //  2. Heeft de omroep zelf een gratis open stream (AT5), dan speelt die direct.
-//  3. NPO-zenders openen in NPO Start, Talpa-zenders in KIJK (beide gratis).
+//  3. NPO-zenders openen hun live-pagina in NPO Start (gratis). Talpa-zenders:
+//     gratis terugkijken in KIJK, of live in NLZiet met een proefperiode.
 //  4. RTL- en themazenders: geen gratis legale stream; de app toont dan wel
 //     de programmering, maar kan de zender niet afspelen.
 
 // Gratis, legale manieren om te kijken.
 export const APPS = {
-  npo: { label: 'NPO Start', url: 'https://npo.nl/start', cost: 'gratis' },
-  kijk: { label: 'KIJK', url: 'https://www.kijk.nl/', cost: 'gratis' },
+  npo: { label: 'NPO Start', url: 'https://npo.nl/start', button: 'Kijk gratis live in NPO Start', sub: 'Gratis live via NPO Start' },
+  // KIJK heeft geen livestream per zender, wel gratis terugkijken.
+  kijk: { label: 'KIJK', url: 'https://www.kijk.nl/', button: 'Terugkijken in KIJK (gratis)', sub: 'Terugkijken via KIJK' },
+  // NLZiet heeft de Talpa-zenders live; gratis proefperiode, daarna betaald als je niet opzegt.
+  nlziet: { label: 'NLZiet', url: 'https://www.nlziet.nl/nl/', button: 'Live in NLZiet (proefperiode)', sub: 'live via NLZiet (proef)' },
 };
 
 // RTL-zenders en themazenders hebben geen gratis legale livestream.
-const ROUTES = { npo: ['npo'], talpa: ['kijk'], rtl: [], pakket: [] };
+const ROUTES = { npo: ['npo'], talpa: ['kijk', 'nlziet'], rtl: [], pakket: [] };
 
 // aliases: namen waaronder de zender in een M3U-playlist kan staan.
 export const NL_TOP30 = [

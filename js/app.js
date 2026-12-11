@@ -162,7 +162,7 @@ function renderList() {
       state.view === 'fav' ? c.country.toUpperCase() : '',
       c.quality,
       c.part247 ? '' : '<span class="warn">niet 24/7</span>',
-      c.external ? (c.external[0] ? `Gratis via ${c.external[0].label}` : '<span class="warn">geen gratis stream</span>') : '',
+      c.external ? (c.external.length ? c.external.map((a) => a.sub).join(' · ') : '<span class="warn">geen gratis stream</span>') : '',
       c.via ? `Speelt hier via ${c.via}` : '',
     ].filter(Boolean).join(' · ');
     li._ch = c;
@@ -294,7 +294,7 @@ function renderGuide(c) {
   if (!c.external || c.external.length) {
     const watch = document.createElement('button');
     watch.className = 'pill primary';
-    watch.textContent = c.external ? `Kijk gratis via ${c.external[0].label}` : `Kijk ${c.name} live`;
+    watch.textContent = c.external ? c.external[0].button : `Kijk ${c.name} live`;
     watch.onclick = () => tune(c);
     li.appendChild(watch);
   }
@@ -389,14 +389,18 @@ function showExternal(c) {
     </div>`;
   ph.querySelector('h3').textContent = c.name;
   ph.querySelector('h3').dataset.name = c.name;
-  ph.querySelector('.ext-text').textContent = c.external.length
+  const hasLiveFree = c.external.some((a) => a.label === 'NPO Start');
+  const hasTrial = c.external.some((a) => a.label === 'NLZiet');
+  ph.querySelector('.ext-text').textContent = hasLiveFree
     ? 'Deze zender is beveiligd en speelt daarom in de gratis app van de omroep. Vandaar kun je ook naar je tv streamen (AirPlay of Chromecast).'
-    : 'Deze zender heeft geen gratis legale livestream; hij is alleen te zien met een betaald abonnement. De programmering staat wel in de Gids.';
+    : hasTrial
+      ? 'Deze zender heeft geen gratis livestream. Je kunt programma\'s gratis terugkijken in KIJK, of live kijken in NLZiet met een gratis proefperiode (daarna betaald als je niet op tijd opzegt).'
+      : 'Deze zender heeft geen gratis legale livestream; hij is alleen te zien met een betaald abonnement. De programmering staat wel in de Gids.';
   c.external.forEach((a, i) => {
     const el = document.createElement('a');
     el.href = a.url; el.target = '_blank'; el.rel = 'noopener';
     el.className = 'pill' + (i === 0 ? ' primary' : '');
-    el.textContent = `Kijk gratis in ${a.label}`;
+    el.textContent = a.button;
     ph.querySelector('.ext-actions').appendChild(el);
   });
   updateLive();

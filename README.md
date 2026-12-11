@@ -20,8 +20,8 @@ Onderin: **TV**, **Gids** (programmering per zender, tik op een programma voor d
 
 | Zenders | Gratis kijken |
 |---|---|
-| NPO 1, NPO 2, NPO 3, NPO 1 Extra, NPO 2 Extra, NPO Politiek en Nieuws | Ja, de app opent **NPO Start** (gratis) |
-| SBS6, Net5, Veronica, SBS9, Viaplay TV | Ja, de app opent **KIJK** (gratis) |
+| NPO 1, NPO 2, NPO 3, NPO 1 Extra, NPO 2 Extra, NPO Politiek en Nieuws | Ja, de app opent direct de live-pagina van de zender in **NPO Start** (gratis) |
+| SBS6, Net5, Veronica, SBS9, Viaplay TV | Niet live. Gratis **terugkijken in KIJK**, of **live in NLZiet** met een gratis proefperiode (daarna betaald als je niet opzegt) |
 | AT5 | Ja, speelt direct in Tony TV |
 | RTL 4, 5, 7, 8, RTL Z en de themazenders (Discovery, TLC, National Geographic, Comedy Central, ESPN, Ziggo Sport, Eurosport ...) | Nee. Er bestaat geen gratis legale livestream. De programmering staat wel in de gids. |
 

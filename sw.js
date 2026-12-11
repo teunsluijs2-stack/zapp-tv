@@ -1,6 +1,6 @@
 // App-shell cache: de app opent ook zonder verbinding. Streams en playlists
 // gaan altijd via het netwerk.
-const CACHE = 'tony-v1';
+const CACHE = 'tony-v2';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'js/app.js', 'js/player.js', 'js/lineup.js',
   'js/snapshot.js', 'js/top30.js', 'js/epg.js', 'js/vendor/hls.min.js', 'manifest.webmanifest',

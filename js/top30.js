@@ -21,11 +21,11 @@ const ROUTES = { npo: ['npo'], talpa: ['kijk'], rtl: [], pakket: [] };
 
 // aliases: namen waaronder de zender in een M3U-playlist kan staan.
 export const NL_TOP30 = [
-  { name: 'NPO 1', app: 'npo', aliases: ['NPO1', 'Nederland 1'] },
+  { name: 'NPO 1', app: 'npo', live: 'npo1', aliases: ['NPO1', 'Nederland 1'] },
   { name: 'RTL 4', app: 'rtl', aliases: ['RTL4'] },
   { name: 'SBS6', app: 'talpa', aliases: ['SBS 6'] },
-  { name: 'NPO 2', app: 'npo', aliases: ['NPO2', 'Nederland 2'] },
-  { name: 'NPO 3', app: 'npo', aliases: ['NPO3', 'Nederland 3', 'NPO Zapp'] },
+  { name: 'NPO 2', app: 'npo', live: 'npo2', aliases: ['NPO2', 'Nederland 2'] },
+  { name: 'NPO 3', app: 'npo', live: 'npo3', aliases: ['NPO3', 'Nederland 3', 'NPO Zapp'] },
   { name: 'RTL 5', app: 'rtl', aliases: ['RTL5'] },
   { name: 'RTL 7', app: 'rtl', aliases: ['RTL7'] },
   { name: 'Veronica', app: 'talpa', aliases: ['Veronica TV', 'Veronica/Disney XD', 'Veronica / Disney Jr.'] },
@@ -44,9 +44,9 @@ export const NL_TOP30 = [
   { name: 'Nickelodeon', app: 'pakket', aliases: ['Nickelodeon NL', 'Nick'] },
   { name: 'Disney Channel', app: 'pakket', aliases: ['Disney Channel NL'] },
   { name: 'MTV', app: 'pakket', aliases: ['MTV NL', 'MTV Nederland'] },
-  { name: 'NPO 1 Extra', app: 'npo', aliases: ['NPO1 Extra'] },
-  { name: 'NPO 2 Extra', app: 'npo', aliases: ['NPO2 Extra'] },
-  { name: 'NPO Politiek en Nieuws', app: 'npo', aliases: ['NPO Politiek', 'NPO Nieuws'] },
+  { name: 'NPO 1 Extra', app: 'npo', live: 'npo1-extra', aliases: ['NPO1 Extra'] },
+  { name: 'NPO 2 Extra', app: 'npo', live: 'npo2-extra', aliases: ['NPO2 Extra'] },
+  { name: 'NPO Politiek en Nieuws', app: 'npo', live: 'npo-politiek', aliases: ['NPO Politiek', 'NPO Nieuws'] },
   { name: 'ESPN 1', app: 'pakket', aliases: ['ESPN', 'ESPN NL'] },
   { name: 'Ziggo Sport', app: 'pakket', aliases: ['Ziggo Sport 1', 'Ziggo Sport Select'] },
   { name: 'Eurosport 1', app: 'pakket', aliases: ['Eurosport', 'Eurosport 1 NL'] },
@@ -83,7 +83,11 @@ export function buildTop30(own = [], regional = []) {
       const free = regional.find((c) => c.id.split('.')[0] === t.freeId);
       if (free) return { ...base, logo: free.logo, urls: free.urls, via: 'gratis stream' };
     }
-    const apps = ROUTES[t.app].map((r) => APPS[r]);
+    // NPO: direct naar de live-pagina van deze zender (npo.nl/start/live/<zender>),
+    // zodat je alleen nog op afspelen hoeft te tikken.
+    const apps = ROUTES[t.app].map((r) => (r === 'npo' && t.live
+      ? { ...APPS.npo, url: `https://npo.nl/start/live/${t.live}` }
+      : APPS[r]));
     return { ...base, urls: [], external: apps, aliases: t.aliases };
   });
 }

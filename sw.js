@@ -1,6 +1,6 @@
 // App-shell cache: de app opent ook zonder verbinding. Streams en playlists
 // gaan altijd via het netwerk.
-const CACHE = 'tony-v4';
+const CACHE = 'tony-v5';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'js/app.js', 'js/player.js', 'js/lineup.js',
   'js/snapshot.js', 'js/top30.js', 'js/epg.js', 'js/vendor/hls.min.js', 'manifest.webmanifest',
@@ -18,7 +18,9 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   // Netwerk eerst (altijd de nieuwste versie), cache als fallback.
   e.respondWith(
-    fetch(e.request)
+    // no-cache: altijd bij de server checken, zodat een update direct doorkomt
+    // (GitHub Pages laat bestanden anders 10 minuten in de browsercache staan).
+    fetch(new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }))
       .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request).then((r) => r || caches.match('index.html')))
   );

@@ -1,0 +1,89 @@
+// De 30 belangrijkste Nederlandse zenders (volgorde van de gebruiker).
+//
+// Op AT5 na zijn dit betaalzenders of zenders met kopieerbeveiliging (DRM).
+// Er bestaan geen openbare, legale streamlinks voor. De app speelt een zender
+// daarom op een van deze manieren af:
+//  1. Staat de zender in je eigen M3U-playlist (van een legaal IPTV-abonnement),
+//     dan speelt hij direct in Zapp TV.
+//  2. Heeft de omroep zelf een gratis open stream (AT5), dan speelt die direct.
+//  3. NPO-zenders openen in NPO Start, Talpa-zenders in KIJK (beide gratis).
+//  4. RTL- en themazenders: geen gratis legale stream; de app toont dan wel
+//     de programmering, maar kan de zender niet afspelen.
+
+// Gratis, legale manieren om te kijken.
+export const APPS = {
+  npo: { label: 'NPO Start', url: 'https://npo.nl/start', cost: 'gratis' },
+  kijk: { label: 'KIJK', url: 'https://www.kijk.nl/', cost: 'gratis' },
+};
+
+// RTL-zenders en themazenders hebben geen gratis legale livestream.
+const ROUTES = { npo: ['npo'], talpa: ['kijk'], rtl: [], pakket: [] };
+
+// aliases: namen waaronder de zender in een M3U-playlist kan staan.
+export const NL_TOP30 = [
+  { name: 'NPO 1', app: 'npo', aliases: ['NPO1', 'Nederland 1'] },
+  { name: 'RTL 4', app: 'rtl', aliases: ['RTL4'] },
+  { name: 'SBS6', app: 'talpa', aliases: ['SBS 6'] },
+  { name: 'NPO 2', app: 'npo', aliases: ['NPO2', 'Nederland 2'] },
+  { name: 'NPO 3', app: 'npo', aliases: ['NPO3', 'Nederland 3', 'NPO Zapp'] },
+  { name: 'RTL 5', app: 'rtl', aliases: ['RTL5'] },
+  { name: 'RTL 7', app: 'rtl', aliases: ['RTL7'] },
+  { name: 'Veronica', app: 'talpa', aliases: ['Veronica TV', 'Veronica/Disney XD'] },
+  { name: 'Net5', app: 'talpa', aliases: ['Net 5', 'NET5'] },
+  { name: 'RTL 8', app: 'rtl', aliases: ['RTL8'] },
+  { name: 'SBS9', app: 'talpa', aliases: ['SBS 9'] },
+  { name: 'RTL Z', app: 'rtl', aliases: ['RTLZ'] },
+  { name: 'Viaplay TV', app: 'talpa', aliases: ['ViaplayTV'] },
+  { name: 'STAR Channel', app: 'pakket', aliases: ['Star Channel NL', 'Fox'] },
+  { name: 'Comedy Central', app: 'pakket', aliases: ['Comedy Central NL'] },
+  { name: 'Paramount Network', app: 'pakket', aliases: ['Paramount Network NL', 'Spike'] },
+  { name: 'TLC', app: 'pakket', aliases: ['TLC NL'] },
+  { name: 'Discovery Channel', app: 'pakket', aliases: ['Discovery', 'Discovery NL'] },
+  { name: 'National Geographic', app: 'pakket', aliases: ['National Geographic Channel', 'Nat Geo', 'NatGeo'] },
+  { name: '24Kitchen', app: 'pakket', aliases: ['24 Kitchen'] },
+  { name: 'Nickelodeon', app: 'pakket', aliases: ['Nickelodeon NL', 'Nick'] },
+  { name: 'Disney Channel', app: 'pakket', aliases: ['Disney Channel NL'] },
+  { name: 'MTV', app: 'pakket', aliases: ['MTV NL', 'MTV Nederland'] },
+  { name: 'NPO 1 Extra', app: 'npo', aliases: ['NPO1 Extra'] },
+  { name: 'NPO 2 Extra', app: 'npo', aliases: ['NPO2 Extra'] },
+  { name: 'NPO Politiek en Nieuws', app: 'npo', aliases: ['NPO Politiek', 'NPO Nieuws'] },
+  { name: 'ESPN 1', app: 'pakket', aliases: ['ESPN', 'ESPN NL'] },
+  { name: 'Ziggo Sport', app: 'pakket', aliases: ['Ziggo Sport Select'] },
+  { name: 'Eurosport 1', app: 'pakket', aliases: ['Eurosport', 'Eurosport 1 NL'] },
+  { name: 'AT5', app: 'pakket', aliases: [], freeId: 'AT5' },
+];
+
+const norm = (s) => s.toLowerCase()
+  .replace(/\[[^\]]*\]|\([^)]*\)/g, '')
+  .replace(/\b(hd|fhd|uhd|4k|sd|nl|nederland|netherlands)\b/g, '')
+  .replace(/[^a-z0-9]/g, '');
+
+export const topKey = (name) => 'top:' + norm(name);
+
+/**
+ * Bouwt de Top 30-lijst. `own` is je eigen playlist, `regional` de gratis
+ * NL-lijst (voor AT5).
+ */
+export function buildTop30(own = [], regional = []) {
+  const ownByName = new Map();
+  for (const c of own) {
+    const k = norm(c.name);
+    if (k && !ownByName.has(k)) ownByName.set(k, c);
+  }
+  return NL_TOP30.map((t, i) => {
+    const base = {
+      key: topKey(t.name), id: '', name: t.name, quality: '', part247: true,
+      logo: '', number: i + 1, country: 'top',
+    };
+    for (const n of [t.name, ...t.aliases]) {
+      const hit = ownByName.get(norm(n));
+      if (hit) return { ...base, logo: hit.logo, urls: hit.urls, via: 'eigen playlist' };
+    }
+    if (t.freeId) {
+      const free = regional.find((c) => c.id.split('.')[0] === t.freeId);
+      if (free) return { ...base, logo: free.logo, urls: free.urls, via: 'gratis stream' };
+    }
+    const apps = ROUTES[t.app].map((r) => APPS[r]);
+    return { ...base, urls: [], external: apps, aliases: t.aliases };
+  });
+}

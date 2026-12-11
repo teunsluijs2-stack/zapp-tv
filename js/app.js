@@ -1,0 +1,611 @@
+import { COUNTRIES, fetchEntries, parseM3U, selectLineup } from './lineup.js';
+import snapshot from './snapshot.js';
+import { Player, setupCast } from './player.js';
+import { buildTop30 } from './top30.js';
+import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem('zapp.' + k)) ?? d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem('zapp.' + k, JSON.stringify(v)),
+};
+const REFRESH_MS = 12 * 60 * 60 * 1000;
+
+const state = {
+  view: 'tv',
+  country: store.get('country', 'top'),
+  lineups: { ...snapshot.countries },
+  updatedAt: snapshot.builtAt,
+  source: 'ingebouwde lijst',
+  favorites: new Set(store.get('favorites', [])),
+  current: null,
+  query: '',
+  epg: {},
+  guideKey: null,
+};
+
+const video = $('video');
+const player = new Player(video);
+player.preferBuffer = store.get('timeshift', true);
+let castApi = null;
+
+// ---------- Zenderdata ----------
+
+function tabs() {
+  const t = [{ code: 'top', label: '🇳🇱 Top 30' }];
+  t.push(...COUNTRIES.map((c) => ({ code: c.code, label: `${c.flag} ${{ nl: 'NL regio', free: 'Gratis' }[c.code] || c.code.toUpperCase()}` })));
+  if (state.lineups.own?.length) t.push({ code: 'own', label: '★ Eigen' });
+  return t;
+}
+
+function rebuildTop() {
+  state.lineups.top = buildTop30(state.lineups.own || [], state.lineups.nl || []);
+  // Na verversen zijn de zenderobjecten nieuw: houd de huidige zender gekoppeld.
+  if (state.current) {
+    const k = favKey(state.current);
+    state.current = (state.lineups[state.current.country] || []).find((c) => favKey(c) === k) || state.current;
+  }
+}
+
+function mergeLogos(cc, lineup) {
+  const old = new Map((snapshot.countries[cc] || []).map((c) => [c.id, c.logo]));
+  return lineup.map((c) => ({ ...c, logo: c.logo || old.get(c.id) || old.get(c.id.split('@')[0]) || '' }));
+}
+
+async function refreshLineups(force = false) {
+  const cached = store.get('lineups', null);
+  if (cached && !force && Date.now() - cached.at < REFRESH_MS) {
+    Object.assign(state.lineups, cached.data);
+    state.updatedAt = new Date(cached.at).toISOString();
+    state.source = 'iptv-org (bewaard)';
+    return;
+  }
+  const getText = async (url) => {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    return res.text();
+  };
+  const results = await Promise.allSettled(COUNTRIES.map(async (country) => {
+    const code = country.code;
+    const lineup = mergeLogos(code, selectLineup(code, await fetchEntries(country, getText)));
+    if (lineup.length < 5) throw new Error('te weinig zenders');
+    return [code, lineup];
+  }));
+  const data = {};
+  for (const r of results) if (r.status === 'fulfilled') data[r.value[0]] = r.value[1];
+  if (Object.keys(data).length) {
+    Object.assign(state.lineups, data);
+    store.set('lineups', { at: Date.now(), data });
+    state.updatedAt = new Date().toISOString();
+    state.source = 'iptv-org (actueel)';
+  } else if (force) {
+    toast('Kon de zenderlijst niet verversen. De vorige lijst blijft in gebruik.');
+  }
+}
+
+async function loadOwnPlaylist() {
+  const url = store.get('m3u', '');
+  if (!url) { delete state.lineups.own; return; }
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    const entries = parseM3U(await res.text()).filter((e) => e.url.startsWith('https://'));
+    if (!entries.length) throw new Error('leeg');
+    const used = new Set();
+    state.lineups.own = entries.map((e, i) => {
+      let key = e.id || e.title;
+      for (let n = 2; used.has(key); n++) key = `${e.id || e.title}#${n}`; // dubbele ID's uniek maken
+      used.add(key);
+      return {
+        key, id: e.id, name: e.title.replace(/\s*\[[^\]]*\]|\s*\(\d+[pi]\)/g, ''),
+        quality: '', part247: true, logo: e.logo, urls: [e.url], number: i + 1, country: 'own',
+      };
+    });
+  } catch {
+    delete state.lineups.own;
+    toast('Eigen playlist kon niet worden geladen (controleer de link en of de server CORS toestaat).');
+  }
+}
+
+// ---------- Weergave ----------
+
+function currentList() {
+  if (state.view === 'fav') {
+    return Object.values(state.lineups).flat().filter((c) => state.favorites.has(favKey(c)));
+  }
+  return state.lineups[state.country] || [];
+}
+
+const favKey = (c) => `${c.country}:${c.key}`;
+
+function renderTabs() {
+  const nav = $('country-tabs');
+  nav.hidden = state.view !== 'tv' && state.view !== 'guide';
+  nav.innerHTML = '';
+  for (const t of tabs()) {
+    const b = document.createElement('button');
+    b.className = 'tab' + (t.code === state.country ? ' active' : '');
+    b.textContent = t.label;
+    b.setAttribute('role', 'tab');
+    b.onclick = () => { state.country = t.code; store.set('country', t.code); render(); };
+    nav.appendChild(b);
+  }
+}
+
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+}
+
+function renderList() {
+  const ul = $('channel-list');
+  ul.hidden = state.view === 'settings';
+  $('search').parentElement.hidden = state.view === 'settings';
+  $('settings').hidden = state.view !== 'settings';
+  if (state.view === 'settings') return renderSettings();
+
+  const q = state.query.trim().toLowerCase();
+  const list = currentList().filter((c) => !q || c.name.toLowerCase().includes(q) || String(c.number) === q);
+  ul.innerHTML = '';
+  if (!list.length) {
+    ul.innerHTML = `<li class="empty">${state.view === 'fav'
+      ? 'Nog geen favorieten. Tik op het hartje bij een zender.'
+      : 'Geen zenders gevonden.'}</li>`;
+    return;
+  }
+  for (const c of list) {
+    const li = document.createElement('li');
+    li.className = 'channel' + (state.current && favKey(state.current) === favKey(c) ? ' playing' : '');
+    const logo = c.logo
+      ? `<div class="ch-logo"><img loading="lazy" alt="" src="${encodeURI(c.logo)}" referrerpolicy="no-referrer"></div>`
+      : `<div class="ch-logo fallback">${initials(c.name)}</div>`;
+    const sub = [
+      state.view === 'fav' ? c.country.toUpperCase() : '',
+      c.quality,
+      c.part247 ? '' : '<span class="warn">niet 24/7</span>',
+      c.external ? (c.external[0] ? `Gratis via ${c.external[0].label}` : '<span class="warn">geen gratis stream</span>') : '',
+      c.via ? `Speelt hier via ${c.via}` : '',
+    ].filter(Boolean).join(' · ');
+    li._ch = c;
+    li.innerHTML = `<span class="ch-num">${c.number}</span>${logo}
+      <div class="ch-meta"><div class="ch-name"></div>
+        <div class="ch-now" hidden><span class="t"></span><span class="bar"><i></i></span></div>
+        <div class="ch-sub">${sub || 'Live'}</div></div>
+      <button class="icon-btn ch-fav${state.favorites.has(favKey(c)) ? ' on' : ''}" aria-label="Favoriet">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>`;
+    li.querySelector('.ch-name').textContent = c.name;
+    fillNow(li, c);
+    const img = li.querySelector('img');
+    if (img) img.onerror = () => { img.parentElement.className = 'ch-logo fallback'; img.parentElement.textContent = initials(c.name); };
+    li.onclick = (e) => {
+      if (e.target.closest('.ch-fav')) { toggleFav(c); return; }
+      if (state.view === 'guide') {
+        state.guideKey = state.guideKey === favKey(c) ? null : favKey(c);
+        renderList();
+        return;
+      }
+      tune(c);
+    };
+    ul.appendChild(li);
+    if (state.view === 'guide' && state.guideKey === favKey(c)) ul.appendChild(renderGuide(c));
+  }
+}
+
+// ---------- Realtime programma ----------
+
+// Het moment dat de kijker nu ziet: bij uitgesteld kijken ligt dat in het verleden.
+function viewerTime(c) {
+  const t = Date.now() / 1000;
+  const cur = state.current;
+  if (c && cur && favKey(cur) === favKey(c) && !c.external && player.mode !== 'idle') return t - player.behindLive();
+  return t;
+}
+
+function fillNow(li, c) {
+  const nn = nowNext(state.epg[c.country], c.key, viewerTime(c));
+  const el = li.querySelector('.ch-now');
+  if (!el) return;
+  el.hidden = !nn;
+  if (!nn) return;
+  const text = nn.now
+    ? `${nn.now.title}${nn.next ? ` · daarna ${hhmm(nn.next.start)} ${nn.next.title}` : ''}`
+    : `${hhmm(nn.next.start)} ${nn.next.title}`;
+  const t = el.querySelector('.t');
+  if (t.textContent !== text) t.textContent = text;
+  el.querySelector('i').style.width = (nn.progress * 100).toFixed(1) + '%';
+}
+
+const fmtLeft = (sec) => (sec >= 3600 ? `nog ${Math.floor(sec / 3600)} u ${Math.round((sec % 3600) / 60)} min` : sec >= 60 ? `nog ${Math.round(sec / 60)} min` : 'eindigt zo');
+
+let lastProgKey = '';
+let tunedAt = 0; // de eerste seconden na zappen verspringt de afspeelpositie nog
+function updateLive() {
+  // Zenderlijst
+  for (const li of document.querySelectorAll('#channel-list > li.channel')) if (li._ch) fillNow(li, li._ch);
+
+  // Open gids: NU-markering verschuift vanzelf
+  for (const row of document.querySelectorAll('.guide .prog')) {
+    const at = viewerTime(row.closest('.guide')._ch);
+    const start = +row.dataset.start, stop = +row.dataset.stop;
+    const live = start <= at && stop > at;
+    row.classList.toggle('live', live);
+    row.classList.toggle('past', stop <= at);
+    row.querySelector('.badge').hidden = !live;
+  }
+
+  const c = state.current;
+  if (!c) return;
+  const at = viewerTime(c);
+  const nn = nowNext(state.epg[c.country], c.key, at);
+
+  // Speler-OSD
+  const prog = $('osd-prog');
+  prog.hidden = !nn?.now;
+  if (nn?.now) {
+    prog.querySelector('.t').textContent = nn.now.title;
+    prog.querySelector('.m').textContent = `${hhmm(nn.now.start)} - ${hhmm(nn.now.stop)} · ${fmtLeft(nn.remaining)}`;
+    prog.querySelector('i').style.width = (nn.progress * 100).toFixed(1) + '%';
+  }
+
+  // Kaart van een beveiligde zender
+  const ext = document.querySelector('.ext-now');
+  if (ext) ext.textContent = nn?.now ? `Nu: ${nn.now.title} (${hhmm(nn.now.start)} - ${hhmm(nn.now.stop)}, ${fmtLeft(nn.remaining)})` : '';
+
+  // Programmawissel: melding en vergrendelscherm bijwerken
+  const key = `${favKey(c)}|${nn?.now?.start ?? ''}`;
+  if (key !== lastProgKey) {
+    const prevStart = lastProgKey.startsWith(favKey(c) + '|') ? +lastProgKey.split('|').pop() : NaN;
+    lastProgKey = key;
+    // Alleen melden bij een echte overgang naar het volgende programma tijdens het kijken.
+    const forward = nn?.now && nn.now.start > prevStart;
+    const watching = c.external || !video.paused;
+    if (forward && watching && Date.now() - tunedAt > 8000) toast(`Nu op ${c.name}: ${nn.now.title}`);
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: nn?.now?.title || c.name, artist: nn?.now ? c.name : 'Zapp TV · live',
+        artwork: c.logo ? [{ src: c.logo, sizes: '512x512' }] : [],
+      });
+    }
+  }
+}
+
+let epgLoadedAt = 0;
+async function reloadEpg(force = false) {
+  const lists = ['top', 'nl', 'uk', 'us', 'free'];
+  await Promise.all(lists.map(async (l) => { state.epg[l] = await loadEpg(l, { force }); }));
+  epgLoadedAt = Date.now();
+  updateLive();
+}
+
+// Programmaoverzicht van één zender (Gids-tabblad).
+function renderGuide(c) {
+  const li = document.createElement('li');
+  li.className = 'guide';
+  li._ch = c;
+  const list = programmes(state.epg[c.country], c.key);
+  const t = Date.now() / 1000;
+  if (!c.external || c.external.length) {
+    const watch = document.createElement('button');
+    watch.className = 'pill primary';
+    watch.textContent = c.external ? `Kijk gratis via ${c.external[0].label}` : `Kijk ${c.name} live`;
+    watch.onclick = () => tune(c);
+    li.appendChild(watch);
+  }
+  if (!list.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'Geen programmagegevens voor deze zender.';
+    li.appendChild(p);
+    return li;
+  }
+  let day = '';
+  for (const prog of list.filter((p) => p.stop > t - 3 * 3600)) {
+    const d = dayLabel(prog.start);
+    if (d !== day) {
+      day = d;
+      const h = document.createElement('div');
+      h.className = 'guide-day';
+      h.textContent = d;
+      li.appendChild(h);
+    }
+    const row = document.createElement('details');
+    const at = viewerTime(c);
+    const live = prog.start <= at && prog.stop > at;
+    row.className = 'prog' + (live ? ' live' : prog.stop <= at ? ' past' : '');
+    row.dataset.start = prog.start;
+    row.dataset.stop = prog.stop;
+    row.innerHTML = `<summary><span class="time"></span><span class="title"></span><span class="badge live"${live ? '' : ' hidden'}>NU</span></summary><p></p>`;
+    row.querySelector('.time').textContent = hhmm(prog.start);
+    row.querySelector('.title').textContent = prog.title;
+    row.querySelector('p').textContent = `${hhmm(prog.start)} - ${hhmm(prog.stop)}${prog.desc ? '. ' + prog.desc : ''}`;
+    li.appendChild(row);
+  }
+  requestAnimationFrame(() => {
+    const live = li.querySelector('.prog.live');
+    if (live) li.scrollTop = live.offsetTop - 60; // alleen binnen de gids scrollen
+  });
+  return li;
+}
+
+function renderSettings() {
+  $('opt-timeshift').checked = player.preferBuffer;
+  $('opt-m3u').value = store.get('m3u', '');
+  const when = new Date(state.updatedAt).toLocaleString('nl-NL');
+  $('about-source').textContent =
+    `Bron: ${state.source}, bijgewerkt ${when}. De zenders komen uit de openbare playlists van ` +
+    `iptv-org en worden gefilterd op streams die door de omroep zelf of door een officieel gratis ` +
+    `platform worden aangeboden. De beveiligde zenders in Top 30 (NPO, RTL, Talpa en themazenders) ` +
+    `openen in de gratis apps NPO Start en KIJK. RTL- en themazenders hebben geen gratis legale stream. ` +
+    `Gids: ${Object.values(state.epg).some((e) => e.builtAt) ? 'bijgewerkt ' + new Date(Object.values(state.epg).find((e) => e.builtAt).builtAt).toLocaleString('nl-NL') : 'nog niet beschikbaar'}.`;
+}
+
+function render() {
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
+  renderTabs();
+  renderList();
+}
+
+// ---------- Afspelen ----------
+
+function tune(c) {
+  state.current = c;
+  tunedAt = Date.now();
+  store.set('last', { country: c.country, key: c.key });
+  if (c.external) { showExternal(c); renderList(); return; }
+  $('placeholder').onclick = null;
+  $('placeholder').hidden = true;
+  $('osd').hidden = false;
+  $('osd-number').textContent = c.number;
+  $('osd-name').textContent = c.name;
+  $('btn-fav').classList.toggle('on', state.favorites.has(favKey(c)));
+  player.play(c);
+  if (castApi) castApi.cast(c);
+  showOsd();
+  renderList();
+  updateLive();
+}
+
+// Beveiligde zender: niet afspeelbaar in Zapp TV, wel via de officiële app.
+function showExternal(c) {
+  player.stop();
+  $('spinner').hidden = true;
+  $('osd').hidden = true;
+  const ph = $('placeholder');
+  ph.hidden = false;
+  ph.onclick = null;
+  ph.innerHTML = `<div class="ext-card">
+      <div class="ext-num">${c.number}</div>
+      <h3></h3>
+      <p class="ext-now"></p>
+      <p class="ext-text"></p>
+      <div class="ext-actions"></div>
+    </div>`;
+  ph.querySelector('h3').textContent = c.name;
+  ph.querySelector('.ext-text').textContent = c.external.length
+    ? 'Deze zender is beveiligd en speelt daarom in de gratis app van de omroep. Vandaar kun je ook naar je tv streamen (AirPlay of Chromecast).'
+    : 'Deze zender heeft geen gratis legale livestream; hij is alleen te zien met een betaald abonnement. De programmering staat wel in de Gids.';
+  c.external.forEach((a, i) => {
+    const el = document.createElement('a');
+    el.href = a.url; el.target = '_blank'; el.rel = 'noopener';
+    el.className = 'pill' + (i === 0 ? ' primary' : '');
+    el.textContent = `Kijk gratis in ${a.label}`;
+    ph.querySelector('.ext-actions').appendChild(el);
+  });
+  updateLive();
+}
+
+function zap(step) {
+  const list = state.view === 'fav' ? currentList() : (state.lineups[state.current?.country] || currentList());
+  if (!list.length) return;
+  const i = state.current ? list.findIndex((c) => favKey(c) === favKey(state.current)) : -1;
+  tune(list[(i + step + list.length) % list.length]);
+}
+
+function toggleFav(c) {
+  const k = favKey(c);
+  state.favorites.has(k) ? state.favorites.delete(k) : state.favorites.add(k);
+  store.set('favorites', [...state.favorites]);
+  if (state.current && favKey(state.current) === k) $('btn-fav').classList.toggle('on', state.favorites.has(k));
+  renderList();
+}
+
+function fmt(sec) {
+  sec = Math.round(sec);
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
+}
+
+let scrubbing = false;
+function updateTimeline() {
+  const r = player.range();
+  const scrub = $('scrubber');
+  const live = player.isLive();
+  scrub.disabled = !r;
+  if (r && !scrubbing) scrub.value = Math.round(((video.currentTime - r.start) / (r.end - r.start)) * 1000);
+  const behind = player.behindLive();
+  $('time-behind').textContent = live ? (r ? `-${fmt(r.end - r.start)}` : 'Live') : `-${fmt(behind)}`;
+  $('time-behind').title = live ? 'Zoveel kun je terugspoelen' : 'Achter op live';
+  const badge = $('osd-badge');
+  badge.textContent = live ? 'LIVE' : 'UITGESTELD';
+  badge.className = 'badge ' + (live ? 'live' : 'shifted');
+  $('btn-live').classList.toggle('is-live', live);
+  $('btn-play').setAttribute('aria-label', video.paused ? 'Afspelen' : 'Pauzeren');
+  $('btn-play').querySelector('.i-pause').style.display = video.paused ? 'none' : '';
+  $('btn-play').querySelector('.i-play').style.display = video.paused ? '' : 'none';
+}
+
+let osdTimer;
+function showOsd() {
+  const osd = $('osd');
+  osd.classList.remove('dim');
+  clearTimeout(osdTimer);
+  osdTimer = setTimeout(() => { if (!video.paused && !scrubbing) osd.classList.add('dim'); }, 4000);
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.hidden = true), 4500);
+}
+
+// ---------- Koppelingen ----------
+
+function bind() {
+  document.querySelectorAll('.nav-btn').forEach((b) => (b.onclick = () => { state.view = b.dataset.view; render(); window.scrollTo({ top: 0 }); }));
+  $('search').oninput = (e) => { state.query = e.target.value; renderList(); };
+  $('btn-refresh').onclick = async () => {
+    toast('Zenderlijst verversen...');
+    await refreshLineups(true); await loadOwnPlaylist(); rebuildTop(); render();
+    toast('Zenderlijst bijgewerkt.');
+  };
+
+  $('btn-play').onclick = () => { player.togglePlay(); showOsd(); };
+  $('btn-back').onclick = () => { player.seekBy(-30); showOsd(); };
+  $('btn-fwd').onclick = () => { player.seekBy(30); showOsd(); };
+  $('btn-live').onclick = () => { player.goLive(); showOsd(); };
+  $('btn-prev').onclick = () => zap(-1);
+  $('btn-next').onclick = () => zap(1);
+  $('btn-fav').onclick = () => state.current && toggleFav(state.current);
+
+  const scrub = $('scrubber');
+  scrub.addEventListener('input', () => { scrubbing = true; showOsd(); });
+  scrub.addEventListener('change', () => {
+    const r = player.range();
+    if (r) player.seekTo(r.start + (scrub.value / 1000) * (r.end - r.start));
+    scrubbing = false;
+  });
+
+  const stage = $('stage');
+  stage.addEventListener('click', (e) => { if (e.target === video || e.target === stage || e.target.id === 'osd') showOsd(); });
+  let sx = null;
+  stage.addEventListener('touchstart', (e) => (sx = e.touches[0].clientX), { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (sx == null || e.target.closest('.timeline')) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 80) zap(dx < 0 ? 1 : -1);
+  });
+
+  $('btn-full').onclick = () => {
+    if (video.webkitEnterFullscreen && !document.fullscreenEnabled) video.webkitEnterFullscreen();
+    else if (document.fullscreenElement) document.exitFullscreen();
+    else stage.requestFullscreen?.();
+  };
+
+  if (document.pictureInPictureEnabled || video.webkitSupportsPresentationMode) {
+    $('btn-pip').hidden = false;
+    $('btn-pip').onclick = () => {
+      if (video.webkitSetPresentationMode && !document.pictureInPictureEnabled) {
+        video.webkitSetPresentationMode(video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
+      } else if (document.pictureInPictureElement) document.exitPictureInPicture();
+      else video.requestPictureInPicture().catch(() => {});
+    };
+  }
+
+  // Op iOS altijd tonen: in de terugspoelstand meldt Safari geen AirPlay-
+  // apparaten (hls.js schakelt remote playback uit), terwijl ze er wel zijn.
+  if (window.WebKitPlaybackTargetAvailabilityEvent && video.webkitShowPlaybackTargetPicker) {
+    $('btn-airplay').hidden = false;
+    $('btn-airplay').onclick = () => player.airplay();
+  }
+
+  setupCast((api) => {
+    castApi = api;
+    $('btn-cast').hidden = false;
+    api.onSession(() => {
+      if (!state.current?.urls?.length) return;
+      video.pause(); // niet tegelijk op telefoon en tv
+      api.cast(state.current);
+    });
+  });
+
+  player.addEventListener('loading', () => ($('spinner').hidden = false));
+  player.addEventListener('playing', () => ($('spinner').hidden = true));
+  player.addEventListener('waiting', () => ($('spinner').hidden = false));
+  player.addEventListener('pause', () => { $('spinner').hidden = true; showOsd(); });
+  for (const ev of ['timeupdate', 'progress', 'pause', 'play', 'loadedmetadata']) player.addEventListener(ev, updateTimeline);
+  player.addEventListener('needs-tap', () => { $('spinner').hidden = true; toast('Tik op afspelen om te starten.'); updateTimeline(); });
+  player.addEventListener('fallback', (e) => {
+    if (e.detail?.reason === 'airplay') toast('AirPlay gebruikt de directe stream.');
+  });
+  player.addEventListener('failed', (e) => {
+    $('spinner').hidden = true;
+    toast(e.detail?.reason || 'Deze zender is nu niet beschikbaar. Probeer later opnieuw of kies een andere zender.');
+  });
+
+  $('opt-timeshift').onchange = (e) => {
+    player.preferBuffer = e.target.checked;
+    store.set('timeshift', e.target.checked);
+    if (state.current) player.play(state.current);
+  };
+  $('btn-save-m3u').onclick = async () => {
+    const v = $('opt-m3u').value.trim();
+    if (v && !/^https:\/\//.test(v)) { toast('Gebruik een https-link.'); return; }
+    store.set('m3u', v);
+    await loadOwnPlaylist();
+    rebuildTop();
+    if (state.lineups.own?.length) { toast(`${state.lineups.own.length} eigen zenders geladen.`); state.view = 'tv'; state.country = 'own'; }
+    else if (!v) toast('Eigen playlist verwijderd.');
+    render();
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); zap(-1); }
+    else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); zap(1); }
+    else if (e.key === ' ') { e.preventDefault(); player.togglePlay(); }
+    else if (e.key === 'ArrowLeft') player.seekBy(-10);
+    else if (e.key === 'ArrowRight') player.seekBy(10);
+  });
+
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('previoustrack', () => zap(-1));
+    navigator.mediaSession.setActionHandler('nexttrack', () => zap(1));
+    navigator.mediaSession.setActionHandler('seekbackward', () => player.seekBy(-30));
+    navigator.mediaSession.setActionHandler('seekforward', () => player.seekBy(30));
+  }
+}
+
+// ---------- Start ----------
+
+async function start() {
+  bind();
+  rebuildTop();
+  if (!tabs().some((t) => t.code === state.country)) state.country = 'top';
+  render();
+  const epgLoad = reloadEpg();
+  // Elke seconde bijwerken; gidsgegevens elke 30 minuten opnieuw ophalen,
+  // en direct als de app weer op de voorgrond komt (iOS pauzeert timers op de achtergrond).
+  setInterval(updateLive, 1000);
+  setInterval(() => reloadEpg(true), 30 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - epgLoadedAt > 15 * 60 * 1000) reloadEpg(true); else updateLive();
+  });
+  await Promise.all([refreshLineups(), loadOwnPlaylist()]);
+  await epgLoad;
+  rebuildTop();
+  if (!tabs().some((t) => t.code === state.country)) state.country = 'top';
+  render();
+
+  // Laatst bekeken zender klaarzetten (iOS staat automatisch afspelen met geluid niet toe).
+  const last = store.get('last', null);
+  const c = last && (state.lineups[last.country] || []).find((x) => x.key === last.key);
+  if (c?.external) {
+    state.current = c;
+    showExternal(c);
+    renderList();
+  } else if (c) {
+    state.current = c;
+    $('placeholder').innerHTML = `<p>Tik op een zender. Laatst bekeken: <strong></strong></p>`;
+    $('placeholder').querySelector('strong').textContent = c.name;
+    $('placeholder').onclick = () => tune(c);
+    renderList();
+  }
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+start();

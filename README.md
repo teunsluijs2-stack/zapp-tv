@@ -1,0 +1,99 @@
+# Zapp TV
+
+Een gratis web-app (PWA) voor iPhone met live tv en een tv-gids voor Nederland, het Verenigd Koninkrijk en de Verenigde Staten. Pauzeren en terugspoelen, streamen naar je tv via AirPlay of Chromecast. Het ontwerp is gebaseerd op Ziggo GO: donker thema, genummerde zenders, zappen met vegen, favorieten en een gids per zender.
+
+Alles in de app is gratis en legaal. Er worden geen betaalde diensten gebruikt.
+
+## Tabbladen
+
+| Tabblad | Inhoud |
+|---|---|
+| 🇳🇱 Top 30 | De 30 grootste Nederlandse zenders met programmering. Zie hieronder wat er gratis kan. |
+| 🇳🇱 NL regio | 30 regionale en lokale omroepen, Tweede Kamer, TMF, Qmusic. Spelen direct. |
+| 🇬🇧 UK | 30 gratis zenders: GB News, TalkTV, talkSPORT, Sky News Weather, Bloomberg, FIFA+ ... |
+| 🇺🇸 US | 30 gratis zenders: NBC News NOW, CBS News, LiveNOW from FOX, PBS Kids, Weather Channel ... |
+| 🆓 Gratis | 18 gratis kanalen met reclame voor Nederland (Samsung TV Plus, Rakuten TV): TMF, Just For Laughs Gags, Homes Under the Hammer, Wicked Tuna, Waterbear ... |
+
+Onderin: **TV**, **Gids** (programmering per zender, tik op een programma voor de omschrijving), **Favorieten** en **Instellingen**.
+
+### Top 30: wat kun je gratis kijken?
+
+| Zenders | Gratis kijken |
+|---|---|
+| NPO 1, NPO 2, NPO 3, NPO 1 Extra, NPO 2 Extra, NPO Politiek en Nieuws | Ja, de app opent **NPO Start** (gratis) |
+| SBS6, Net5, Veronica, SBS9, Viaplay TV | Ja, de app opent **KIJK** (gratis) |
+| AT5 | Ja, speelt direct in Zapp TV |
+| RTL 4, 5, 7, 8, RTL Z en de themazenders (Discovery, TLC, National Geographic, Comedy Central, ESPN, Ziggo Sport, Eurosport ...) | Nee. Er bestaat geen gratis legale livestream. De programmering staat wel in de gids. |
+
+NPO- en Talpa-zenders zijn beveiligd met kopieerbeveiliging (DRM) en kunnen daarom alleen in hun eigen app spelen. Vanuit NPO Start en KIJK kun je zelf ook naar je tv streamen.
+
+Let op: SBS9 is in 2024 omgedoopt tot Viaplay TV, dus nummer 11 en 13 kunnen dezelfde zender zijn.
+
+## Functies
+
+- **Pauzeren en terugspoelen:** terugspoel-buffer (hls.js) tot 60 minuten vanaf het inschakelen. Knoppen voor -30 s en +30 s, een tijdlijn en een "Live"-knop.
+- **Tv-gids, realtime:** nu en straks bij elke zender, met een voortgangsbalk die per seconde meeloopt. Het programma wisselt automatisch op het moment dat het vorige eindigt, met een melding ("Nu op NPO 1: Journaal") en bijgewerkte info op het vergrendelscherm. Kijk je uitgesteld (gepauzeerd of teruggespoeld), dan toont de app het programma dat jij op dat moment ziet. Gidsgegevens worden elke 30 minuten en bij het openen van de app opnieuw opgehaald.
+- **Dag-overzicht per zender** in het tabblad Gids, met omschrijvingen; de NU-markering schuift vanzelf mee.
+- **Naar tv streamen:** AirPlay (iPhone) en Chromecast (Chrome op Android of computer).
+- **Zappen:** vegen over het beeld, knoppen, pijltjestoetsen, vergrendelscherm.
+- **Favorieten, beeld-in-beeld, offline openen.**
+- **Eigen playlist:** M3U-link toevoegen in Instellingen.
+
+## Op je iPhone zetten (met tv-gids): GitHub Pages
+
+De tv-gids wordt elke 6 uur automatisch bijgewerkt door een GitHub Action. Daarvoor heb je een gratis GitHub-account nodig.
+
+1. Maak een gratis account op github.com en maak een nieuwe **openbare** repository, bijvoorbeeld `zapp-tv`.
+2. Upload de inhoud van deze map (via "Add file" → "Upload files"; sleep alle bestanden en mappen erin, ook de map `.github`).
+3. Ga naar **Settings → Pages**: kies "Deploy from a branch", branch `main`, map `/ (root)` → Save.
+4. Ga naar **Actions** → "Gids en zenders bijwerken" → **Run workflow**. Na een paar minuten staat de gids klaar; daarna gebeurt dit vanzelf elke 6 uur.
+5. Open `https://<gebruikersnaam>.github.io/zapp-tv/` in **Safari** op je iPhone, tik op het deelicoon en kies **Zet op beginscherm**.
+
+Tip: verborgen mappen zoals `.github` worden op een Mac soms niet meegesleept. Maak dan op GitHub via "Add file" → "Create new file" het bestand `.github/workflows/update.yml` en plak de inhoud erin.
+
+**Snel testen zonder gids:** sleep de map naar https://app.netlify.com/drop (gratis). De zenders werken dan, maar de gids blijft leeg, omdat die alleen via de GitHub Action wordt gemaakt.
+
+## Waar de gegevens vandaan komen
+
+- **Zenders:** de openbare playlists van [iptv-org/iptv](https://github.com/iptv-org/iptv), logo's uit [iptv-org/database](https://github.com/iptv-org/database). De app ververst ze elke 12 uur. Die playlists bevatten ook illegale doorgiftes van betaalzenders; `js/lineup.js` laat alleen streams door van de omroep zelf of van officiële gratis platforms (Amagi, Wurl, Samsung TV Plus, Rakuten TV, Roku, PBS, NBCUniversal, Bloomberg) en weigert bekende piraten-hosts.
+- **Tv-gids:** gratis XMLTV-bestanden van epgshare01 (`epg_ripper_NL1`, `UK1`, `US2`). `tools/build-epg.mjs` koppelt ze op zendernaam aan de zenders in de app en schrijft kleine bestanden naar `epg/`. Niet elke zender heeft gidsgegevens; vooral kleine lokale omroepen ontbreken. Andere bronnen instellen kan met de variabele `EPG_SOURCES`.
+
+## Lokaal draaien
+
+```bash
+cd zapp-tv
+node tools/build-snapshot.mjs   # zenderlijst bijwerken (Node 18+)
+node tools/build-epg.mjs        # tv-gids maken
+python3 -m http.server 8080     # open http://localhost:8080
+```
+
+## Bestanden
+
+```
+index.html, css/app.css         Interface
+js/app.js                       Navigatie, lijsten, gids, favorieten, instellingen
+js/player.js                    Speler: terugspoel-buffer, AirPlay, Chromecast
+js/lineup.js                    Playlists inlezen en zenders filteren
+js/top30.js                     Top 30 NL en gratis kijkroutes
+js/epg.js                       Gidsgegevens lezen in de app
+js/snapshot.js                  Ingebouwde zenderlijst (fallback)
+js/vendor/hls.min.js            hls.js 1.7.5 (Apache 2.0)
+tools/build-snapshot.mjs        Zenderlijst genereren
+tools/build-epg.mjs             Tv-gids genereren
+.github/workflows/update.yml    Automatisch bijwerken elke 6 uur
+sw.js, manifest.webmanifest, icons/   PWA
+```
+
+## Gebruikte open source
+
+- [iptv-org/iptv](https://github.com/iptv-org/iptv) en [iptv-org/database](https://github.com/iptv-org/database) (Unlicense)
+- [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0)
+- Inspiratie: [4gray/iptvnator](https://github.com/4gray/iptvnator), [Web-IPTV/iptv](https://github.com/Web-IPTV/iptv)
+
+## Bekende beperkingen
+
+- RTL- en themazenders zijn niet gratis te kijken; de app toont alleen hun programmering.
+- Terugkijken van gemiste programma's (zoals Ziggo Replay) kan niet; wel terugspoelen binnen wat sinds het inschakelen is gebufferd. NPO Start en KIJK hebben zelf wel gratis terugkijken.
+- AirPlay schakelt over naar de directe stream; de terugspoel-buffer gaat dan niet mee.
+- Losse streams en gidsbronnen kunnen tijdelijk offline zijn.
+- De gids volgt het geplande schema. Loopt een uitzending uit (bijvoorbeeld bij live sport), dan wisselt de app op het geplande tijdstip en niet op het werkelijke.

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Zapp TV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Zapp TV">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">Z</span>Zapp TV</div>
+    <div class="topbar-actions">
+      <button id="btn-refresh" class="icon-btn" aria-label="Zenderlijst verversen" title="Zenderlijst verversen">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section id="player-wrap" class="player-wrap" aria-label="Speler">
+    <div id="stage" class="stage">
+      <video id="video" playsinline webkit-playsinline x-webkit-airplay="allow" preload="none"></video>
+      <div id="placeholder" class="placeholder">
+        <p>Kies een zender om te kijken</p>
+      </div>
+      <div id="spinner" class="spinner" hidden></div>
+      <div id="osd" class="osd" hidden>
+        <div class="osd-top">
+          <span id="osd-number" class="osd-number"></span>
+          <span id="osd-name" class="osd-name"></span>
+          <span id="osd-badge" class="badge live">LIVE</span>
+          <div class="osd-actions">
+            <button id="btn-airplay" class="icon-btn" aria-label="AirPlay naar tv" hidden><svg viewBox="0 0 24 24"><path d="M5 17H3V5h18v12h-2M7 21h10l-5-6z"/></svg></button>
+            <google-cast-launcher id="btn-cast" class="cast-btn" hidden></google-cast-launcher>
+            <button id="btn-pip" class="icon-btn" aria-label="Beeld-in-beeld" hidden><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 12h7v5h-7z"/></svg></button>
+            <button id="btn-fav" class="icon-btn" aria-label="Favoriet"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+            <button id="btn-full" class="icon-btn" aria-label="Volledig scherm"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          </div>
+        </div>
+        <div class="osd-bottom">
+          <div id="osd-prog" class="osd-prog" hidden>
+            <div class="row1"><span class="t"></span><span class="m"></span></div>
+            <span class="bar"><i></i></span>
+          </div>
+          <div class="timeline">
+            <span id="time-behind" class="time-behind">Live</span>
+            <input id="scrubber" type="range" min="0" max="1000" value="1000" step="1" aria-label="Terugspoelen">
+            <button id="btn-live" class="pill" type="button">Live</button>
+          </div>
+          <div class="controls">
+            <button id="btn-prev" class="icon-btn" aria-label="Vorige zender"><svg viewBox="0 0 24 24"><path d="M6 6v12M18 6l-9 6 9 6z"/></svg></button>
+            <button id="btn-back" class="icon-btn" aria-label="30 seconden terug"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v4h4"/><text x="12" y="15.5" text-anchor="middle">30</text></svg></button>
+            <button id="btn-play" class="icon-btn big" aria-label="Pauzeren"><svg viewBox="0 0 24 24" class="i-pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" class="i-play"><path d="M7 5l12 7-12 7z"/></svg></button>
+            <button id="btn-fwd" class="icon-btn" aria-label="30 seconden vooruit"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/><text x="12" y="15.5" text-anchor="middle">30</text></svg></button>
+            <button id="btn-next" class="icon-btn" aria-label="Volgende zender"><svg viewBox="0 0 24 24"><path d="M18 6v12M6 6l9 6-9 6z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </section>
+
+  <nav class="tabs" id="country-tabs" role="tablist" aria-label="Land"></nav>
+
+  <main>
+    <div class="search-row">
+      <input id="search" type="search" placeholder="Zoek een zender of typ een nummer" autocomplete="off">
+    </div>
+    <ul id="channel-list" class="channel-list" aria-live="polite"></ul>
+
+    <section id="settings" class="settings" hidden>
+      <h2>Instellingen</h2>
+      <label class="row">
+        <span>
+          <strong>Terugspoel-buffer</strong>
+          <small>Houdt tot 60 minuten bij vanaf het moment dat je inschakelt, zodat je kunt pauzeren en terugspoelen. Uit: de stream wordt direct door iOS afgespeeld (alleen terugspoelen als de omroep dat aanbiedt).</small>
+        </span>
+        <input id="opt-timeshift" type="checkbox" checked>
+      </label>
+      <div class="row column">
+        <strong>Eigen playlist (M3U)</strong>
+        <small>Heb je een eigen, legaal IPTV-abonnement met een M3U-link? Voeg die toe; de zenders verschijnen onder "Eigen".</small>
+        <div class="inline">
+          <input id="opt-m3u" type="url" placeholder="https://..." inputmode="url">
+          <button id="btn-save-m3u" class="pill">Opslaan</button>
+        </div>
+      </div>
+      <div class="row column">
+        <strong>Over de zenders</strong>
+        <small id="about-source"></small>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottombar" aria-label="Navigatie">
+    <button class="nav-btn active" data-view="tv"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM8 21h8"/></svg>TV</button>
+    <button class="nav-btn" data-view="guide"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 5v15"/></svg>Gids</button>
+    <button class="nav-btn" data-view="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Favorieten</button>
+    <button class="nav-btn" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Instellingen</button>
+  </nav>
+
+  <script src="js/vendor/hls.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

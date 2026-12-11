@@ -9,7 +9,8 @@
 const KEY = 'zapp.lang';
 const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 
-let lang = read() || ((globalThis.navigator?.language || '').toLowerCase().startsWith('nl') ? 'nl' : 'en');
+// Nederlands is leidend: tot de kijker kiest, staat alles in het Nederlands.
+let lang = read() || 'nl';
 const listeners = new Set();
 
 export const getLang = () => lang;
@@ -72,7 +73,9 @@ export function askLanguage() {
         </div>
       </div>`;
     document.body.appendChild(el);
-    el.querySelector(`[data-lang="${lang}"]`)?.focus({ preventScroll: true });
+    // Voorselectie volgens de taal van de telefoon; de app zelf blijft Nederlands tot er gekozen is.
+    const guess = (navigator.language || "").toLowerCase().startsWith("nl") ? "nl" : "en";
+    el.querySelector(`[data-lang="${guess}"]`)?.focus({ preventScroll: true });
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-lang]');
       if (!b) return;

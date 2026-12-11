@@ -13,11 +13,11 @@
 
 // Gratis, legale manieren om te kijken.
 export const APPS = {
-  npo: { label: 'NPO Start', url: 'https://npo.nl/start', button: 'Kijk gratis live in NPO Start', sub: 'Gratis live via NPO Start' },
+  npo: { label: 'NPO Start', url: 'https://npo.nl/start', button: 'Live in NPO Start', sub: 'Gratis live via NPO Start' },
   // KIJK heeft geen livestream per zender, wel gratis terugkijken.
-  kijk: { label: 'KIJK', url: 'https://www.kijk.nl/', button: 'Terugkijken in KIJK (gratis)', sub: 'Terugkijken via KIJK' },
+  kijk: { label: 'KIJK', url: 'https://www.kijk.nl/', button: 'Terugkijken in KIJK', sub: 'Terugkijken via KIJK' },
   // NLZiet heeft de Talpa-zenders live; gratis proefperiode, daarna betaald als je niet opzegt.
-  nlziet: { label: 'NLZiet', url: 'https://www.nlziet.nl/nl/', button: 'Live in NLZiet (proefperiode)', sub: 'live via NLZiet (proef)' },
+  nlziet: { label: 'NLZiet', url: 'https://www.nlziet.nl/nl/', button: 'Live in NLZiet (proef)', sub: 'NLZiet (proef)' },
 };
 
 // RTL-zenders en themazenders hebben geen gratis legale livestream.

@@ -384,18 +384,18 @@ function showExternal(c) {
       <div class="ext-num">${c.number}</div>
       <h3></h3>
       <p class="ext-now"></p>
-      <p class="ext-text"></p>
       <div class="ext-actions"></div>
+      <p class="ext-text"></p>
     </div>`;
   ph.querySelector('h3').textContent = c.name;
   ph.querySelector('h3').dataset.name = c.name;
   const hasLiveFree = c.external.some((a) => a.label === 'NPO Start');
   const hasTrial = c.external.some((a) => a.label === 'NLZiet');
   ph.querySelector('.ext-text').textContent = hasLiveFree
-    ? 'Deze zender is beveiligd en speelt daarom in de gratis app van de omroep. Vandaar kun je ook naar je tv streamen (AirPlay of Chromecast).'
+    ? 'Beveiligde stream: speelt in de gratis NPO Start-app. Van daaruit kun je naar je tv streamen.'
     : hasTrial
-      ? 'Deze zender heeft geen gratis livestream. Je kunt programma\'s gratis terugkijken in KIJK, of live kijken in NLZiet met een gratis proefperiode (daarna betaald als je niet op tijd opzegt).'
-      : 'Deze zender heeft geen gratis legale livestream; hij is alleen te zien met een betaald abonnement. De programmering staat wel in de Gids.';
+      ? 'Geen gratis livestream. Gratis terugkijken in KIJK, of live in NLZiet (proefperiode, daarna betaald).'
+      : 'Alleen te zien met een betaald abonnement. De programmering staat wel in de Gids.';
   c.external.forEach((a, i) => {
     const el = document.createElement('a');
     el.href = a.url; el.target = '_blank'; el.rel = 'noopener';

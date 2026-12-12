@@ -79,6 +79,20 @@ export class Player extends EventTarget {
     return v.remote.prompt();
   }
 
+  // Casten via de browser stoppen. Volgens de standaard verbreekt disableRemotePlayback
+  // de verbinding; daarna weer toestaan en hier verder kijken. Lukt dat niet, dan het
+  // cast-menu van de browser (met de knop om te stoppen).
+  stopRemote() {
+    const v = this.video;
+    if (!v.remote || v.remote.state === 'disconnected') return;
+    v.disableRemotePlayback = true;
+    setTimeout(() => {
+      v.disableRemotePlayback = false;
+      if (v.remote.state !== 'disconnected') { v.remote.prompt().catch(() => {}); return; }
+      v.play().catch(() => {});
+    }, 400);
+  }
+
   get remoteConnected() { return this.video.remote?.state === 'connected'; }
 
   #emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }

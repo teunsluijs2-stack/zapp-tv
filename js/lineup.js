@@ -28,8 +28,8 @@ const MOVIE_LIKE = /movie|film|cinema|kino|western|horror|thriller|cine\b|ciné|
 const MUSICY = /music|vevo|mtv|hits|radio|stingray|qello|concert|xite|trace|\bnow\b|\bfm\b|jukebox|karaoke|beats|jazz|rock|pop\b|country|hip.?hop|dance|classical/i;
 const MOVIE_FAST = ['us_samsung', 'us_vizio', 'us_tubi', 'us_roku', 'us_xumo', 'us_plex', 'uk_samsung', 'au_samsung', 'de_rakuten', 'uk_rakuten'];
 // Bouwstenen voor de lijsten hieronder. `all` = bronnen waarvan elke zender meetelt.
-function theme(code, cats, match, excl, { all = [] } = {}) {
-  return { code, max: 40, open: true, theme: true, excl,
+function theme(code, cats, match, excl, { all = [], geo = false } = {}) {
+  return { code, max: 40, open: true, theme: true, excl, geo,
     files: [...all, ...[...cats, ...FAST].filter((f) => !all.includes(f)).map((file) => ({ file, match }))] };
 }
 const movie = (code, genre, genreOnly = false) => ({ code, max: 40, open: true, theme: true, excl: 'movies',
@@ -54,6 +54,8 @@ export const COUNTRIES = [
   // Thema's (Ontdek en Docu), films, muziek en nieuws in subcategorieën. Ze komen uit
   // de categorie-playlists van iptv-org en de FAST-platforms. Lijsten met dezelfde
   // `excl` delen geen zenders: de eerste lijst (in deze volgorde) die past, krijgt hem.
+  // Adult Swim: de officiële streams van Warner Bros. Discovery (alleen te zien in de VS).
+  theme('adultswim', ['us', CAT('animation'), CAT('comedy')], /adult ?swim/i, 'themes', { geo: true }),
   theme('kids', [CAT('kids'), CAT('animation')], /kids|cartoon|anim|toon|junior|baby|lego|pokemon|moonbug|ryan|sesame|teletubb|paw patrol|peppa|happy kids|ninjago|barney|zoo moo|duck ?tv|bluey/i, 'themes'),
   theme('games', [CAT('entertainment'), CAT('classic')], /game ?show|quiz|jeopardy|wheel of|price is|family feud|deal or no|millionaire|buzzr|name game|poker|chess|bingo|let'?s make a deal|match game|press your luck/i, 'themes'),
   theme('sport', [CAT('sports'), CAT('outdoor')], /sport|red bull|strongman|fifa|pickleball|surf|skate|fight|boxing|wrestl|extreme|golf|tennis|racing|nfl|nba|mlb|nhl|pga|olymp|athlet|ski|bike|climb|marathon|stadium/i, 'themes'),
@@ -61,6 +63,8 @@ export const COUNTRIES = [
   theme('cars', [CAT('auto'), CAT('documentary')], /motor|\bcars?\b|auto|garage|top gear|truck|racing|drive|wheels|speed|mech|aviation|\bplanes?\b|\btrains?\b|machine|engineer|how it'?s made|mega|build/i, 'themes'),
   theme('food', [CAT('cooking')], /\bfood|cook|kitchen|\bchefs?\b|\bbak(e|ing|ers?)\b|tasty|tastemade(?! travel)|recipe|grill|bbq|gusto|menu|meateater|cuisine|eat/i, 'themes'),
   theme('travel', [CAT('travel')], /travel|journey|explor|adventure earth|voyage|getaway|destination|wanderlust|drone|globe|places|world ?trip|cruise/i, 'themes'),
+  // Blue Planet: oceanen en onze planeet, met BBC Earth (Blue Planet, Planet Earth) voorop.
+  theme('blue', [CAT('outdoor'), CAT('documentary'), CAT('relax')], /^(?!.*tank)(?=.*(bbc earth|planet|\bearth\b|\bocean|\bsea\b|marine|reef|shark|whale|dolphin|underwater|deep|aquarium|waterbear|earth ?touch|terra mater))/i, 'themes'),
   theme('nature', [CAT('outdoor'), CAT('documentary')], NATURE, 'themes'),
   theme('history', [CAT('documentary'), CAT('culture'), CAT('classic'), CAT('education')], /histor|ancient|war\b|wwii|military|archive|heritage|biograph|antique|roadshow|medieval|egypt|civiliz|museum/i, 'themes'),
   theme('space', [CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosmo|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes'),
@@ -150,6 +154,11 @@ export const PRIORITY = {
     'AspireTVLife', 'VevoPop',
   ],
   af: ['WildEarth', 'LN24SA', 'HopeChannelAfrica', 'FaithAfrica', 'NewsCentral', 'TVC', 'Galaxy'],
+  blue: ['BBCEarth', 'LoveThePlanet', 'WaterBear', 'EarthTouch', 'TerraMaterWILD'],
+  adultswim: ['AdultSwim', 'AdultSwimRickandMorty', 'AdultSwimRobotChicken', 'AdultSwimAquaTeenHungerForce', 'AdultSwimSamuraiJack',
+    'AdultSwimMetalocalypse', 'AdultSwimTheVentureBros', 'AdultSwimPrimal', 'AdultSwimTheEricAndreShow', 'AdultSwimChannel5',
+    'AdultSwimDreamCorpLLC', 'AdultSwimOffTheAir', 'AdultSwimInfomercials', 'AdultSwimLastStreamOnTheLeft', 'AdultSwimBlackJesus',
+    'AdultSwimYourPrettyFaceIsGoingToHell'],
   nature: ['WaterBear', 'BBCEarth', 'PBSNature', 'LoveNature', 'SamsungWildlife', 'WildEarth', 'NatureTime', 'EarthTouch'],
   space: ['NASA', 'NASATV', 'NASAPlus', 'CuriosityNow', 'PBSScience', 'Mythbusters'],
   free: [
@@ -186,7 +195,7 @@ export const PRIORITY = {
 const PLATFORM_HOSTS = [
   /\.amagi\.tv$/, /\.mediatailor\.[a-z0-9-]+\.amazonaws\.com$/, /\.wurl\.com$/, /\.wurl\.tv$/, /\.transmit\.live$/, /\.lls\.pbs\.org$/,
   /(^|\.)pbskids\.org$/, /\.delivery\.roku\.com$/, /\.fast\.nbcuni\.com$/,
-  /\.fast\.rakuten\.tv$/, /(^|\.)bloomberg\.com$/, /\.frequency\.stream$/, /(^|\.)its-newid\.net$/,
+  /\.fast\.rakuten\.tv$/, /\.cdn\.turner\.com$/, /\.warnermediacdn\.com$/, /(^|\.)bloomberg\.com$/, /\.frequency\.stream$/, /(^|\.)its-newid\.net$/,
 ];
 
 // Stream op het eigen domein van de zender (bijvoorbeeld aljazeera.net voor
@@ -292,10 +301,12 @@ export async function buildLineups(getText, health = DEFAULT_HEALTH, countries =
 export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code === cc)?.max || MAX_PER_COUNTRY, health = DEFAULT_HEALTH, exclude = null) {
   const { dead, nocors } = health.dead instanceof Set ? health : asSets(health);
   const open = !!COUNTRIES.find((c) => c.code === cc)?.open;
+  // Lijsten met `geo`: ook streams die alleen in hun eigen land spelen (gemarkeerd).
+  const geoOk = !!COUNTRIES.find((c) => c.code === cc)?.geo;
   const usable = entries
     .filter((e) => !e.needsHeaders && isAllowedUrl(e.url) && !dead.has(e.url))
     .map((e) => ({ ...e, ...cleanName(e.title) }))
-    .filter((e) => !e.tags.includes('Geo-blocked'));
+    .filter((e) => geoOk || !e.tags.includes('Geo-blocked'));
   // Thema's: Engelstalige en Nederlandstalige zenders eerst.
   if (COUNTRIES.find((c) => c.code === cc)?.theme) {
     const rank = (e) => (/\.(us|uk|ca|au|ie|nz|nl|be)(@|$)/i.test(e.id || '') ? 0 : 1);
@@ -317,6 +328,7 @@ export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code ===
       name: e.name,
       quality: e.quality,
       part247: !e.tags.includes('Not 24/7'),
+      ...(e.tags.includes('Geo-blocked') ? { geo: (e.id.match(/\.([a-z]{2})(@|$)/) || [])[1] || 'xx' } : {}),
       logo: e.logo,
       // Streams met CORS eerst: die spelen in elke browser, ook met terugspoelen.
       urls: [...new Set(alternatives.map((a) => a.url))].sort((a, b) => nocors.has(a) - nocors.has(b)),

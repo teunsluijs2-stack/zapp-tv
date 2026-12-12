@@ -6,6 +6,7 @@ import { L } from './i18n.js';
 export const TOPICS = () => [
   { list: 'comedy', icon: '😂', label: 'Comedy' },
   { list: 'nature', icon: '🌿', label: L('Natuur', 'Nature') },
+  { list: 'blue', icon: '🌊', label: 'Blue Planet' },
   { list: 'history', icon: '🏛️', label: L('Geschiedenis', 'History') },
   { list: 'space', icon: '🚀', label: L('Wetenschap', 'Science') },
   { list: 'crime', icon: '🔎', label: L('Misdaad', 'Crime') },

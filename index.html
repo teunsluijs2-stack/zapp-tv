@@ -16,11 +16,10 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/app.css">
   <script>
-    // Intro alleen bij een echte start: niet na een automatische update (herladen),
-    // en niet in de geïnstalleerde app op Android, die al een eigen opstartscherm toont.
+    // Intro bij elke echte start (iPhone en Android gelijk), niet na een automatische update (herladen).
     try {
-      var d = document.documentElement, standalone = matchMedia('(display-mode: standalone)').matches;
-      if (sessionStorage.getItem('zapp.reloaded') || (standalone && /Android/.test(navigator.userAgent))) d.classList.add('nosplash');
+      var d = document.documentElement;
+      if (sessionStorage.getItem('zapp.reloaded')) d.classList.add('nosplash');
       sessionStorage.removeItem('zapp.reloaded');
       if (localStorage.getItem('zapp.seenSplash')) d.classList.add('quick');
     } catch (e) {}

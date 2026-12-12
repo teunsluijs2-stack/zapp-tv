@@ -1,0 +1,340 @@
+// Speler met twee standen:
+//  - "buffer": hls.js (MSE of ManagedMediaSource op iOS 17.1+) met een grote
+//    terugbuffer, zodat je vanaf het inschakelen tot 60 minuten kunt pauzeren
+//    en terugspoelen, ook als de omroep zelf geen terugkijkvenster aanbiedt.
+//  - "native": de stream gaat direct naar de videospeler van het systeem.
+//    Nodig voor AirPlay en als fallback als hls.js de stream niet kan laden
+//    (bijvoorbeeld door CORS). Terugspoelen kan dan binnen het DVR-venster van
+//    de omroep, als dat er is.
+
+const Hls = window.Hls;
+const BACK_BUFFER_SECONDS = 60 * 60;
+const LIVE_THRESHOLD = 5; // seconden achter het live-nulpunt die nog als "live" gelden
+
+export class Player extends EventTarget {
+  constructor(video) {
+    super();
+    this.video = video;
+    this.hls = null;
+    this.mode = 'idle';
+    this.channel = null;
+    this.urlIndex = 0;
+    this.preferBuffer = true;
+    // Afstand tot het live-punt waarop de stream van nature speelt (Safari start
+    // enkele segmenten achter het einde). Wordt gemeten bij het starten.
+    this.liveOffset = 0;
+    this.needBaseline = true;
+    this.canNative = !!video.canPlayType('application/vnd.apple.mpegurl');
+    this.canBuffer = !!(Hls && Hls.isSupported());
+
+    video.addEventListener('error', () => this.#onNativeError());
+    // AirPlay gekozen terwijl de terugspoelstand (hls.js) actief is: iOS stuurt
+    // dan alleen geluid. Schakel direct naar de directe HLS-stream, zodat de tv
+    // beeld én geluid krijgt.
+    video.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => {
+      const wireless = !!video.webkitCurrentPlaybackTargetIsWireless;
+      this.#emit('airplay', { wireless });
+      if (wireless && this.mode === 'buffer' && this.channel) {
+        this.#teardown();
+        this.#loadNative(this.url);
+      }
+    });
+    video.addEventListener('playing', () => {
+      if (!this.needBaseline) return;
+      // Even wachten tot de positie stabiel is, dan het nulpunt vastleggen.
+      setTimeout(() => {
+        if (!this.needBaseline || this.video.paused) return;
+        this.liveOffset = this.#rawBehind();
+        this.needBaseline = false;
+      }, 1500);
+    });
+    for (const ev of ['waiting', 'playing', 'pause', 'play', 'timeupdate', 'progress', 'loadedmetadata']) {
+      video.addEventListener(ev, () => this.#emit(ev));
+    }
+    // Remote Playback API: casten vanuit Samsung Internet, Chrome en andere
+    // Android-browsers via het eigen cast-menu van de browser.
+    if (video.remote) {
+      for (const ev of ['connecting', 'connect', 'disconnect']) {
+        video.remote.addEventListener(ev, () => this.#emit('remote', { state: video.remote.state }));
+      }
+    }
+  }
+
+  canRemote() { return !!this.video.remote && !this.video.webkitShowPlaybackTargetPicker; }
+
+  // Opent het cast-menu van de browser. Moet direct binnen de tik gebeuren.
+  // Een stream via hls.js (MediaSource) kan niet naar een tv; daarom eerst
+  // naar de directe stream, die de tv zelf kan ophalen.
+  remotePrompt() {
+    const v = this.video;
+    if (!v.remote) return Promise.reject(new DOMException('remote', 'NotSupportedError'));
+    if (this.mode === 'buffer' && this.channel && this.canNative) {
+      const url = this.url;
+      this.#teardown();
+      this.#loadNative(url);
+    }
+    v.disableRemotePlayback = false;
+    return v.remote.prompt();
+  }
+
+  get remoteConnected() { return this.video.remote?.state === 'connected'; }
+
+  #emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
+
+  play(channel, { forceNative = false } = {}) {
+    this.channel = channel;
+    this.urlIndex = 0;
+    this.#load(forceNative);
+  }
+
+  get url() { return this.channel?.urls[this.urlIndex]; }
+
+  #load(forceNative) {
+    this.#teardown();
+    const url = this.url;
+    if (!url) { this.#emit('failed'); return; }
+    const airplaying = !!this.video.webkitCurrentPlaybackTargetIsWireless || this.remoteConnected;
+    const useBuffer = !forceNative && !airplaying && this.preferBuffer && this.canBuffer;
+    this.#emit('loading', { url });
+    if (useBuffer) this.#loadHls(url);
+    else if (this.canNative) this.#loadNative(url);
+    else if (this.canBuffer) this.#loadHls(url);
+    else this.#emit('failed', { code: 'nohls' });
+  }
+
+  #loadNative(url, startAt) {
+    this.mode = 'native';
+    const v = this.video;
+    v.src = url;
+    if (startAt != null) {
+      v.addEventListener('loadedmetadata', () => { try { v.currentTime = startAt; } catch {} }, { once: true });
+    }
+    v.play().catch((e) => e?.name === 'NotAllowedError' && this.#emit('needs-tap'));
+    this.#emit('mode', this.mode);
+  }
+
+  #loadHls(url) {
+    this.mode = 'buffer';
+    const hls = new Hls({
+      backBufferLength: BACK_BUFFER_SECONDS,
+      liveDurationInfinity: true,
+      liveSyncDurationCount: 3,
+      liveMaxLatencyDurationCount: Infinity, // niet terugspringen naar live na pauze
+      maxBufferLength: 30,
+      maxMaxBufferLength: 60,
+      enableWorker: true,
+      lowLatencyMode: false,
+    });
+    this.hls = hls;
+    let recovered = false;
+    hls.on(Hls.Events.ERROR, (_, data) => {
+      if (!data.fatal) return;
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) {
+        recovered = true; hls.recoverMediaError(); return;
+      }
+      // Netwerk/CORS-fout: probeer de systeemspeler, daarna een alternatieve URL.
+      if (this.canNative) { this.#teardown(); this.#loadNative(url); this.#emit('fallback'); }
+      else this.#next();
+    });
+    hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+      // iOS (ManagedMediaSource): hls.js zet disableRemotePlayback aan. Met een
+      // HLS-bron als AirPlay-alternatief mag het weer uit: Safari geeft dan bij
+      // AirPlay de stream zelf door aan de tv (beeld en geluid).
+      const v = this.video;
+      if (window.ManagedMediaSource && this.canNative) {
+        const alt = document.createElement('source');
+        alt.type = 'application/x-mpegURL';
+        alt.src = url;
+        v.appendChild(alt);
+        v.disableRemotePlayback = false;
+      }
+    });
+    hls.attachMedia(this.video);
+    hls.loadSource(url);
+    this.video.play().catch((e) => e?.name === 'NotAllowedError' && this.#emit('needs-tap'));
+    this.#emit('mode', this.mode);
+  }
+
+  #onNativeError() {
+    if (this.mode === 'native') this.#next();
+  }
+
+  #next() {
+    if (this.channel && this.urlIndex < this.channel.urls.length - 1) {
+      this.urlIndex++;
+      this.#load(false);
+    } else {
+      this.#teardown();
+      this.#emit('failed');
+    }
+  }
+
+  #teardown() {
+    if (this.hls) { this.hls.destroy(); this.hls = null; }
+    const v = this.video;
+    // hls.js zet op iOS (ManagedMediaSource) <source>-elementen en
+    // disableRemotePlayback; ruim dat op zodat AirPlay weer kan.
+    v.querySelectorAll('source').forEach((s) => s.remove());
+    v.disableRemotePlayback = false;
+    v.removeAttribute('src');
+    v.load();
+    this.mode = 'idle';
+    this.liveOffset = 0; // elke nieuwe bron (ook fallback/AirPlay) opnieuw meten
+    this.needBaseline = true;
+  }
+
+  stop() { this.#teardown(); this.channel = null; }
+
+  // Bereik waarin gespoeld kan worden: [start, liveEdge].
+  range() {
+    const v = this.video;
+    let start = Infinity, end = -Infinity;
+    const take = (r) => { for (let i = 0; i < r.length; i++) { start = Math.min(start, r.start(i)); end = Math.max(end, r.end(i)); } };
+    if (this.mode === 'buffer') {
+      take(v.buffered);
+      // Biedt de omroep zelf een terugkijkvenster, dan kan hls.js ook daarin spoelen.
+      const frags = (this.hls?.latestLevelDetails || this.hls?.levels?.[this.hls.currentLevel]?.details)?.fragments;
+      if (frags?.length && isFinite(frags[0].start) && isFinite(end)) start = Math.min(start, frags[0].start);
+      const live = this.hls?.liveSyncPosition;
+      if (live != null) end = Math.max(end, live);
+    } else {
+      take(v.seekable);
+    }
+    if (!isFinite(start) || !isFinite(end) || end - start < 1) return null;
+    return { start, end };
+  }
+
+  // Seconden achter het live-punt. In de bufferstand is dat hls.js'
+  // liveSyncPosition (waar "Live" naartoe springt), niet het einde van de
+  // buffer: die loopt tijdens pauze een paar segmenten verder vooruit.
+  #rawBehind() {
+    const r = this.range();
+    if (!r) return 0;
+    const live = this.mode === 'buffer' && this.hls?.liveSyncPosition != null ? this.hls.liveSyncPosition : r.end;
+    return Math.max(0, live - this.video.currentTime);
+  }
+
+  behindLive() { return Math.max(0, this.#rawBehind() - this.liveOffset); }
+
+  isLive() { return this.behindLive() < LIVE_THRESHOLD; }
+
+  seekTo(t) {
+    const r = this.range();
+    if (!r) return;
+    this.video.currentTime = Math.min(Math.max(t, r.start), r.end - 1);
+  }
+
+  seekBy(delta) { this.seekTo(this.video.currentTime + delta); }
+
+  // Programma vanaf het begin: `ago` seconden terug vanaf live (zoals de kijker
+  // live ziet). Kan het niet zo ver terug, dan naar het vroegste punt.
+  // Geeft { ok, short } terug: short = hoeveel seconden er ontbreken.
+  startOver(ago) {
+    const r = this.range();
+    if (!r) return null;
+    const live = this.mode === 'buffer' && this.hls?.liveSyncPosition != null ? this.hls.liveSyncPosition : r.end;
+    const target = live - this.liveOffset - ago;
+    const earliest = r.start + 2;
+    this.video.currentTime = Math.min(Math.max(target, earliest), r.end - 1);
+    this.video.play().catch(() => {});
+    return { ok: target >= earliest, short: Math.max(0, earliest - target) };
+  }
+
+  goLive() {
+    const r = this.range();
+    if (this.mode === 'buffer' && this.hls?.liveSyncPosition != null) this.video.currentTime = this.hls.liveSyncPosition;
+    else if (r) this.video.currentTime = Math.max(r.start, r.end - Math.max(3, this.liveOffset));
+    this.video.play().catch(() => {});
+  }
+
+  togglePlay() {
+    if (this.video.paused) this.video.play().catch(() => {}); else this.video.pause();
+  }
+
+  // Open de AirPlay-keuzelijst direct binnen de tik (Safari weigert hem na een
+  // await). De bron wordt hier niet gewisseld: dat gaf een leeg video-element,
+  // waarop iOS alleen geluid koos. De wissel naar de directe stream gebeurt
+  // zodra AirPlay actief is (zie de listener in de constructor).
+  airplay() {
+    const v = this.video;
+    if (!v.webkitShowPlaybackTargetPicker) return false;
+    v.disableRemotePlayback = false;
+    v.webkitShowPlaybackTargetPicker();
+    return true;
+  }
+}
+
+// Google Cast: de Android-tegenhanger van AirPlay (Chromecast, Google TV, Android TV
+// en tv's met ingebouwde Chromecast). Werkt in Chrome en Edge op Android en de computer.
+// Geeft direct een object terug; `status` wordt 'ready' zodra de Cast-bibliotheek geladen is,
+// of 'unsupported' als deze browser geen Cast kent.
+export function setupCast() {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const listeners = new Set();
+  const api = {
+    status: ios ? 'ios' : 'loading',
+    connected: false,
+    deviceName: '',
+    onChange(cb) { listeners.add(cb); },
+    request() { return Promise.reject(new Error('unsupported')); },
+    stop() {},
+    cast() {},
+    togglePause() {},
+  };
+  const emit = () => listeners.forEach((cb) => cb(api));
+  if (ios) return api;
+  // Alleen Chromium-browsers ondersteunen de Cast-bibliotheek (Samsung Internet, Firefox en Opera niet).
+  const chromium = /Chrome\//.test(ua) && !/SamsungBrowser|Firefox|OPR\/|YaBrowser/.test(ua);
+  if (!chromium) { api.status = 'unsupported'; return api; }
+
+  const fail = setTimeout(() => { if (api.status === 'loading') { api.status = 'unsupported'; emit(); } }, 10000);
+  window.__onGCastApiAvailable = (ok) => {
+    clearTimeout(fail);
+    if (!ok) { api.status = 'unsupported'; emit(); return; }
+    const ctx = cast.framework.CastContext.getInstance();
+    ctx.setOptions({
+      receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+      autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+    });
+    const player = new cast.framework.RemotePlayer();
+    const controller = new cast.framework.RemotePlayerController(player);
+    const update = () => {
+      const session = ctx.getCurrentSession();
+      const connected = !!session && ctx.getCastState() === cast.framework.CastState.CONNECTED;
+      const name = connected ? (session.getCastDevice()?.friendlyName || '') : '';
+      if (connected !== api.connected || name !== api.deviceName) {
+        api.connected = connected;
+        api.deviceName = name;
+        emit();
+      }
+    };
+    Object.assign(api, {
+      status: 'ready',
+      request: () => ctx.requestSession(),
+      stop: () => ctx.endCurrentSession(true),
+      togglePause: () => controller.playOrPause(),
+      isPaused: () => player.isPaused,
+      cast(channel) {
+        const session = ctx.getCurrentSession();
+        if (!session || !channel?.urls?.length) return Promise.resolve(false);
+        const info = new chrome.cast.media.MediaInfo(channel.urls[0], 'application/x-mpegURL');
+        info.streamType = chrome.cast.media.StreamType.LIVE;
+        info.metadata = new chrome.cast.media.GenericMediaMetadata();
+        info.metadata.title = channel.name;
+        if (channel.logo) info.metadata.images = [new chrome.cast.Image(channel.logo)];
+        return session.loadMedia(new chrome.cast.media.LoadRequest(info)).then(() => true, () => false);
+      },
+    });
+    ctx.addEventListener(cast.framework.CastContextEventType.CAST_STATE_CHANGED, update);
+    ctx.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED, update);
+    controller.addEventListener(cast.framework.RemotePlayerEventType.IS_PAUSED_CHANGED, emit);
+    emit();
+    update();
+  };
+  const s = document.createElement('script');
+  s.src = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+  s.onerror = () => { clearTimeout(fail); api.status = 'unsupported'; emit(); };
+  document.head.appendChild(s);
+  return api;
+}

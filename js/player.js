@@ -70,13 +70,21 @@ export class Player extends EventTarget {
   remotePrompt() {
     const v = this.video;
     if (!v.remote) return Promise.reject(new DOMException('remote', 'NotSupportedError'));
-    if (this.mode === 'buffer' && this.channel && this.canNative) {
+    // Een tv kan alleen een echte stream-link ophalen, geen hls.js-buffer (die staat dan
+    // grijs in de lijst). Dus de directe link op de video zetten, ook als deze browser
+    // HLS zelf niet afspeelt: de tv speelt hem, dit scherm hoeft dat niet.
+    if (this.mode === 'buffer' && this.channel) {
       const url = this.url;
+      const native = this.canNative;
       this.#teardown();
-      this.#loadNative(url);
+      if (native) this.#loadNative(url);
+      else { this.mode = 'handoff'; v.src = url; this.#emit('mode', this.mode); }
     }
     v.disableRemotePlayback = false;
-    return v.remote.prompt();
+    const p = v.remote.prompt();
+    // Geannuleerd of mislukt: weer gewoon hier afspelen.
+    p.catch(() => { if (this.mode === 'handoff' && this.channel) this.#load(false); });
+    return p;
   }
 
   get remoteConnected() { return this.video.remote?.state === 'connected'; }
@@ -242,6 +250,11 @@ export class Player extends EventTarget {
 
   #onNativeError() {
     if (this.mode === 'native') this.#next();
+  }
+
+  /** Casten via de browser gestopt: weer op dit scherm afspelen (ook na een 'handoff'). */
+  resumeLocal() {
+    if (this.channel && (this.mode === 'handoff' || this.mode === 'native')) this.#load(false);
   }
 
   #next() {

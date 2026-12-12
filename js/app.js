@@ -539,11 +539,11 @@ function castAppIntent(c, url) {
 }
 
 // Het keuzescherm op Android: Chromecast, elke smart-tv via een cast-app, of scherm spiegelen.
-function castChoices() {
+function castChoices(withLead = true) {
   const c = state.current;
   const url = c && !c.external && player.mode !== 'idle' ? player.url : '';
   const chromecast = castApi.status === 'ready' || player.canRemote();
-  return `<p class="install-lead">${L('Kies hoe je naar je tv kijkt:', 'Choose how to watch on your TV:')}</p>
+  return `${withLead ? `<p class="install-lead">${L('Kies hoe je naar je tv kijkt:', 'Choose how to watch on your TV:')}</p>` : ''}
     <ul class="cast-tips cast-ways">
       <li><strong>${L('Elke smart-tv', 'Any smart TV')}</strong>
         <span>${L('Samsung, LG, Philips, Sony, Fire TV, Roku en Chromecast. De zender opent in een gratis cast-app, zoals Web Video Caster, die je tv op het wifi-netwerk vindt.', 'Samsung, LG, Philips, Sony, Fire TV, Roku and Chromecast. The channel opens in a free cast app, such as Web Video Caster, that finds your TV on the Wi-Fi network.')}</span>
@@ -565,7 +565,7 @@ async function findChromecast() {
     await castApi.request();
   } catch (e) {
     const code = typeof e === 'string' ? e : e?.code;
-    if (code !== 'cancel') castSheet('nodevices');
+    castSheet(code === 'cancel' ? 'cancel' : 'nodevices');
   }
 }
 
@@ -573,8 +573,11 @@ function castSheet(kind) {
   const android = /Android/.test(navigator.userAgent);
   const body = $('cast-body');
   if (android && kind !== 'connected') {
-    body.innerHTML = (kind === 'nodevices' ? `<p class="install-lead">${L('Er is geen Chromecast gevonden.', 'No Chromecast was found.')}</p>` : '') + castChoices();
-    if (kind === 'nodevices') body.querySelector('[data-chromecast]')?.closest('li').remove();
+    const lead = kind === 'nodevices' ? L('Er is geen Chromecast gevonden.', 'No Chromecast was found.')
+      : kind === 'cancel' ? L('Kon je je tv niet kiezen, of stond hij grijs? Dan heeft hij geen Chromecast. Zo lukt het wel:', "Couldn't pick your TV, or was it greyed out? Then it has no Chromecast. This is how it works:")
+      : '';
+    body.innerHTML = (lead ? `<p class="install-lead">${lead}</p>` : '') + castChoices(!lead);
+    if (kind === 'nodevices' || kind === 'cancel') body.querySelector('[data-chromecast]')?.closest('li').remove();
   } else if (kind === 'connected') {
     body.innerHTML = `<p class="install-lead">${L('Tony TV speelt op <strong></strong>. Kies een zender in de lijst om te wisselen.', 'Tony TV is playing on <strong></strong>. Pick a channel in the list to switch.')}</p>
       <button class="pill primary sheet-btn" data-stop>${L('Stoppen met casten', 'Stop casting')}</button>`;
@@ -618,11 +621,13 @@ function renderCast() {
 
 // Casten via het cast-menu van de browser (Remote Playback API): Samsung
 // Internet, Chrome zonder Cast-bibliotheek en andere Android-browsers.
+const ANDROID = /Android/.test(navigator.userAgent);
 function remoteCast() {
   const c = state.current;
   if (!c?.urls?.length || c.external || player.mode === 'idle') { castSheet('noplay'); return; }
   player.remotePrompt().catch((e) => {
-    if (e?.name === 'AbortError' || e?.name === 'NotAllowedError') return; // zelf geannuleerd
+    // Lijst gesloten zonder keuze: vaak omdat de tv grijs stond (geen Chromecast). Dan de andere wegen tonen.
+    if (e?.name === 'AbortError' || e?.name === 'NotAllowedError') { if (ANDROID) castSheet('cancel'); return; }
     castSheet(e?.name === 'NotFoundError' ? 'nodevices' : 'unsupported');
   });
 }
@@ -659,6 +664,7 @@ function setupCasting() {
     } catch (e) {
       const code = typeof e === 'string' ? e : e?.code;
       if (code !== 'cancel') castSheet('nodevices');
+      else if (ANDROID) castSheet('cancel'); // tv grijs of niet in de lijst: andere wegen tonen
     }
   };
   $('cast-stop').onclick = () => castApi.stop();
@@ -984,7 +990,10 @@ function bind() {
   player.addEventListener('remote', (e) => {
     renderCast();
     if (e.detail.state === 'connected') toast(L('Speelt nu op je tv.', 'Now playing on your TV.'));
-    else if (e.detail.state === 'disconnected') toast(L('Casten gestopt. Je kijkt weer op dit scherm.', 'Casting stopped. You are watching on this screen again.'));
+    else if (e.detail.state === 'disconnected') {
+      toast(L('Casten gestopt. Je kijkt weer op dit scherm.', 'Casting stopped. You are watching on this screen again.'));
+      player.resumeLocal();
+    }
   });
   player.addEventListener('failed', (e) => {
     $('spinner').hidden = true;

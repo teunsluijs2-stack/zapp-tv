@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Tony TV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <!-- De app is al donker: niet laten omkleuren door de nachtmodus van Android-browsers -->
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tony TV">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/app-180.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script>try { if (localStorage.getItem('zapp.seenSplash')) document.documentElement.classList.add('quick'); } catch (e) {}</script>
+</head>
+<body>
+  <div id="splash" class="splash" aria-hidden="true">
+    <span class="brand-mark xl"><span class="halo"></span><span class="scr">T</span><span class="flash"></span></span>
+    <div class="splash-word">Tony<span> TV</span></div>
+    <div class="splash-tag" data-en="Free TV, news and movies from around the world">Gratis tv, nieuws en films van over de hele wereld</div>
+  </div>
+  <script>try { if (localStorage.getItem('zapp.lang') === 'en') { document.documentElement.lang = 'en'; var st = document.querySelector('.splash-tag'); st.textContent = st.dataset.en; } } catch (e) {}</script>
+  <header class="topbar">
+    <div class="brand" id="brand" role="button" tabindex="0" aria-label="Tony TV"><span class="brand-mark"><span class="scr">T</span></span>Tony TV</div>
+    <div class="topbar-actions">
+      <button id="btn-install" class="pill install-pill" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-en="Install app">Installeer app</span>
+      </button>
+      <button id="btn-refresh" class="icon-btn" aria-label="Zenderlijst verversen" title="Zenderlijst verversen" data-en-label="Refresh channel list" data-en-title="Refresh channel list">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section id="player-wrap" class="player-wrap" aria-label="Speler" data-en-label="Player">
+    <div id="stage" class="stage">
+      <video id="video" playsinline webkit-playsinline x-webkit-airplay="allow" preload="none"></video>
+      <div id="placeholder" class="placeholder">
+        <p data-en="Pick a channel to watch">Kies een zender om te kijken</p>
+      </div>
+      <div id="spinner" class="spinner" hidden></div>
+      <div id="cast-overlay" class="cast-overlay" hidden>
+        <div class="cast-ico"><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></div>
+        <p class="cast-to" data-en="Playing on ">Speelt op <strong id="cast-device">je tv</strong></p>
+        <p id="cast-channel" class="cast-channel"></p>
+        <div class="cast-actions">
+          <button id="cast-pause" class="pill">Pauze</button>
+          <button id="cast-stop" class="pill primary" data-en="Stop casting">Stoppen met casten</button>
+        </div>
+      </div>
+      <div id="osd" class="osd" hidden>
+        <div class="osd-top">
+          <span id="osd-number" class="osd-number"></span>
+          <span id="osd-name" class="osd-name"></span>
+          <span id="osd-badge" class="badge live">LIVE</span>
+          <div class="osd-actions">
+            <button id="btn-airplay" class="icon-btn" aria-label="AirPlay naar tv" data-en-label="AirPlay to TV" hidden><svg viewBox="0 0 24 24"><path d="M5 17H3V5h18v12h-2M7 21h10l-5-6z"/></svg></button>
+            <button id="btn-cast" class="icon-btn" aria-label="Naar je tv casten" data-en-label="Cast to your TV" hidden><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></button>
+            <button id="btn-cast-demo" class="icon-btn" aria-hidden="true" tabindex="-1" hidden><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></button>
+            <button id="btn-pip" class="icon-btn" aria-label="Beeld-in-beeld" data-en-label="Picture-in-picture" hidden><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 12h7v5h-7z"/></svg></button>
+            <button id="btn-fav" class="icon-btn" aria-label="Favoriet" data-en-label="Favourite"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+            <button id="btn-full" class="icon-btn" aria-label="Volledig scherm" data-en-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          </div>
+        </div>
+        <div class="osd-bottom">
+          <div id="osd-prog" class="osd-prog" hidden>
+            <div class="row1"><span class="t"></span><span class="m"></span></div>
+            <span class="bar"><i></i></span>
+          </div>
+          <div class="timeline">
+            <span id="time-behind" class="time-behind">Live</span>
+            <input id="scrubber" type="range" min="0" max="1000" value="1000" step="1" aria-label="Terugspoelen" data-en-label="Rewind">
+            <button id="btn-restart" class="pill restart-pill" type="button" title="Programma vanaf het begin" data-en-title="Start the programme over"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 6l-9 6 9 6z"/></svg><span class="long" data-en="Start over">Vanaf begin</span><span class="short" data-en="Start">Begin</span></button>
+            <button id="btn-live" class="pill" type="button">Live</button>
+          </div>
+          <div class="controls">
+            <button id="btn-prev" class="icon-btn" aria-label="Vorige zender" data-en-label="Previous channel"><svg viewBox="0 0 24 24"><path d="M6 6v12M18 6l-9 6 9 6z"/></svg></button>
+            <button id="btn-back" class="icon-btn" aria-label="30 seconden terug" data-en-label="Back 30 seconds"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v4h4"/><text x="12" y="15.5" text-anchor="middle">30</text></svg></button>
+            <button id="btn-play" class="icon-btn big" aria-label="Pauzeren"><svg viewBox="0 0 24 24" class="i-pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" class="i-play"><path d="M7 5l12 7-12 7z"/></svg></button>
+            <button id="btn-fwd" class="icon-btn" aria-label="30 seconden vooruit" data-en-label="Forward 30 seconds"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/><text x="12" y="15.5" text-anchor="middle">30</text></svg></button>
+            <button id="btn-next" class="icon-btn" aria-label="Volgende zender" data-en-label="Next channel"><svg viewBox="0 0 24 24"><path d="M18 6v12M6 6l9 6-9 6z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </section>
+
+  <nav class="tabs" id="country-tabs" role="tablist" aria-label="Land" data-en-label="Lists"></nav>
+
+  <main>
+    <div class="search-row">
+      <input id="search" type="search" placeholder="Zoek op naam of nummer" data-en-ph="Search by name or number" autocomplete="off">
+      <button id="btn-surprise" class="pill surprise-pill" title="Willekeurige zender uit Ontdek, Films en NL regio" data-en-title="Random channel from Discover, Movies and NL regional">
+        <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span data-en="Surprise me">Verras me</span>
+      </button>
+    </div>
+    <ul id="channel-list" class="channel-list" aria-live="polite"></ul>
+
+    <section id="settings" class="settings" hidden>
+      <h2 data-en="Settings">Instellingen</h2>
+      <div class="row">
+        <span>
+          <strong>Taal <span class="muted">· Language</span></strong>
+          <small data-en="Choose the language of the app and the tour.">Kies de taal van de app en de rondleiding.</small>
+        </span>
+        <div class="seg" id="opt-lang" role="group" aria-label="Taal / Language">
+          <button class="pill" data-lang="nl">NL</button><button class="pill" data-lang="en">EN</button>
+        </div>
+      </div>
+      <label class="row">
+        <span>
+          <strong data-en="Rewind buffer">Terugspoel-buffer</strong>
+          <small data-en="Keeps up to 60 minutes from the moment you tune in, so you can pause, rewind and start a programme over. Off: the stream goes straight to your phone's player (rewinding only if the broadcaster offers it).">Houdt tot 60 minuten bij vanaf het moment dat je inschakelt, zodat je kunt pauzeren, terugspoelen en een programma vanaf het begin kunt kijken. Uit: de stream gaat rechtstreeks naar de speler van je telefoon (terugspoelen alleen als de omroep dat aanbiedt).</small>
+        </span>
+        <input id="opt-timeshift" type="checkbox" checked>
+      </label>
+      <div class="row column">
+        <strong data-en="Own playlist (M3U)">Eigen playlist (M3U)</strong>
+        <small data-en="Do you have your own legal IPTV subscription with an M3U link? Add it here; the channels appear under &quot;Own&quot;.">Heb je een eigen, legaal IPTV-abonnement met een M3U-link? Voeg die toe; de zenders verschijnen onder "Eigen".</small>
+        <div class="inline">
+          <input id="opt-m3u" type="url" placeholder="https://..." inputmode="url">
+          <button id="btn-save-m3u" class="pill" data-en="Save">Opslaan</button>
+        </div>
+      </div>
+      <div class="row">
+        <span>
+          <strong data-en="Tour">Rondleiding</strong>
+          <small data-en="See again how Tony TV works: channels, news, movies, guide, AirPlay and Chromecast.">Bekijk nog een keer hoe Tony TV werkt: zenders, nieuws, films, gids, AirPlay en Chromecast.</small>
+        </span>
+        <button id="btn-tour" class="pill" data-en="Start">Start</button>
+      </div>
+      <div id="install-row" class="row" hidden>
+        <span>
+          <strong data-en="Tony TV as an app">Tony TV als app</strong>
+          <small data-en="Put Tony TV on your home screen. It then opens full screen, without an address bar, just like a regular app.">Zet Tony TV op je beginscherm. Hij opent dan schermvullend, zonder adresbalk, net als een gewone app.</small>
+        </span>
+        <button id="btn-install-2" class="pill primary" data-en="Install">Installeer</button>
+      </div>
+      <div class="row column">
+        <strong data-en="About the channels">Over de zenders</strong>
+        <small id="about-source"></small>
+      </div>
+    </section>
+  </main>
+
+  <div id="install-banner" class="install-banner" hidden>
+    <span class="brand-mark"><span class="scr">T</span></span>
+    <span class="txt"><strong data-en="Tony TV as an app">Tony TV als app</strong><small data-en="Free, no App Store">Gratis, zonder App Store</small></span>
+    <button class="pill primary" data-open data-en="Install">Installeer</button>
+    <button class="icon-btn small" data-close aria-label="Sluiten" data-en-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <div id="install-sheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="install-title">
+      <div class="sheet-head">
+        <span class="brand-mark"><span class="scr">T</span></span>
+        <div><h2 id="install-title" data-en="Install Tony TV">Installeer Tony TV</h2><small data-en="Free, no App Store needed">Gratis, geen App Store nodig</small></div>
+      </div>
+      <div id="install-body"></div>
+      <button id="install-close" class="pill sheet-close" data-en="Close">Sluiten</button>
+    </div>
+  </div>
+  <div id="cast-sheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cast-title">
+      <div class="sheet-head">
+        <span class="tour-icon cast-head"><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></span>
+        <div><h2 id="cast-title" data-en="Cast to your TV">Naar je tv casten</h2><small data-en="Chromecast, Samsung, LG and more">Chromecast, Samsung, LG en meer</small></div>
+      </div>
+      <div id="cast-body"></div>
+      <button id="cast-close" class="pill sheet-close" data-en="Close">Sluiten</button>
+    </div>
+  </div>
+  <div id="install-pointer" class="install-pointer" hidden aria-hidden="true">
+    <span class="label"></span>
+    <svg viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></svg>
+  </div>
+
+  <nav class="bottombar" aria-label="Navigatie" data-en-label="Navigation">
+    <button class="nav-btn active" data-view="tv"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM8 21h8"/></svg>TV</button>
+    <button class="nav-btn" data-view="guide"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 5v15"/></svg><span data-en="Guide">Gids</span></button>
+    <button class="nav-btn" data-view="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span data-en="Favourites">Favorieten</span></button>
+    <button class="nav-btn" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span data-en="Settings">Instellingen</span></button>
+  </nav>
+
+  <script src="js/vendor/hls.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

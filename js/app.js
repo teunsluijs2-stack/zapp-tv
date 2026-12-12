@@ -527,10 +527,38 @@ const CAST_TIPS = () => L(`
   <li><strong>Same Wi-Fi</strong><span>Your phone and your Chromecast or TV must be on the same Wi-Fi network.</span></li>
   <li><strong>TV without Chromecast?</strong><span>Samsung: swipe down and tap <b>Smart View</b>. Other Android phones: quick settings, <b>Screen cast</b>. Your whole screen then goes to the TV.</span></li>`);
 
+// Android zonder (kiesbare) Chromecast. De meeste smart-tv's (Samsung, LG) hebben wel AirPlay
+// maar geen Chromecast, en AirPlay bestaat niet op Android. Wat wel werkt: scherm
+// spiegelen (Smart View op Samsung) of de stream openen in een cast-app.
+const SAMSUNG_PHONE = /SamsungBrowser|SM-[A-Z]\d/i.test(navigator.userAgent);
+function tvWays() {
+  const c = state.current;
+  const url = c && !c.external && player.mode !== 'idle' ? player.url : '';
+  const app = url ? (() => {
+    const u = new URL(url);
+    const store = encodeURIComponent('https://play.google.com/store/apps/details?id=com.instantbits.cast.webvideo');
+    return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.slice(0, -1)};type=video/*;S.title=${encodeURIComponent(c.name)};S.browser_fallback_url=${store};end`;
+  })() : '';
+  const mirror = SAMSUNG_PHONE
+    ? L('Veeg met twee vingers vanaf de bovenkant omlaag, tik op <b>Smart View</b> en kies je tv.', 'Swipe down from the top with two fingers, tap <b>Smart View</b> and choose your TV.')
+    : L('Veeg vanaf de bovenkant omlaag, tik op <b>Scherm casten</b> (of Smart View) en kies je tv.', 'Swipe down from the top, tap <b>Screen cast</b> (or Smart View) and choose your TV.');
+  return `<p class="install-lead">${L('Je tv heeft geen Chromecast, dus Android kan hem niet direct kiezen. AirPlay werkt alleen vanaf een iPhone. Zo lukt het wel:', 'Your TV has no Chromecast, so Android cannot pick it directly. AirPlay only works from an iPhone. This is how it works:')}</p>
+    <ol class="install-steps tv-steps">
+      <li><span><strong>${SAMSUNG_PHONE ? 'Smart View' : L('Scherm spiegelen', 'Mirror your screen')}</strong> ${L('(werkt met elke smart-tv)', '(works with any smart TV)')}<br>${mirror} ${L('Zet de zender daarna op volledig scherm.', 'Then put the channel in full screen.')}</span></li>
+    </ol>
+    ${state.current && !state.current.external ? `<button class="pill primary sheet-btn" data-full>${L('Volledig scherm', 'Full screen')}</button>` : ''}
+    ${app ? `<p class="install-note">${L('Liever alleen de zender naar de tv, zonder je scherm? Dat kan met een gratis cast-app zoals Web Video Caster.', 'Rather send only the channel, not your screen? Use a free cast app such as Web Video Caster.')}</p>
+      <a class="pill sheet-btn" data-app href="${app}">${L('Open in cast-app', 'Open in cast app')}</a>` : ''}`;
+}
+
 function castSheet(kind) {
   const android = /Android/.test(navigator.userAgent);
   const body = $('cast-body');
-  if (kind === 'connected') {
+  if (kind === 'tv') {
+    body.innerHTML = tvWays();
+    body.querySelector('[data-full]')?.addEventListener('click', () => { $('cast-sheet').hidden = true; $('btn-full').click(); });
+    body.querySelector('[data-app]')?.addEventListener('click', () => setTimeout(() => { video.pause(); $('cast-sheet').hidden = true; }, 400));
+  } else if (kind === 'connected') {
     body.innerHTML = `<p class="install-lead">${L('Tony TV speelt op <strong></strong>. Kies een zender in de lijst om te wisselen.', 'Tony TV is playing on <strong></strong>. Pick a channel in the list to switch.')}</p>
       <button class="pill primary sheet-btn" data-stop>${L('Stoppen met casten', 'Stop casting')}</button>`;
     body.querySelector('strong').textContent = castName();
@@ -570,10 +598,20 @@ function renderCast() {
 
 // Casten via het cast-menu van de browser (Remote Playback API): Samsung
 // Internet, Chrome zonder Cast-bibliotheek en andere Android-browsers.
+const ANDROID = /Android/.test(navigator.userAgent);
 function remoteCast() {
   const c = state.current;
   if (!c?.urls?.length || c.external || player.mode === 'idle') { castSheet('noplay'); return; }
-  player.remotePrompt().catch((e) => {
+  // Reageert het cast-menu van de browser niet (geen lijst te zien), of sluit je het zonder
+  // keuze, dan op Android meteen de wegen die wel werken.
+  let opened = false;
+  const seen = () => { opened = true; };
+  addEventListener('blur', seen, { once: true });
+  document.addEventListener('visibilitychange', seen, { once: true });
+  const silent = ANDROID ? setTimeout(() => { if (!opened) castSheet('tv'); }, 1500) : 0;
+  player.remotePrompt().then(() => clearTimeout(silent), (e) => {
+    clearTimeout(silent);
+    if (ANDROID && !player.remoteConnected) { castSheet('tv'); return; }
     if (e?.name === 'AbortError' || e?.name === 'NotAllowedError') return; // zelf geannuleerd
     castSheet(e?.name === 'NotFoundError' ? 'nodevices' : 'unsupported');
   });
@@ -605,12 +643,15 @@ function setupCasting() {
     if (castApi.connected) { castSheet('connected'); return; }
     // Geen Google Cast-bibliotheek (Samsung Internet e.d.): het cast-menu van de browser zelf.
     if (castApi.status === 'unsupported' && player.canRemote()) { remoteCast(); return; }
+    // Android: staat er geen Chromecast op het wifi-netwerk, dan meteen de wegen die wel werken.
+    if (ANDROID && (castApi.status !== 'ready' || !castApi.hasDevices)) { castSheet('tv'); return; }
     if (castApi.status !== 'ready') { castSheet(castApi.status); return; }
     try {
       await castApi.request();
     } catch (e) {
       const code = typeof e === 'string' ? e : e?.code;
-      if (code !== 'cancel') castSheet('nodevices');
+      if (ANDROID) castSheet('tv'); // lijst gesloten: tv stond grijs of ontbrak
+      else if (code !== 'cancel') castSheet('nodevices');
     }
   };
   $('cast-stop').onclick = () => castApi.stop();

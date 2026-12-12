@@ -363,6 +363,7 @@ export function setupCast() {
     status: ios ? 'ios' : 'loading',
     connected: false,
     deviceName: '',
+    hasDevices: false, // Chrome ziet een Chromecast of Google TV op het wifi-netwerk
     onChange(cb) { listeners.add(cb); },
     request() { return Promise.reject(new Error('unsupported')); },
     stop() {},
@@ -390,9 +391,11 @@ export function setupCast() {
       const session = ctx.getCurrentSession();
       const connected = !!session && ctx.getCastState() === cast.framework.CastState.CONNECTED;
       const name = connected ? (session.getCastDevice()?.friendlyName || '') : '';
-      if (connected !== api.connected || name !== api.deviceName) {
+      const seen = ctx.getCastState() !== cast.framework.CastState.NO_DEVICES_AVAILABLE;
+      if (connected !== api.connected || name !== api.deviceName || seen !== api.hasDevices) {
         api.connected = connected;
         api.deviceName = name;
+        api.hasDevices = seen;
         emit();
       }
     };

@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-12T11:55:48.049Z",
+ "checkedAt": "2026-12-12T12:06:28.169Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://2gblive.akamaized.net/hls/live/2033805/2GB/index.m3u8",
@@ -65,7 +65,6 @@ export default {
   "https://live3.tdm.com.mo/ch4/sport_ch4.live/playlist.m3u8",
   "https://live4.presstv.ir/live/smil:presstvfr.smil/playlist.m3u8",
   "https://livestream.tweedekamer.nl/live/plenaire_zaal/index.m3u8?hd=1&sourcetimestamps=1&subtitles=live",
-  "https://magicatv.4pu.com/hls/stream.m3u8",
   "https://mahimai.iptelevision.live/mahimaitv/video.m3u8",
   "https://newscapital.com/hls/stream.m3u8?token=Nc360PermanentSecureKey987",
   "https://online.godstands.tv:5443/WebRTCApp/streams/KidsArabic.m3u8",
@@ -79,7 +78,6 @@ export default {
   "https://srv2.tropicalmoonmedia.com/cumbiatv/cumbiatv/playlist.m3u8",
   "https://stream-live.lrt.lt/radijas/master.m3u8",
   "https://stream.afaq.iq/live/channel/afaqtv/playlist.m3u8",
-  "https://stream.fortistv.com/hls/fortis-news/index.m3u8",
   "https://stream.hc2tv.bj/2/live/stream.m3u8",
   "https://stream.rwenzoritv.com:3232/live/rwenzoritvlive.m3u8",
   "https://stream.uagit.tv/gittv.m3u8",
@@ -117,6 +115,7 @@ export default {
   "https://lds-wonder-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-wonder-samsungau.amagi.tv/playlist.m3u8",
   "https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8",
+  "https://lightning-now80s-samsungnz.amagi.tv/playlist720p.m3u8",
   "https://lightning-now90s-samsungnz.amagi.tv/playlist.m3u8",
   "https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8",
   "https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8",

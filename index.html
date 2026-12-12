@@ -15,7 +15,16 @@
   <link rel="apple-touch-icon" href="icons/app-180.png">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/app.css">
-  <script>try { if (localStorage.getItem('zapp.seenSplash')) document.documentElement.classList.add('quick'); } catch (e) {}</script>
+  <script>
+    // Intro alleen bij een echte start: niet na een automatische update (herladen),
+    // en niet in de geïnstalleerde app op Android, die al een eigen opstartscherm toont.
+    try {
+      var d = document.documentElement, standalone = matchMedia('(display-mode: standalone)').matches;
+      if (sessionStorage.getItem('zapp.reloaded') || (standalone && /Android/.test(navigator.userAgent))) d.classList.add('nosplash');
+      sessionStorage.removeItem('zapp.reloaded');
+      if (localStorage.getItem('zapp.seenSplash')) d.classList.add('quick');
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <div id="splash" class="splash" aria-hidden="true">
@@ -95,7 +104,7 @@
   <main>
     <div class="search-row">
       <input id="search" type="search" placeholder="Zoek op naam of nummer" data-en-ph="Search by name or number" autocomplete="off">
-      <button id="btn-surprise" class="pill surprise-pill" title="Willekeurige zender uit Ontdek, Films en NL regionaal" data-en-title="Random channel from Discover, Movies and NL regional">
+      <button id="btn-surprise" class="pill surprise-pill" title="Willekeurige zender uit Ontdek, Docu, Films en NL regionaal" data-en-title="Random channel from Discover, Movies and NL regional">
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span data-en="Surprise me">Verras me</span>
       </button>
     </div>

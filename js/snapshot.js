@@ -1,6 +1,6 @@
 // Gegenereerd door tools/build-snapshot.mjs
 export default {
- "builtAt": "2026-12-12T10:17:33.619Z",
+ "builtAt": "2026-12-12T10:33:36.278Z",
  "countries": {
   "nl": [
    {
@@ -773,19 +773,6 @@ export default {
     "country": "uk"
    },
    {
-    "key": "FIFAPlus.uk@Italy",
-    "id": "FIFAPlus.uk@Italy",
-    "name": "FIFA+ Italy",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg",
-    "urls": [
-     "https://5d95f7d7.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWl0X0ZJRkFQbHVzSXRhbGlhbl9ITFM/playlist.m3u8"
-    ],
-    "number": 29,
-    "country": "uk"
-   },
-   {
     "key": "FIFAPlus.uk@Portuguese",
     "id": "FIFAPlus.uk@Portuguese",
     "name": "FIFA+ Portuguese",
@@ -794,6 +781,19 @@ export default {
     "logo": "https://upload.wikimedia.org/wikipedia/commons/9/9c/FIFA%2B_%282025%29.svg",
     "urls": [
      "https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8"
+    ],
+    "number": 29,
+    "country": "uk"
+   },
+   {
+    "key": "SpaceLivepoweredbysen.uk@SD",
+    "id": "SpaceLivepoweredbysen.uk@SD",
+    "name": "Space Live powered by sen",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://static.frequency.com/studio/itv/channels/1224-400x200.png",
+    "urls": [
+     "https://linear-1224.frequency.stream/dist/lg-uk/1224/hls/master/playlist.m3u8"
     ],
     "number": 30,
     "country": "uk"
@@ -2027,19 +2027,6 @@ export default {
     "country": "free"
    },
    {
-    "key": "FailArmy.us@UK",
-    "id": "FailArmy.us@UK",
-    "name": "FailArmy",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/VIpQJxL.png",
-    "urls": [
-     "https://failarmy-international-gb.samsung.wurl.tv/playlist.m3u8"
-    ],
-    "number": 63,
-    "country": "free"
-   },
-   {
     "key": "Family Feud",
     "id": "",
     "name": "Family Feud",
@@ -2049,7 +2036,7 @@ export default {
     "urls": [
      "https://amg00145-amg00145c23-samsung-gb-7654.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 64,
+    "number": 63,
     "country": "free"
    },
    {
@@ -2062,7 +2049,7 @@ export default {
     "urls": [
      "https://ba3e2e93.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c0VuZ2xpc2hfSExT/playlist.m3u8"
     ],
-    "number": 65,
+    "number": 64,
     "country": "free"
    },
    {
@@ -2075,7 +2062,7 @@ export default {
     "urls": [
      "https://d3795432.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GbGlwcGluZ05hdGlvbl9ITFM/playlist.m3u8"
     ],
-    "number": 66,
+    "number": 65,
     "country": "free"
    },
    {
@@ -2088,7 +2075,7 @@ export default {
     "urls": [
      "https://amg00106-france24-france24-samsunguk-qvpp8.amagi.tv/playlist/amg00106-france24-france24-samsunguk/playlist.m3u8"
     ],
-    "number": 67,
+    "number": 66,
     "country": "free"
    },
    {
@@ -2102,7 +2089,7 @@ export default {
      "https://amg01076-lightningintern-gbnews-samsunguk-0lu52.amagi.tv/playlist.m3u8",
      "https://rakutenaa-lightning-gbnews-rakuten-ccoa9.amagi.tv/playlist/rakutenAA-lightning-gbnews-rakuten/playlist.m3u8"
     ],
-    "number": 68,
+    "number": 67,
     "country": "free"
    },
    {
@@ -2115,7 +2102,7 @@ export default {
     "urls": [
      "https://all3media-great-british-menu-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 69,
+    "number": 68,
     "country": "free"
    },
    {
@@ -2128,7 +2115,7 @@ export default {
     "urls": [
      "https://amg01753-narrativeentert-greatmovies-samsunguk-7z6eh.amagi.tv/playlist/amg01753-narrativeentert-greatmovies-samsunguk/playlist.m3u8"
     ],
-    "number": 70,
+    "number": 69,
     "country": "free"
    },
    {
@@ -2141,7 +2128,7 @@ export default {
     "urls": [
      "https://amg01753-narrativeentert-greatchristmas-samsunguk-8atls.amagi.tv/playlist/amg01753-narrativeentert-greatchristmas-samsunguk/playlist.m3u8"
     ],
-    "number": 71,
+    "number": 70,
     "country": "free"
    },
    {
@@ -2154,7 +2141,7 @@ export default {
     "urls": [
      "https://amogonetworx-grjngo-3-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 72,
+    "number": 71,
     "country": "free"
    },
    {
@@ -2167,7 +2154,7 @@ export default {
     "urls": [
      "https://amg00841-amg00841c9-samsung-gb-3032.playouts.now.amagi.tv/playlist/amg00841-aeemeafast-historyhunterssamsung-samsunggb/playlist.m3u8"
     ],
-    "number": 73,
+    "number": 72,
     "country": "free"
    },
    {
@@ -2180,7 +2167,7 @@ export default {
     "urls": [
      "https://eada4a55.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9Ib2FyZGVyc19ITFM/playlist.m3u8"
     ],
-    "number": 74,
+    "number": 73,
     "country": "free"
    },
    {
@@ -2193,7 +2180,7 @@ export default {
     "urls": [
      "https://hncfree-samsung-uk.amagi.tv/playlist.m3u8"
     ],
-    "number": 75,
+    "number": 74,
     "country": "free"
    },
    {
@@ -2206,7 +2193,7 @@ export default {
     "urls": [
      "https://a86a4e47.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9JU3Vydml2ZWRfSExT/playlist.m3u8"
     ],
-    "number": 76,
+    "number": 75,
     "country": "free"
    },
    {
@@ -2219,7 +2206,7 @@ export default {
     "urls": [
      "https://7aac8d7e.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9JY2VSb2FkVHJ1Y2tlcnNfSExT/playlist.m3u8"
     ],
-    "number": 77,
+    "number": 76,
     "country": "free"
    },
    {
@@ -2232,7 +2219,7 @@ export default {
     "urls": [
      "https://iconfilmsdistribution-iconfilmchannelclassics-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 78,
+    "number": 77,
     "country": "free"
    },
    {
@@ -2246,7 +2233,7 @@ export default {
      "https://amg00841-aenetworksukane-insidecrime-samsunguk-o968i.amagi.tv/playlist/amg00841-aenetworksukane-insidecrime-samsunguk/playlist.m3u8",
      "https://aenetworks-insidecrime-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 79,
+    "number": 78,
     "country": "free"
    },
    {
@@ -2259,7 +2246,7 @@ export default {
     "urls": [
      "https://all3media-international-insideoutside-2-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 80,
+    "number": 79,
     "country": "free"
    },
    {
@@ -2272,7 +2259,7 @@ export default {
     "urls": [
      "https://amg27604-amg27604c1-amgplt0002.playout.now3.amagi.tv/playlist/amg27604-amg27604c1-amgplt0002/playlist.m3u8"
     ],
-    "number": 81,
+    "number": 80,
     "country": "free"
    },
    {
@@ -2285,7 +2272,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c17-samsung-gb-3791.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 82,
+    "number": 81,
     "country": "free"
    },
    {
@@ -2298,7 +2285,7 @@ export default {
     "urls": [
      "https://amg00861-terncloud-amg00861c10-samsung-gb-2298.playouts.now.amagi.tv/playlist/amg00861-terninternationalfast-intravelsamsunguk-samsunggb/playlist.m3u8"
     ],
-    "number": 83,
+    "number": 82,
     "country": "free"
    },
    {
@@ -2311,7 +2298,7 @@ export default {
     "urls": [
      "https://amg00861-terninternation-inwild-samsunguk-w5wic.amagi.tv/playlist/amg00861-terninternation-inwild-samsunguk/playlist.m3u8"
     ],
-    "number": 84,
+    "number": 83,
     "country": "free"
    },
    {
@@ -2324,7 +2311,7 @@ export default {
     "urls": [
      "https://amg00111-hearstmediafast-amg00111c1-samsung-gb-2186.playouts.now.amagi.tv/playlist/amg00111-hearstmediafast-jackhanna-samsunggb/playlist.m3u8"
     ],
-    "number": 85,
+    "number": 84,
     "country": "free"
    },
    {
@@ -2337,7 +2324,7 @@ export default {
     "urls": [
      "https://5d436b93.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9MQURiaWJsZVRWX0hMUw/playlist.m3u8"
     ],
-    "number": 86,
+    "number": 85,
     "country": "free"
    },
    {
@@ -2350,7 +2337,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c21-samsung-gb-5270.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 87,
+    "number": 86,
     "country": "free"
    },
    {
@@ -2363,7 +2350,7 @@ export default {
     "urls": [
      "https://amg26277-amg26277c11-samsung-gb-11286.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 88,
+    "number": 87,
     "country": "free"
    },
    {
@@ -2376,7 +2363,7 @@ export default {
     "urls": [
      "https://amg02757-amg02757c5-samsung-gb-5765.playouts.now.amagi.tv/playlist/amg02757-loolookids-llkenfast-samsunggb/playlist.m3u8"
     ],
-    "number": 89,
+    "number": 88,
     "country": "free"
    },
    {
@@ -2388,6 +2375,19 @@ export default {
     "logo": "https://i.imgur.com/RBcD49X.png",
     "urls": [
      "https://amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk-apopw.amagi.tv/playlist/amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk/playlist.m3u8"
+    ],
+    "number": 89,
+    "country": "free"
+   },
+   {
+    "key": "Modern Marvels",
+    "id": "",
+    "name": "Modern Marvels",
+    "quality": "720p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://e5fd8762.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9Nb2Rlcm5NYXJ2ZWxzX0hMUw/playlist.m3u8"
     ],
     "number": 90,
     "country": "free"
@@ -3493,32 +3493,6 @@ export default {
     "country": "movies"
    },
    {
-    "key": "MovieSphere.us@AU",
-    "id": "MovieSphere.us@AU",
-    "name": "MovieSphere AU",
-    "quality": "1080p",
-    "part247": true,
-    "logo": "https://i.imgur.com/h1ejU90.png",
-    "urls": [
-     "https://amg00353-lionsgatefilmsi-moviesphereaus-samsungau-7qzhf.amagi.tv/playlist/amg00353-lionsgatefilmsi-moviesphereaus-samsungau/playlist.m3u8"
-    ],
-    "number": 18,
-    "country": "movies"
-   },
-   {
-    "key": "MovieSphere.us@UK",
-    "id": "MovieSphere.us@UK",
-    "name": "MovieSphere UK",
-    "quality": "1080p",
-    "part247": true,
-    "logo": "https://i.imgur.com/h1ejU90.png",
-    "urls": [
-     "https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8"
-    ],
-    "number": 19,
-    "country": "movies"
-   },
-   {
     "key": "MovieSphereGold.us@WFXT",
     "id": "MovieSphereGold.us@WFXT",
     "name": "MovieSphere Gold WFXT",
@@ -3528,7 +3502,7 @@ export default {
     "urls": [
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-ionmystery-tablo/playlist.m3u8"
     ],
-    "number": 20,
+    "number": 18,
     "country": "movies"
    },
    {
@@ -3541,7 +3515,7 @@ export default {
     "urls": [
      "https://appletree-mytime-samsungmexico.amagi.tv/playlist.m3u8"
     ],
-    "number": 21,
+    "number": 19,
     "country": "movies"
    },
    {
@@ -3554,7 +3528,7 @@ export default {
     "urls": [
      "https://appletree-mytimespain-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 22,
+    "number": 20,
     "country": "movies"
    },
    {
@@ -3567,7 +3541,7 @@ export default {
     "urls": [
      "https://appletree-mytimeuk-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 23,
+    "number": 21,
     "country": "movies"
    },
    {
@@ -3581,7 +3555,20 @@ export default {
      "https://appletree-mytimeau-samsung.amagi.tv/playlist.m3u8",
      "https://mytimeuk-rakuten-samsung.amagi.tv/playlist.m3u8"
     ],
-    "number": 24,
+    "number": 22,
+    "country": "movies"
+   },
+   {
+    "key": "NEWKMOVIES.us@SD",
+    "id": "NEWKMOVIES.us@SD",
+    "name": "NEW K.MOVIES",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/wCgirjc.png",
+    "urls": [
+     "https://ads.its-newid.net/api/manifest.m3u8?ads.service_id=GB1700007PK&channel_id=newid_343&tp=samsung_tvplus"
+    ],
+    "number": 23,
     "country": "movies"
    },
    {
@@ -3594,7 +3581,7 @@ export default {
     "urls": [
      "https://amg02784-amg02784c2-amgplt0002.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg02784-amg02784c2-amgplt0002/playlist.m3u8"
     ],
-    "number": 25,
+    "number": 24,
     "country": "movies"
    },
    {
@@ -3607,7 +3594,7 @@ export default {
     "urls": [
      "https://rakutenaa-zylo-screamin-rakuten-p11ej.amagi.tv/playlist/rakutenAA-zylo-screamin-rakuten/playlist.m3u8"
     ],
-    "number": 26,
+    "number": 25,
     "country": "movies"
    },
    {
@@ -3620,7 +3607,7 @@ export default {
     "urls": [
      "https://49d735318d6b4c30a24a7997ea594e1b.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-820-FR-SONYONEFAVORIS-LG_FR/playlist.m3u8"
     ],
-    "number": 27,
+    "number": 26,
     "country": "movies"
    },
    {
@@ -3633,7 +3620,7 @@ export default {
     "urls": [
      "https://5098a8b860504a3690fd2e7c0a18d68f.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-817-FR-SONYONEHITSACTION-LG_FR/playlist.m3u8"
     ],
-    "number": 28,
+    "number": 27,
     "country": "movies"
    },
    {
@@ -3646,7 +3633,7 @@ export default {
     "urls": [
      "https://7aa9671895264ec9a384dfed1b992171.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-818-FR-SONYONEHITSCOMDIE-LG_FR/playlist.m3u8"
     ],
-    "number": 29,
+    "number": 28,
     "country": "movies"
    },
    {
@@ -3659,7 +3646,33 @@ export default {
     "urls": [
      "https://amg00862-amg00862c9-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c9-amgplt0173/playlist.m3u8"
     ],
+    "number": 29,
+    "country": "movies"
+   },
+   {
+    "key": "Genie K Movie",
+    "id": "",
+    "name": "Genie K Movie",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://ads.its-newid.net/api/manifest.m3u8?ads.service_id=US200001137&channel_id=newid_350&tp=samsung_tvplus"
+    ],
     "number": 30,
+    "country": "movies"
+   },
+   {
+    "key": "NEW KMOVIES",
+    "id": "",
+    "name": "NEW KMOVIES",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://ads.its-newid.net/api/manifest.m3u8?ads.service_id=USAJ30000122O&channel_id=newid_342&tp=samsung_tvplus"
+    ],
+    "number": 31,
     "country": "movies"
    },
    {
@@ -3672,7 +3685,7 @@ export default {
     "urls": [
      "https://5ee29b66.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fSG9saWRheU1vdmllRmF2b3JpdGVzYnlMaWZldGltZV9ITFM/playlist.m3u8"
     ],
-    "number": 31,
+    "number": 32,
     "country": "movies"
    },
    {
@@ -3685,7 +3698,7 @@ export default {
     "urls": [
      "https://xumo-xumoent-ch834-iwtka.fast.nbcuni.com/live/master.m3u8"
     ],
-    "number": 32,
+    "number": 33,
     "country": "movies"
    },
    {
@@ -3698,7 +3711,7 @@ export default {
     "urls": [
      "https://iconfilmsdistribution-iconfilmchannelclassics-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 33,
+    "number": 34,
     "country": "movies"
    },
    {
@@ -3711,7 +3724,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c21-samsung-gb-5270.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 34,
+    "number": 35,
     "country": "movies"
    },
    {
@@ -3724,7 +3737,7 @@ export default {
     "urls": [
      "https://candlelightmedia-sparklemovies-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 35,
+    "number": 36,
     "country": "movies"
    },
    {
@@ -3737,7 +3750,7 @@ export default {
     "urls": [
      "https://amg01076-lightningintern-actionhollywood-samsungau-rs69y.amagi.tv/playlist/amg01076-lightningintern-actionhollywood-samsungau/playlist.m3u8"
     ],
-    "number": 36,
+    "number": 37,
     "country": "movies"
    },
    {
@@ -3750,21 +3763,4466 @@ export default {
     "urls": [
      "https://mainstreamfilmgold-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 37,
+    "number": 38,
     "country": "movies"
+   }
+  ],
+  "comedy": [
+   {
+    "key": "AFV.us@SD",
+    "id": "AFV.us@SD",
+    "name": "AFV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/TOB9vmW.png",
+    "urls": [
+     "https://linear-1208.frequency.stream/mt/vizio/1208/hls/master/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "comedy"
    },
    {
-    "key": "MyTime Movie Network Germany",
+    "key": "AngerManagementChannel.us@SD",
+    "id": "AngerManagementChannel.us@SD",
+    "name": "Anger Management Channel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/VXZgrNy.png",
+    "urls": [
+     "https://amg00353-lionsgatestudio-angermgmt-samsungau-o9jg9.amagi.tv/playlist/amg00353-lionsgatestudio-angermgmt-samsungau/playlist.m3u8"
+    ],
+    "number": 2,
+    "country": "comedy"
+   },
+   {
+    "key": "DryBarComedyPlus.us@SD",
+    "id": "DryBarComedyPlus.us@SD",
+    "name": "Dry Bar Comedy+",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/3N2C60N.png",
+    "urls": [
+     "https://drybar-drybarcomedy-1-au.samsung.wurl.tv/playlist.m3u8",
+     "https://drybar-drybarcomedy-1-us.samsung.wurl.tv/playlist.m3u8",
+     "https://drybar-drybarcomedy-1-ca.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "comedy"
+   },
+   {
+    "key": "FailArmy.us@US",
+    "id": "FailArmy.us@US",
+    "name": "FailArmy",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/VIpQJxL.png",
+    "urls": [
+     "https://failarmy-international-au.samsung.wurl.tv/playlist.m3u8",
+     "https://482d9335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRmFpbEFybXlfSExT/playlist.m3u8"
+    ],
+    "number": 4,
+    "country": "comedy"
+   },
+   {
+    "key": "MrBeanLiveAction.uk@SD",
+    "id": "MrBeanLiveAction.uk@SD",
+    "name": "Mr Bean Live Action",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://d2yv6y0n3qsl5c.cloudfront.net/MBEANP/MrBeanLiveAction-LG_LOGO_800x200.png",
+    "urls": [
+     "https://amg00627-amg00627c39-samsung-gb-5569.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 5,
+    "country": "comedy"
+   },
+   {
+    "key": "NBCComedyVault.us@SD",
+    "id": "NBCComedyVault.us@SD",
+    "name": "NBC Comedy Vault",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/nydZWwg.png",
+    "urls": [
+     "https://xumo-xumoent-vc-105-z0vpm.fast.nbcuni.com/live/master.m3u8"
+    ],
+    "number": 6,
+    "country": "comedy"
+   },
+   {
+    "key": "RiffTrax.us@US",
+    "id": "RiffTrax.us@US",
+    "name": "RiffTrax",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/hM4yKMn.png",
+    "urls": [
+     "https://wurlrifftrax.global.transmit.live/hls/68222b9cbe836edbe6f39e74/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "comedy"
+   },
+   {
+    "key": "TheChatShowChannel.uk@SD",
+    "id": "TheChatShowChannel.uk@SD",
+    "name": "The Chat Show Channel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://yt3.googleusercontent.com/aQ_vvywmcBt4X1SmeEMgT3uf7bb1Z__I9XVwabeg7RrSSEuIhswMlvwhyi0Wl4PlLHwXufLgOg=s900-c-k-c0x00ffffff-no-rj",
+    "urls": [
+     "https://amg00426-littledotstudio-thechatshow-samsungnz-uqmtt.amagi.tv/playlist/amg00426-littledotstudio-thechatshow-samsungnz/playlist.m3u8"
+    ],
+    "number": 8,
+    "country": "comedy"
+   },
+   {
+    "key": "ComedyDynamics.us@SD",
+    "id": "ComedyDynamics.us@SD",
+    "name": "Comedy Dynamics",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/1lEvUOa.png",
+    "urls": [
+     "https://linear-903.frequency.stream/dist/xumo/903/hls/master/playlist.m3u8",
+     "https://linear-903.frequency.stream/mt/vizio/903/hls/master/playlist.m3u8"
+    ],
+    "number": 9,
+    "country": "comedy"
+   },
+   {
+    "key": "AlwaysFunnyVideos.us@SD",
+    "id": "AlwaysFunnyVideos.us@SD",
+    "name": "Always Funny Videos",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/vfdN5Xl.png",
+    "urls": [
+     "https://linear-12.frequency.stream/mt/vizio/12/hls/master/playlist.m3u8"
+    ],
+    "number": 10,
+    "country": "comedy"
+   },
+   {
+    "key": "3CatPlatsbruts.es@SD",
+    "id": "3CatPlatsbruts.es@SD",
+    "name": "3Cat Plats bruts",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/49ZENis.png",
+    "urls": [
+     "https://fast-tailor.3catdirectes.cat/v1/channel/ccma-channel2/hls.m3u8"
+    ],
+    "number": 11,
+    "country": "comedy"
+   },
+   {
+    "key": "ANTENNAActionComedy.ru@HD",
+    "id": "ANTENNAActionComedy.ru@HD",
+    "name": "ANTENNA Action Comedy",
+    "quality": "",
+    "part247": true,
+    "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/komedii-boeviki/picon.png",
+    "urls": [
+     "https://live.antenna-tv.com/komedii-boeviki/index.m3u8"
+    ],
+    "number": 12,
+    "country": "comedy"
+   },
+   {
+    "key": "ANTENNAComedy.ru@HD",
+    "id": "ANTENNAComedy.ru@HD",
+    "name": "ANTENNA Comedy",
+    "quality": "",
+    "part247": true,
+    "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/komedii/picon.png",
+    "urls": [
+     "https://live.antenna-tv.com/komedii/index.m3u8"
+    ],
+    "number": 13,
+    "country": "comedy"
+   },
+   {
+    "key": "ANTENNAHorrorComedy.ru@HD",
+    "id": "ANTENNAHorrorComedy.ru@HD",
+    "name": "ANTENNA Horror Comedy",
+    "quality": "",
+    "part247": true,
+    "logo": "https://containercinema.b-cdn.net/ant-8e114372e7/antenna-channels/v1/komedii-uzhasov/picon.png",
+    "urls": [
+     "https://live.antenna-tv.com/komedii-uzhasov/index.m3u8"
+    ],
+    "number": 14,
+    "country": "comedy"
+   },
+   {
+    "key": "PersianaComedy.fr@SD",
+    "id": "PersianaComedy.fr@SD",
+    "name": "Persiana Comedy",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/DBZ3Pi5.png",
+    "urls": [
+     "https://comedyhls.persiana.live/hls/stream.m3u8"
+    ],
+    "number": 15,
+    "country": "comedy"
+   },
+   {
+    "key": "PitaaraComedy.in@SD",
+    "id": "PitaaraComedy.in@SD",
+    "name": "Pitaara Comedy",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/PitaaraComedy.png",
+    "urls": [
+     "https://janya-pitaaralive.akamaized.net/ptnr-monitoring/v1/vglive-sk-217489/live/PitaaraComedy_15/chunks.m3u8"
+    ],
+    "number": 16,
+    "country": "comedy"
+   },
+   {
+    "key": "ZeeComedyNation.in@HD",
+    "id": "ZeeComedyNation.in@HD",
+    "name": "Zee Comedy Nation",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/IN2100002GD_20260325T012327SQUARE.png",
+    "urls": [
+     "https://amg00862-amg00862c5-amgplt0173.playout.now3.amagi.tv/playlist/amg00862-amg00862c5-amgplt0173/playlist.m3u8"
+    ],
+    "number": 17,
+    "country": "comedy"
+   }
+  ],
+  "nature": [
+   {
+    "key": "BBCEarth.uk@US",
+    "id": "BBCEarth.uk@US",
+    "name": "BBC Earth US",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/7/7e/BBC_Earth_2023.svg",
+    "urls": [
+     "https://amg00793-amg00793c6-vizio-us-2670.playouts.now.amagi.tv/playlist/amg00793-bbcstudios-bbcearthaall-vizious/playlist.m3u8",
+     "https://amg00793-amg00793c6-xumo-us-2669.playouts.now.amagi.tv/BBCStudios-BBCEarthA-hls/playlist.m3u8",
+     "https://aegis-cloudfront-1.tubi.video/bb1fc6ad-9948-42ea-aaf3-20acfcdeecac/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "nature"
+   },
+   {
+    "key": "PBSNature.us@SD",
+    "id": "PBSNature.us@SD",
+    "name": "PBS Nature",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Brry7cZ.png",
+    "urls": [
+     "https://d3mr43kyql7wgk.cloudfront.net/PBS_Nature.m3u8"
+    ],
+    "number": 2,
+    "country": "nature"
+   },
+   {
+    "key": "LoveNature.ca@SD",
+    "id": "LoveNature.ca@SD",
+    "name": "Love Nature",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://tv.lovenature.com/wp-content/uploads/2024/10/LoveNature2024_Logo_full_colour-copy.png",
+    "urls": [
+     "https://aegis-cloudfront-1.tubi.video/6d6d0f24-8445-4b4c-bdf6-44f9e38beaa4/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "nature"
+   },
+   {
+    "key": "NatureTime.ca@AU",
+    "id": "NatureTime.ca@AU",
+    "name": "NatureTime AU",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/72JmyjM.png",
+    "urls": [
+     "https://amg00090-blueantllc-lovenature-au-samsungau-wggcn.amagi.tv/playlist/amg00090-blueantllc-lovenature-au-samsungau/playlist.m3u8"
+    ],
+    "number": 4,
+    "country": "nature"
+   },
+   {
+    "key": "INWILD.nl@SD",
+    "id": "INWILD.nl@SD",
+    "name": "INWILD",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://cdn.uc.assets.prezly.com/92770c71-9d6f-400f-8311-38e9cfec52c2/InWild_landscape-green.png",
+    "urls": [
+     "https://amg00861-terninternation-inwild-samsunguk-w5wic.amagi.tv/playlist/amg00861-terninternation-inwild-samsunguk/playlist.m3u8",
+     "https://amg00861-terninternation-inwild-samsungau-3qrga.amagi.tv/playlist/amg00861-terninternation-inwild-samsungau/playlist.m3u8"
+    ],
+    "number": 5,
+    "country": "nature"
+   },
+   {
+    "key": "LovePets.ca@US",
+    "id": "LovePets.ca@US",
+    "name": "Love Pets",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://lovepetstv.com/wp-content/uploads/2022/12/LovePets_Logo_SecondaryColor.png",
+    "urls": [
+     "https://amg01576-blueskyeenterta-lovepetsemea-samsungse-ctamh.amagi.tv/playlist/amg01576-blueskyeenterta-lovepetsemea-samsungse/playlist.m3u8",
+     "https://amg01576-blueskyeenterta-lovepetsemea-samsunguk-32fso.amagi.tv/playlist/amg01576-blueskyeenterta-lovepetsemea-samsunguk/playlist.m3u8",
+     "https://rakutenaa-blueskyent-lovepetsemea-rakuten-ikc4q.amagi.tv/playlist/rakutenAA-blueskyent-lovepetsemea-rakuten/playlist.m3u8"
+    ],
+    "number": 6,
+    "country": "nature"
+   },
+   {
+    "key": "OutdoorAmerica.us@SD",
+    "id": "OutdoorAmerica.us@SD",
+    "name": "Outdoor America",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/UKfimFD.png",
+    "urls": [
+     "https://linear-600.frequency.stream/dist/xumo/600/hls/master/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "nature"
+   },
+   {
+    "key": "RealWild.uk@SD",
+    "id": "RealWild.uk@SD",
+    "name": "Real Wild",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/T9HHmAO.png",
+    "urls": [
+     "https://lds-realwild-vizio.amagi.tv/playlist.m3u8",
+     "https://lds-realwild-rakuten.amagi.tv/playlist.m3u8",
+     "https://lds-realwild-samsungau.amagi.tv/playlist.m3u8"
+    ],
+    "number": 8,
+    "country": "nature"
+   },
+   {
+    "key": "ThePetCollective.us@US",
+    "id": "ThePetCollective.us@US",
+    "name": "The Pet Collective",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/yH7n2dF.png",
+    "urls": [
+     "https://8bcca9f4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fVGhlUGV0Q29sbGVjdGl2ZV9ITFM/playlist.m3u8"
+    ],
+    "number": 9,
+    "country": "nature"
+   },
+   {
+    "key": "AdventureEarth.de@SD",
+    "id": "AdventureEarth.de@SD",
+    "name": "Adventure Earth",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://d3b6luslimvglo.cloudfront.net/images/79/rlaxximages/channels-rescaled/icon-white/adventureearth_white.png",
+    "urls": [
+     "https://a57e9c69976649b582a8d7604c00e69a.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AdventureEarth/playlist.m3u8",
+     "https://autentic-adventure-earth-1-gb.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 10,
+    "country": "nature"
+   },
+   {
+    "key": "LoveThePlanet.es@EN",
+    "id": "LoveThePlanet.es@EN",
+    "name": "Love The Planet",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/RBcD49X.png",
+    "urls": [
+     "https://amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk-apopw.amagi.tv/playlist/amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk/playlist.m3u8"
+    ],
+    "number": 11,
+    "country": "nature"
+   },
+   {
+    "key": "TerraMaterWILD.de@German",
+    "id": "TerraMaterWILD.de@German",
+    "name": "Terra Mater WILD",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/EbMK3Ph.png",
+    "urls": [
+     "https://53ff3982.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9UZXJyYU1hdGVyV2lsZF9ITFM/playlist.m3u8"
+    ],
+    "number": 12,
+    "country": "nature"
+   },
+   {
+    "key": "Gardening with Monty Don",
     "id": "",
-    "name": "MyTime Movie Network Germany",
+    "name": "Gardening with Monty Don",
     "quality": "1080p",
     "part247": true,
     "logo": "",
     "urls": [
-     "https://appletree-mytimemoviegerman-rakuten.amagi.tv/playlist.m3u8"
+     "https://all3media-gardening-with-monty-don-us.xumo.wurl.tv/playlist.m3u8"
+    ],
+    "number": 13,
+    "country": "nature"
+   },
+   {
+    "key": "History Channel: Xtreme Outdoor",
+    "id": "",
+    "name": "History Channel: Xtreme Outdoor",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://787fc879.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fU2tpbGxzQW5kVGhyaWxsc19ITFM/playlist.m3u8"
+    ],
+    "number": 14,
+    "country": "nature"
+   },
+   {
+    "key": "Nature Moments",
+    "id": "",
+    "name": "Nature Moments",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg00090-blueantllc-naturemomentsuhd-vizious-b0xck.amagi.tv/playlist/amg00090-blueantllc-naturemomentsuhd-vizious/playlist.m3u8"
+    ],
+    "number": 15,
+    "country": "nature"
+   },
+   {
+    "key": "Earth Touch",
+    "id": "",
+    "name": "Earth Touch",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg01823-earthtouch-amg01823c1-samsung-gb-862.playouts.now.amagi.tv/playlist/amg01823-earthtouch-earthtouch-samsunggb/playlist.m3u8"
+    ],
+    "number": 16,
+    "country": "nature"
+   },
+   {
+    "key": "Evolution Earth",
+    "id": "",
+    "name": "Evolution Earth",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg00276-amg00276c15-samsung-gb-3790.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 17,
+    "country": "nature"
+   },
+   {
+    "key": "PetClubTV.hk@SD",
+    "id": "PetClubTV.hk@SD",
+    "name": "Pet Club TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ykPNNwQ.png",
+    "urls": [
+     "https://petclub-samsungaus.amagi.tv/playlist.m3u8"
+    ],
+    "number": 18,
+    "country": "nature"
+   },
+   {
+    "key": "ZooMoo.sg@SD",
+    "id": "ZooMoo.sg@SD",
+    "name": "Zoo Moo (Australia)",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ciTJrnl.png",
+    "urls": [
+     "https://zoomoo-samsungau.amagi.tv/playlist.m3u8"
+    ],
+    "number": 19,
+    "country": "nature"
+   }
+  ],
+  "history": [
+   {
+    "key": "HistoryHit.uk@SD",
+    "id": "HistoryHit.uk@SD",
+    "name": "History Hit",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ulHoqlP.png",
+    "urls": [
+     "https://timeline-samsung-uk.amagi.tv/playlist.m3u8",
+     "https://ldsaaaaaa-timeline-samsungau-awedz.amagi.tv/playlist/ldsAAAAAA-timeline-samsungau/playlist.m3u8",
+     "https://lds-timeline-rakuten.amagi.tv/playlist.m3u8",
+     "https://lds-timeline-plex.amagi.tv/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "history"
+   },
+   {
+    "key": "TheArchive.us@SD",
+    "id": "TheArchive.us@SD",
+    "name": "The Archive",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://linear-1080.frequency.stream/dist/cineverse/1080/hls/master/playlist.m3u8"
+    ],
+    "number": 2,
+    "country": "history"
+   },
+   {
+    "key": "PBSAntiquesRoadshow.us@SD",
+    "id": "PBSAntiquesRoadshow.us@SD",
+    "name": "Antiques Roadshow PBS",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/U9CYaok.png",
+    "urls": [
+     "https://amg00953-pbsusa-antiroadshow-xumo-x6ud5.amagi.tv/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "history"
+   },
+   {
+    "key": "AntiquesRoadshowUK.us@SD",
+    "id": "AntiquesRoadshowUK.us@SD",
+    "name": "Antiques Roadshow UK",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/rKWLv48.png",
+    "urls": [
+     "https://bbc-antiquesroadshowuk-1-us.xumo.wurl.tv/playlist.m3u8",
+     "https://bbc-antiquesroadshowuk-1-us.roku.wurl.tv/playlist.m3u8",
+     "https://bbc-antiquesroadshowuk-1-us.vizio.wurl.tv/playlist.m3u8"
+    ],
+    "number": 4,
+    "country": "history"
+   },
+   {
+    "key": "AntiquesRoadTrip.us@SD",
+    "id": "AntiquesRoadTrip.us@SD",
+    "name": "PBS Antiques Road Trip",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/kkm7VqV.png",
+    "urls": [
+     "https://amg02333-pbs-amg02333c1-samsung-au-1253.playouts.now.amagi.tv/PBSD-AntiquesRoadTripSF-samsung/playlist.m3u8"
+    ],
+    "number": 5,
+    "country": "history"
+   },
+   {
+    "key": "AutenticHistory.de@SD",
+    "id": "AutenticHistory.de@SD",
+    "name": "Autentic History",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://d3b6luslimvglo.cloudfront.net/images/79/rlaxximages/channels-rescaled/icon-white/autentichistory_white.png",
+    "urls": [
+     "https://9e754fa707344ccca6d84955c8fcaf36.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/RlaxxTV-eu_AutenticHistory/playlist.m3u8",
+     "https://autentic-autentichistory-1-gb.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 6,
+    "country": "history"
+   },
+   {
+    "key": "True History Channel",
+    "id": "",
+    "name": "True History Channel",
+    "quality": "720p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://linear-188.frequency.stream/dist/xumo/188/hls/master/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "history"
+   },
+   {
+    "key": "Ancient Aliens",
+    "id": "",
+    "name": "Ancient Aliens",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://4c4558f5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fQW5jaWVudEFsaWVuc19ITFM/playlist.m3u8"
+    ],
+    "number": 8,
+    "country": "history"
+   },
+   {
+    "key": "History Channel: Ax Men",
+    "id": "",
+    "name": "History Channel: Ax Men",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://8d46229f.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fQXhNZW5fSExT/playlist.m3u8"
+    ],
+    "number": 9,
+    "country": "history"
+   },
+   {
+    "key": "History Channel: Deal Zone",
+    "id": "",
+    "name": "History Channel: Deal Zone",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://acae5ac4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRGVhbFpvbmVfSExT/playlist.m3u8"
+    ],
+    "number": 10,
+    "country": "history"
+   },
+   {
+    "key": "History Channel: Ice Road Truckers",
+    "id": "",
+    "name": "History Channel: Ice Road Truckers",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://aenetworks.global.transmit.live/hls/67be3e4696054518835e5d04/v1/aenetworks_iceroadtruckers_1/vizio_us/latest/main/hls/playlist.m3u8"
+    ],
+    "number": 11,
+    "country": "history"
+   },
+   {
+    "key": "History Channel: Modern Marvels",
+    "id": "",
+    "name": "History Channel: Modern Marvels",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://afa672a3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fTW9kZXJuTWFydmVsc19ITFM/playlist.m3u8"
+    ],
+    "number": 12,
+    "country": "history"
+   },
+   {
+    "key": "History Channel: Torque",
+    "id": "",
+    "name": "History Channel: Torque",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://c9c2f259.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fVG9ycXVlX0hMUw/playlist.m3u8"
+    ],
+    "number": 13,
+    "country": "history"
+   },
+   {
+    "key": "History Channel: Xtreme Outdoor",
+    "id": "",
+    "name": "History Channel: Xtreme Outdoor",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://787fc879.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fU2tpbGxzQW5kVGhyaWxsc19ITFM/playlist.m3u8"
+    ],
+    "number": 14,
+    "country": "history"
+   },
+   {
+    "key": "History Hunters",
+    "id": "",
+    "name": "History Hunters",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg00841-amg00841c9-samsung-gb-3032.playouts.now.amagi.tv/playlist/amg00841-aeemeafast-historyhunterssamsung-samsunggb/playlist.m3u8"
+    ],
+    "number": 15,
+    "country": "history"
+   },
+   {
+    "key": "World War TV",
+    "id": "",
+    "name": "World War TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg00841-aenetworksukane-worldwartv-samsunguk-fiod1.amagi.tv/playlist/amg00841-aenetworksukane-worldwartv-samsunguk/playlist.m3u8"
+    ],
+    "number": 16,
+    "country": "history"
+   },
+   {
+    "key": "PBS History",
+    "id": "",
+    "name": "PBS History",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg02333-pbs-amg02333c1-samsung-au-1253.playouts.now.amagi.tv/playlist/amg02333-pbsdistributionfast-pbshistory-samsungau/playlist.m3u8"
+    ],
+    "number": 17,
+    "country": "history"
+   }
+  ],
+  "space": [
+   {
+    "key": "Mythbusters.us@UK",
+    "id": "Mythbusters.us@UK",
+    "name": "Mythbusters",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/wzzjvcH.png",
+    "urls": [
+     "https://amg00627-amg00627c14-rakuten-uk-4802.playouts.now.amagi.tv/index.m3u8",
+     "https://d1cgf0ptrv4t22.cloudfront.net/Mythbusters_GB.m3u8",
+     "https://d2bog959vw5xq.cloudfront.net/playlist/amg00627-banijayfast-mythbusters-samsungau/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "space"
+   },
+   {
+    "key": "InWonder.nl@SD",
+    "id": "InWonder.nl@SD",
+    "name": "InWonder",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://cdn.uc.assets.prezly.com/f12e798d-6da4-46e1-8ec5-e391d6762659/InWonder_portrait-purple.png",
+    "urls": [
+     "https://amg00861-terninternation-inwonder-samsungau-1k63k.amagi.tv/playlist/amg00861-terninternation-inwonder-samsungau/playlist.m3u8",
+     "https://amg00861-terninternation-inwonderushd-samsungus-gqtpa.amagi.tv/playlist/amg00861-terninternation-inwonderushd-samsungus/playlist.m3u8",
+     "https://inwonder-samsung-canada.amagi.tv/playlist.m3u8"
+    ],
+    "number": 2,
+    "country": "space"
+   },
+   {
+    "key": "Wonder.uk@SD",
+    "id": "Wonder.uk@SD",
+    "name": "Wonder",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/LquGNbh.png",
+    "urls": [
+     "https://lds-wonder-rakuten.amagi.tv/playlist.m3u8",
+     "https://lds-wonder-plex.amagi.tv/playlist.m3u8",
+     "https://wonder-samsung-uk.amagi.tv/playlist.m3u8",
+     "https://lds-wonder-samsungau.amagi.tv/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "space"
+   },
+   {
+    "key": "MysteryScienceTheater3000.us@SD",
+    "id": "MysteryScienceTheater3000.us@SD",
+    "name": "Mystery Science Theater 3000",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/8KWjY4o.png",
+    "urls": [
+     "https://vizioaaaa-mst3k-vizio-eclzp.amagi.tv/playlist/vizioAAAA-mst3k-vizio/playlist.m3u8"
+    ],
+    "number": 4,
+    "country": "space"
+   },
+   {
+    "key": "CanThoTV2.vn@SD",
+    "id": "CanThoTV2.vn@SD",
+    "name": "Can Tho TV 2",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.ibb.co/JjVvkMsf/cantho2-2025.png",
+    "urls": [
+     "https://live.canthotv.vn/cs2/live.stream/playlist.m3u8"
+    ],
+    "number": 5,
+    "country": "space"
+   },
+   {
+    "key": "CuriosityNOW.de@EN",
+    "id": "CuriosityNOW.de@EN",
+    "name": "Curiosity NOW EN",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/gJ9eMaG.png",
+    "urls": [
+     "https://eafbca58.wurl.com/master/319dc4325e352117ff2ba16d22f2fb8968990c39/U2VsZWN0VFZfQ3VyaW9zaXR5Tk9XVVNfSExT/playlist.m3u8",
+     "https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 6,
+    "country": "space"
+   },
+   {
+    "key": "PBS Science",
+    "id": "",
+    "name": "PBS Science",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg02333-pbs-amg02333c13-samsung-au-6858.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "space"
+   }
+  ],
+  "food": [
+   {
+    "key": "bonappetit.us@SD",
+    "id": "bonappetit.us@SD",
+    "name": "bon appetit",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/YhFFxlE.png",
+    "urls": [
+     "https://bonappetit-samsung.amagi.tv/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "food"
+   },
+   {
+    "key": "GustoTV.ca@SD",
+    "id": "GustoTV.ca@SD",
+    "name": "Gusto TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Gusto_TV.png",
+    "urls": [
+     "https://e75fc053c0d2406fb74cdd71d77e1a7f.mediatailor.us-east-1.amazonaws.com/v1/master/f4e8c53a8367a5b58e20ce054ea3ce25a3e904d3/RakutenTV-eu_GustoTV/playlist.m3u8",
+     "https://gusto-xumo.amagi.tv/playlist.m3u8"
+    ],
+    "number": 2,
+    "country": "food"
+   },
+   {
+    "key": "Tastemade.us@US",
+    "id": "Tastemade.us@US",
+    "name": "Tastemade",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/xP7Ehn8.png",
+    "urls": [
+     "https://rakutenaa-tm-intl-aus-rakuten-eu-n1gtg.amagi.tv/playlist/rakutenAA-tm-intl-aus-rakuten-eu/playlist.m3u8",
+     "https://cdn-uw2-prod.tsv2.amagi.tv/linear/tastemade-tastemadevizio/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "food"
+   },
+   {
+    "key": "DroneTV.us@SD",
+    "id": "DroneTV.us@SD",
+    "name": "DroneTV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.ibb.co/S71C9RJC/dronetv.webp",
+    "urls": [
+     "https://airvuz-dronetv-1-us.ohlscdn.wurl.tv/playlist.m3u8"
+    ],
+    "number": 4,
+    "country": "food"
+   },
+   {
+    "key": "INTRAVEL.nl@Philippines",
+    "id": "INTRAVEL.nl@Philippines",
+    "name": "INTRAVEL",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Intravel.png",
+    "urls": [
+     "https://amg00861-amg00861c10-rakuten-uk-3152.playouts.now.amagi.tv/playlist.m3u8",
+     "https://amg00861-terncloud-amg00861c10-samsung-gb-2298.playouts.now.amagi.tv/playlist/amg00861-terninternationalfast-intravelsamsunguk-samsunggb/playlist.m3u8"
+    ],
+    "number": 5,
+    "country": "food"
+   },
+   {
+    "key": "PalmBeachesTV.us@SD",
+    "id": "PalmBeachesTV.us@SD",
+    "name": "Palm Beaches TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/kBol4Pf.png",
+    "urls": [
+     "https://live.feed.thepalmbeaches.tv/index.m3u8"
+    ],
+    "number": 6,
+    "country": "food"
+   },
+   {
+    "key": "SpaceLivepoweredbysen.uk@SD",
+    "id": "SpaceLivepoweredbysen.uk@SD",
+    "name": "Space Live powered by sen",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://static.frequency.com/studio/itv/channels/1224-400x200.png",
+    "urls": [
+     "https://linear-1224.frequency.stream/dist/lg-uk/1224/hls/master/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "food"
+   },
+   {
+    "key": "HellsKitchen.us@UK",
+    "id": "HellsKitchen.us@UK",
+    "name": "Hell's Kitchen",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/P9eT0O9.png",
+    "urls": [
+     "https://itv-hellskitchen-rakuten.amagi.tv/playlist.m3u8",
+     "https://amg00654-itv-amg00654c1-samsung-au-1072.playouts.now.amagi.tv/itv-hellskitchen-samsung/playlist.m3u8"
+    ],
+    "number": 8,
+    "country": "food"
+   },
+   {
+    "key": "PeerTVAltoAdige.it@SD",
+    "id": "PeerTVAltoAdige.it@SD",
+    "name": "Peer TV Alto Adige",
+    "quality": "1280p",
+    "part247": true,
+    "logo": "https://www.peer.biz/peertv-iptv/peer-tv-alto-adige.png",
+    "urls": [
+     "https://iptv.peer.biz/live/peertv-it.m3u8"
+    ],
+    "number": 9,
+    "country": "food"
+   },
+   {
+    "key": "Top Chef Vault",
+    "id": "",
+    "name": "Top Chef Vault",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://xumo-xumoent-vc-116-hrcw0.fast.nbcuni.com/live/master.m3u8"
+    ],
+    "number": 10,
+    "country": "food"
+   },
+   {
+    "key": "BBC Food",
+    "id": "",
+    "name": "BBC Food",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://d74d877d.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fQkJDRm9vZF9ITFM/playlist.m3u8"
+    ],
+    "number": 11,
+    "country": "food"
+   },
+   {
+    "key": "MeatEater",
+    "id": "",
+    "name": "MeatEater",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://linear-934.frequency.stream/mt/vizio/934/hls/master/playlist.m3u8"
+    ],
+    "number": 12,
+    "country": "food"
+   },
+   {
+    "key": "The Great British Baking Channel",
+    "id": "",
+    "name": "The Great British Baking Channel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://linear-1675.frequency.stream/mt/vizio/1675/hls/master/playlist.m3u8"
+    ],
+    "number": 13,
+    "country": "food"
+   },
+   {
+    "key": "AdventureEarth.de@SD",
+    "id": "AdventureEarth.de@SD",
+    "name": "Adventure Earth",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://d3b6luslimvglo.cloudfront.net/images/79/rlaxximages/channels-rescaled/icon-white/adventureearth_white.png",
+    "urls": [
+     "https://autentic-adventure-earth-1-gb.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 14,
+    "country": "food"
+   },
+   {
+    "key": "AutenticTravel.de@SD",
+    "id": "AutenticTravel.de@SD",
+    "name": "Autentic Travel",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://d3b6luslimvglo.cloudfront.net/images/79/rlaxximages/channels-rescaled/icon-white/autentictravel_white.png",
+    "urls": [
+     "https://autentic-autentictravel-1-gb.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 15,
+    "country": "food"
+   },
+   {
+    "key": "Great British Menu",
+    "id": "",
+    "name": "Great British Menu",
+    "quality": "720p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://all3media-great-british-menu-1-gb.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 16,
+    "country": "food"
+   }
+  ],
+  "music": [
+   {
+    "key": "AvangTV.us@SD",
+    "id": "AvangTV.us@SD",
+    "name": "Avang TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/3I1n7fO.png",
+    "urls": [
+     "https://hls.avang.live/hls/stream.m3u8"
+    ],
+    "number": 1,
+    "country": "music"
+   },
+   {
+    "key": "BotflixRadioo.us@HD",
+    "id": "BotflixRadioo.us@HD",
+    "name": "Botflix Radioo",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://botflix.tv/assets/img/botflix-mark.90c6a6f9a4.webp",
+    "urls": [
+     "https://hls.botflix.tv/radioo/index.m3u8"
+    ],
+    "number": 2,
+    "country": "music"
+   },
+   {
+    "key": "CaliforniaMusicChannel.us@SD",
+    "id": "CaliforniaMusicChannel.us@SD",
+    "name": "California Music Channel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/FyNot5W.png",
+    "urls": [
+     "https://cmc-cmctv-cineverse.amagi.tv/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "music"
+   },
+   {
+    "key": "iHypnosisTV.uk@SD",
+    "id": "iHypnosisTV.uk@SD",
+    "name": "iHypnosis TV",
+    "quality": "360p",
+    "part247": true,
+    "logo": "https://tv.ihypnosis.org.uk/logo.png",
+    "urls": [
+     "https://tv.ihypnosis.org.uk/live/index.m3u8"
+    ],
+    "number": 4,
+    "country": "music"
+   },
+   {
+    "key": "MovieMusicbyStingray.ca@HD",
+    "id": "MovieMusicbyStingray.ca@HD",
+    "name": "Movie Music by Stingray",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2CSpCdAxnLpqebMLZh6h7vMPk6LYpdqkVHA&s",
+    "urls": [
+     "https://lotus.stingray.com/manifest/cmusic-cme004-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 5,
+    "country": "music"
+   },
+   {
+    "key": "NEWKPOP.us@SD",
+    "id": "NEWKPOP.us@SD",
+    "name": "NEW K-POP",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/B7ILXMc.png",
+    "urls": [
+     "https://ads.its-newid.net/api/manifest.m3u8?ads.service_id=GB17000088V&channel_id=newid_086&tp=samsung_tvplus"
+    ],
+    "number": 6,
+    "country": "music"
+   },
+   {
+    "key": "Now70s.uk@SD",
+    "id": "Now70s.uk@SD",
+    "name": "Now 70s",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/qiCCX5X.png",
+    "urls": [
+     "https://lightningnow70-samsungau.amagi.tv/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "music"
+   },
+   {
+    "key": "Now80s.uk@SD",
+    "id": "Now80s.uk@SD",
+    "name": "Now 80s",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/YyPnMeB.png",
+    "urls": [
+     "https://lightningnow80-samsungau.amagi.tv/playlist.m3u8",
+     "https://samsunguk-lightning-now80s-samsunguk-n908q.amagi.tv/playlist/samsunguk-lightning-now80s-samsunguk/playlist.m3u8",
+     "https://lightning-now80s-rakuten.amagi.tv/playlist.m3u8"
+    ],
+    "number": 8,
+    "country": "music"
+   },
+   {
+    "key": "Now90s00s.uk@Poland",
+    "id": "Now90s00s.uk@Poland",
+    "name": "Now 90s00s",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://images.pluto.tv/channels/660c209e19ca71000846cf38/colorLogoPNG.png",
+    "urls": [
+     "https://amg01076-amg01076c19-rakuten-gb-8653.playouts.now.amagi.tv/playlist/amg01076-lightning-now90s00s-rakutengb/playlist.m3u8",
+     "https://amg01076-amg01076c19-samsung-gb-6683.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 9,
+    "country": "music"
+   },
+   {
+    "key": "NOWRock.uk@SD",
+    "id": "NOWRock.uk@SD",
+    "name": "NOW Rock",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/GuM4GnX.png",
+    "urls": [
+     "https://lightning-now90s-samsungnz.amagi.tv/playlist.m3u8",
+     "https://lightning-now90s-rakuten.amagi.tv/playlist.m3u8",
+     "https://lightningnow90-samsungau.amagi.tv/playlist.m3u8"
+    ],
+    "number": 10,
+    "country": "music"
+   },
+   {
+    "key": "QelloConcertsbyStingray.ca@SD",
+    "id": "QelloConcertsbyStingray.ca@SD",
+    "name": "Qello Concerts by Stingray",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/IRyFTWq.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/qello-qello001-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 11,
+    "country": "music"
+   },
+   {
+    "key": "Qmusic.nl@SD",
+    "id": "Qmusic.nl@SD",
+    "name": "Qmusic",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/fMTuqDu.png",
+    "urls": [
+     "https://stream.qmusic.nl/qmusic/videohls.m3u8"
+    ],
+    "number": 12,
+    "country": "music"
+   },
+   {
+    "key": "RadioJND.nl@SD",
+    "id": "RadioJND.nl@SD",
+    "name": "Radio JND",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/nyVlZeL.png",
+    "urls": [
+     "https://radiojnd.cdn.hostin.cc/radiojnd/playlist.m3u8"
+    ],
+    "number": 13,
+    "country": "music"
+   },
+   {
+    "key": "RJTV.us@SD",
+    "id": "RJTV.us@SD",
+    "name": "RJTV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/a1zuW2C.png",
+    "urls": [
+     "https://rjtvhls.wns.live/hls/stream.m3u8"
+    ],
+    "number": 14,
+    "country": "music"
+   },
+   {
+    "key": "StingrayCityscapes.ca@HD",
+    "id": "StingrayCityscapes.ca@HD",
+    "name": "Stingray Cityscapes",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZlXPCl4ze9lr2DnadYazKxuyyEEWmgO1O1Q&s",
+    "urls": [
+     "https://aka-live1050.delivery.roku.com/7572d640-7373-4137-8b14-a3afff395349/t2-origin/out/v1/live.m3u8"
+    ],
+    "number": 15,
+    "country": "music"
+   },
+   {
+    "key": "StingrayClassicRock.ca@SD",
+    "id": "StingrayClassicRock.ca@SD",
+    "name": "Stingray Classic Rock",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/FBgu8yB.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-101ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 16,
+    "country": "music"
+   },
+   {
+    "key": "StingrayClassica.ca@SD",
+    "id": "StingrayClassica.ca@SD",
+    "name": "Stingray Classica",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/nh1k5RC.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/classica-cla008-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 17,
+    "country": "music"
+   },
+   {
+    "key": "StingrayCozyCafe.ca@HD",
+    "id": "StingrayCozyCafe.ca@HD",
+    "name": "Stingray Cozy Cafe",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-PtqqxxfI0SgHcNO5YJqxdufqnVtPFwpDvQ&s",
+    "urls": [
+     "https://aka-live1050.delivery.roku.com/372c813e-1fb9-41d4-a4d0-5fbd803659c5/t2-origin/out/v1/live.m3u8"
+    ],
+    "number": 18,
+    "country": "music"
+   },
+   {
+    "key": "StingrayDJAZZ.ca@SD",
+    "id": "StingrayDJAZZ.ca@SD",
+    "name": "Stingray DJAZZ",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Stingray_Djazz.png/960px-Stingray_Djazz.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/djazz-djaads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 19,
+    "country": "music"
+   },
+   {
+    "key": "StingrayEasyListening.ca@SD",
+    "id": "StingrayEasyListening.ca@SD",
+    "name": "Stingray Easy Listening",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-137ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 20,
+    "country": "music"
+   },
+   {
+    "key": "StingrayEverything80s.ca@SD",
+    "id": "StingrayEverything80s.ca@SD",
+    "name": "Stingray Everything '80s",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/6E3wYrb.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-128ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 21,
+    "country": "music"
+   },
+   {
+    "key": "StingrayFlashback70s.ca@SD",
+    "id": "StingrayFlashback70s.ca@SD",
+    "name": "Stingray Flashback 70's",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/jf5C9QF.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-115ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 22,
+    "country": "music"
+   },
+   {
+    "key": "StingrayHitList.ca@SD",
+    "id": "StingrayHitList.ca@SD",
+    "name": "Stingray Hit List",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/lgpIwId.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-107ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 23,
+    "country": "music"
+   },
+   {
+    "key": "StingrayHolidayHits.ca@SD",
+    "id": "StingrayHolidayHits.ca@SD",
+    "name": "Stingray Holiday Hits",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/4xVVKH8.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-155ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 24,
+    "country": "music"
+   },
+   {
+    "key": "StingrayHotCountry.ca@SD",
+    "id": "StingrayHotCountry.ca@SD",
+    "name": "Stingray Hot Country",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/PZhxyIT.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-108ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 25,
+    "country": "music"
+   },
+   {
+    "key": "StingrayJukeboxOldies.ca@SD",
+    "id": "StingrayJukeboxOldies.ca@SD",
+    "name": "Stingray Jukebox Oldies",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-021ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 26,
+    "country": "music"
+   },
+   {
+    "key": "StingrayKaraoke.ca@SD",
+    "id": "StingrayKaraoke.ca@SD",
+    "name": "Stingray Karaoke",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/9TLTLS3.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/karaoke-kar000-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 27,
+    "country": "music"
+   },
+   {
+    "key": "StingrayNaturescape.ca@SD",
+    "id": "StingrayNaturescape.ca@SD",
+    "name": "Stingray Naturescape",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/882kd90.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/naturescape-a003-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 28,
+    "country": "music"
+   },
+   {
+    "key": "StingrayNothinBut90s.ca@SD",
+    "id": "StingrayNothinBut90s.ca@SD",
+    "name": "Stingray Nothin' But 90s",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Tq3I0po.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-142ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 29,
+    "country": "music"
+   },
+   {
+    "key": "StingrayPopAdult.ca@SD",
+    "id": "StingrayPopAdult.ca@SD",
+    "name": "Stingray Pop Adult",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/H2ugC9L.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-104ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 30,
+    "country": "music"
+   },
+   {
+    "key": "StingrayRockAlternative.ca@SD",
+    "id": "StingrayRockAlternative.ca@SD",
+    "name": "Stingray Rock Alternative",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/mt8ulVX.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-102ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 31,
+    "country": "music"
+   },
+   {
+    "key": "StingrayRomanceLatino.ca@SD",
+    "id": "StingrayRomanceLatino.ca@SD",
+    "name": "Stingray Romance Latino",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-202ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 32,
+    "country": "music"
+   },
+   {
+    "key": "StingraySmoothJazz.ca@SD",
+    "id": "StingraySmoothJazz.ca@SD",
+    "name": "Stingray Smooth Jazz",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/h1DsOzH.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-140ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 33,
+    "country": "music"
+   },
+   {
+    "key": "StingraySoulStorm.ca@SD",
+    "id": "StingraySoulStorm.ca@SD",
+    "name": "Stingray Soul Storm",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/dU1KC3f.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-134ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 34,
+    "country": "music"
+   },
+   {
+    "key": "StingrayTheSpa.ca@SD",
+    "id": "StingrayTheSpa.ca@SD",
+    "name": "Stingray The Spa",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ywAN923.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-122ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 35,
+    "country": "music"
+   },
+   {
+    "key": "StingrayTodaysKPop.ca@SD",
+    "id": "StingrayTodaysKPop.ca@SD",
+    "name": "Stingray Today's K-Pop",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/mMbntB5.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-317ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 36,
+    "country": "music"
+   },
+   {
+    "key": "StingrayTodaysLatinPop.ca@SD",
+    "id": "StingrayTodaysLatinPop.ca@SD",
+    "name": "Stingray Today's Latin Pop",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Os3kRRP.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/ose-190ads-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 37,
+    "country": "music"
+   },
+   {
+    "key": "TheCountryNetwork.us@SD",
+    "id": "TheCountryNetwork.us@SD",
+    "name": "The Country Network",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/en/d/dd/The_Country_Network_Logo.png",
+    "urls": [
+     "https://amg00600-amg00600c1-thecountrynetwork-us-5497.playouts.now.amagi.tv/playlist.m3u8"
     ],
     "number": 38,
-    "country": "movies"
+    "country": "music"
+   },
+   {
+    "key": "TMF.nl@HDFAST",
+    "id": "TMF.nl@HDFAST",
+    "name": "TMF",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://www.maxx-xs.nl/images/assets/3/c/3c123778ef66464786705dc4138303ec/COV/cover_l_01.png",
+    "urls": [
+     "https://tmf-nl-nl.fast.rakuten.tv/v1/master/0547f18649bd788bec7b67b746e47670f558b6b2/production-hls-aes128-yourchannels-10-restreaming/bitok/eyJzdGlkIjoiMzUzNGNiZTAtNWY4MS00ZmU4LWE1NGYtYjgyMjJmMTM3ZmZjIiwibWt0IjoibmwiLCJjaCI6IjEwIiwicHRmIjo1fQ%3D%3D/mpgmedia/TMF/TMF_NL/TMF_NL.m3u8"
+    ],
+    "number": 39,
+    "country": "music"
+   },
+   {
+    "key": "VevoLatino.us@SD",
+    "id": "VevoLatino.us@SD",
+    "name": "Vevo Latino",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/D7SwmuB.png",
+    "urls": [
+     "https://amg00056-amg00056c13-rakuten-es-3246.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 40,
+    "country": "music"
+   },
+   {
+    "key": "VevoPop.us@SD",
+    "id": "VevoPop.us@SD",
+    "name": "Vevo Pop",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/dZHktKR.png",
+    "urls": [
+     "https://amg00056-amg00056c9-rakuten-fr-3243.playouts.now.amagi.tv/playlist/amg00056-vevotvfast-vevopopfr-rakutenfr/playlist.m3u8"
+    ],
+    "number": 41,
+    "country": "music"
+   },
+   {
+    "key": "WOXTV.us@SD",
+    "id": "WOXTV.us@SD",
+    "name": "WOX TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://image.roku.com/developer_channels/prod/7e6a7c4835ec344de629865f7a36feb4058001e7a3d9bc8dd0d1f3dc8e754cd7.png",
+    "urls": [
+     "https://www.woxtv.net/senal/woxtv.m3u8"
+    ],
+    "number": 42,
+    "country": "music"
+   },
+   {
+    "key": "ZFMZoetermeerTV.nl@SD",
+    "id": "ZFMZoetermeerTV.nl@SD",
+    "name": "ZFM Zoetermeer TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/vrjACvy.png",
+    "urls": [
+     "https://zfmzoetermeer.nl/live/master.m3u8"
+    ],
+    "number": 43,
+    "country": "music"
+   },
+   {
+    "key": "CBS.us@KMTVTV",
+    "id": "CBS.us@KMTVTV",
+    "name": "CBS 3 Omaha NE (KMTV)",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/E4PkyqN.png",
+    "urls": [
+     "https://amg01438-amg01438c9-vizio-us-10858.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 44,
+    "country": "music"
+   },
+   {
+    "key": "HorseCountryTV.uk@SD",
+    "id": "HorseCountryTV.uk@SD",
+    "name": "Horse and Country",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/1x6zYZr.png",
+    "urls": [
+     "https://hncfree-samsung-uk.amagi.tv/playlist.m3u8",
+     "https://hncfree-samsungau.amagi.tv/playlist.m3u8"
+    ],
+    "number": 45,
+    "country": "music"
+   },
+   {
+    "key": "Pop.uk@SD",
+    "id": "Pop.uk@SD",
+    "name": "Pop",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/fGUlCY3.png",
+    "urls": [
+     "https://amg01753-narrativeentert-popkids-samsunguk-yjjil.amagi.tv/playlist/amg01753-narrativeentert-popkids-samsunguk/playlist.m3u8",
+     "https://narrative-popkids-rakuten.amagi.tv/playlist.m3u8"
+    ],
+    "number": 46,
+    "country": "music"
+   },
+   {
+    "key": "TinyPop.uk@SD",
+    "id": "TinyPop.uk@SD",
+    "name": "Tiny POP",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/zCTf71x.png",
+    "urls": [
+     "https://amg01753-narrativeentert-tinypop-samsunguk-hvvb7.amagi.tv/playlist/amg01753-narrativeentert-tinypop-samsunguk/playlist.m3u8",
+     "https://amg01753-narrativeuk-amg01753c1-rakuten-uk-2339.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 47,
+    "country": "music"
+   },
+   {
+    "key": "9XJhakaas.in@SD",
+    "id": "9XJhakaas.in@SD",
+    "name": "9X Jhakaas",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s90012_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://amg01281-9xmediapvtltd-9xjhakaas-samsungin-ci2cs.amagi.tv/playlist/amg01281-9xmediapvtltd-9xjhakaas-samsungin/playlist.m3u8"
+    ],
+    "number": 48,
+    "country": "music"
+   },
+   {
+    "key": "9XTashan.in@SD",
+    "id": "9XTashan.in@SD",
+    "name": "9X Tashan",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_9X_TASHAN/images/LOGO_HD/image.png",
+    "urls": [
+     "https://amg01281-9xmediapvtltd-9xtashan-samsungin-xz1sd.amagi.tv/playlist/amg01281-9xmediapvtltd-9xtashan-samsungin/playlist.m3u8"
+    ],
+    "number": 49,
+    "country": "music"
+   },
+   {
+    "key": "15PlusMusic.ru@HD",
+    "id": "15PlusMusic.ru@HD",
+    "name": "15+ Music",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/kj21hwd.png",
+    "urls": [
+     "https://live.15plusmg.ru/memfs/ce3366b1-bf25-4e24-96bb-1adf0d44bd3d.m3u8"
+    ],
+    "number": 50,
+    "country": "music"
+   },
+   {
+    "key": "ACWUGTV.ug@SD",
+    "id": "ACWUGTV.ug@SD",
+    "name": "ACW UG TV",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://i.imgur.com/8pzEmcJ.jpeg",
+    "urls": [
+     "https://live.acwugtv.com/hls/stream.m3u8"
+    ],
+    "number": 51,
+    "country": "music"
+   },
+   {
+    "key": "AirConnectTV.fr@SD",
+    "id": "AirConnectTV.fr@SD",
+    "name": "Air Connect TV",
+    "quality": "576p",
+    "part247": true,
+    "logo": "https://airconnectradio.com/img/ac-grand-rouge.png",
+    "urls": [
+     "https://tv.airconnectradio.com/live.m3u8"
+    ],
+    "number": 52,
+    "country": "music"
+   },
+   {
+    "key": "AMC.af@SD",
+    "id": "AMC.af@SD",
+    "name": "AMC",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/yj8RNnG.png",
+    "urls": [
+     "https://amchls.wns.live/hls/stream.m3u8"
+    ],
+    "number": 53,
+    "country": "music"
+   },
+   {
+    "key": "AtomicAcademyTV.ro@SD",
+    "id": "AtomicAcademyTV.ro@SD",
+    "name": "Atomic Academy TV",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ZbrDIbZ.png",
+    "urls": [
+     "https://atomic.streamnet.ro/academia.m3u8"
+    ],
+    "number": 54,
+    "country": "music"
+   },
+   {
+    "key": "AtomicTV.ro@SD",
+    "id": "AtomicTV.ro@SD",
+    "name": "Atomic TV",
+    "quality": "360p",
+    "part247": true,
+    "logo": "https://i.imgur.com/O4uI0Uy.png",
+    "urls": [
+     "https://atomic.streamnet.ro/atomictv.m3u8"
+    ],
+    "number": 55,
+    "country": "music"
+   },
+   {
+    "key": "BibelTVMusik.de@SD",
+    "id": "BibelTVMusik.de@SD",
+    "name": "Bibel TV Musik",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/yIqOcP5.png",
+    "urls": [
+     "https://bibeltv03.iptv-playoutcenter.de/bibeltv03/bibeltv03.stream_1/playlist.m3u8"
+    ],
+    "number": 56,
+    "country": "music"
+   },
+   {
+    "key": "BusuiocTV.md@SD",
+    "id": "BusuiocTV.md@SD",
+    "name": "Busuioc TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/CQtfBPu.png",
+    "urls": [
+     "https://live.busuioctv.md/hls/busuioctv/index.m3u8"
+    ],
+    "number": 57,
+    "country": "music"
+   },
+   {
+    "key": "CMCTV.hr@SD",
+    "id": "CMCTV.hr@SD",
+    "name": "CMC TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/FCb7Ag2.png",
+    "urls": [
+     "https://stream.cmctv.hr:49998/cmc/live.m3u8"
+    ],
+    "number": 58,
+    "country": "music"
+   },
+   {
+    "key": "Couleur3.ch@SD",
+    "id": "Couleur3.ch@SD",
+    "name": "Couleur 3",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/VOIwYYd.png",
+    "urls": [
+     "https://visualradio-rts-couleur3-d.akamaized.net/out/v1/6a1472634ad745f59a9e63ee8adbbc00/index.m3u8"
+    ],
+    "number": 59,
+    "country": "music"
+   },
+   {
+    "key": "DASDING908.de@SD",
+    "id": "DASDING908.de@SD",
+    "name": "DASDING 90.8",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/BmklHs8.png",
+    "urls": [
+     "https://swrdasdingvr-hls.akamaized.net/hls/live/2018681/dasdingvr/master.m3u8"
+    ],
+    "number": 60,
+    "country": "music"
+   }
+  ],
+  "chill": [
+   {
+    "key": "DroneTV.us@SD",
+    "id": "DroneTV.us@SD",
+    "name": "DroneTV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.ibb.co/S71C9RJC/dronetv.webp",
+    "urls": [
+     "https://airvuz-dronetv-1-us.ohlscdn.wurl.tv/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "chill"
+   },
+   {
+    "key": "iHypnosisTV.uk@SD",
+    "id": "iHypnosisTV.uk@SD",
+    "name": "iHypnosis TV",
+    "quality": "360p",
+    "part247": true,
+    "logo": "https://tv.ihypnosis.org.uk/logo.png",
+    "urls": [
+     "https://tv.ihypnosis.org.uk/live/index.m3u8"
+    ],
+    "number": 2,
+    "country": "chill"
+   },
+   {
+    "key": "SpaceLivepoweredbysen.uk@SD",
+    "id": "SpaceLivepoweredbysen.uk@SD",
+    "name": "Space Live powered by sen",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://static.frequency.com/studio/itv/channels/1224-400x200.png",
+    "urls": [
+     "https://linear-1224.frequency.stream/dist/lg-uk/1224/hls/master/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "chill"
+   },
+   {
+    "key": "ZenLIFEbyStingray.ca@HD",
+    "id": "ZenLIFEbyStingray.ca@HD",
+    "name": "ZenLIFE by Stingray",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://www.stingray.com/wp-content/uploads/2023/12/stingray_zenlifebystingray_white.svg",
+    "urls": [
+     "https://lotus.stingray.com/manifest/zenlife-zen001-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 4,
+    "country": "chill"
+   },
+   {
+    "key": "StingrayNaturescape.ca@SD",
+    "id": "StingrayNaturescape.ca@SD",
+    "name": "Stingray Naturescape",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/882kd90.png",
+    "urls": [
+     "https://lotus.stingray.com/manifest/naturescape-a003-montreal/samsungtvplus/master.m3u8"
+    ],
+    "number": 5,
+    "country": "chill"
+   },
+   {
+    "key": "NatureTime.ca@UK",
+    "id": "NatureTime.ca@UK",
+    "name": "NatureTime",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/72JmyjM.png",
+    "urls": [
+     "https://amg01515-amg01515c43-samsung-gb-9038.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 6,
+    "country": "chill"
+   },
+   {
+    "key": "Nature Moments",
+    "id": "",
+    "name": "Nature Moments",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg00090-blueantllc-naturemomentsuhd-vizious-b0xck.amagi.tv/playlist/amg00090-blueantllc-naturemomentsuhd-vizious/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "chill"
+   },
+   {
+    "key": "Cosmic Frontiers",
+    "id": "",
+    "name": "Cosmic Frontiers",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg00376-magellan-amg00376c14-rakuten-uk-1694.playouts.now.amagi.tv/playlist/amg00376-magellantv-spacesciencenowcauk-rakutenuk/playlist.m3u8"
+    ],
+    "number": 8,
+    "country": "chill"
+   }
+  ],
+  "odd": [
+   {
+    "key": "GameShowCentral.us@SD",
+    "id": "GameShowCentral.us@SD",
+    "name": "Game Show Central",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Uuc5h1s.png",
+    "urls": [
+     "https://d56be438.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fR2FtZVNob3dDZW50cmFsX0hMUw/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "odd"
+   },
+   {
+    "key": "MysteryTV.us@UK",
+    "id": "MysteryTV.us@UK",
+    "name": "Mystery TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/K4gwstM.png",
+    "urls": [
+     "https://aenetworks-mysterytv-rakuten.amagi.tv/playlist.m3u8",
+     "https://amg00841-aenetworksukane-mysterytv-samsunguk-mggb7.amagi.tv/playlist/amg00841-aenetworksukane-mysterytv-samsunguk/playlist.m3u8"
+    ],
+    "number": 2,
+    "country": "odd"
+   },
+   {
+    "key": "PeopleAreAwesome.us@Poland",
+    "id": "PeopleAreAwesome.us@Poland",
+    "name": "People Are Awesome Poland",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/MsIx7Ax.png",
+    "urls": [
+     "https://3ab76e42.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X1Blb3BsZUFyZUF3ZXNvbWVfSExT/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "odd"
+   },
+   {
+    "key": "WipeoutXtra.us@SD",
+    "id": "WipeoutXtra.us@SD",
+    "name": "Wipeout Xtra",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/UDeCRW1.png",
+    "urls": [
+     "https://amg00627-banijaygroup-wipeoutxtraau-samsungau-ashbl.amagi.tv/playlist/amg00627-banijaygroup-wipeoutxtraau-samsungau/playlist.m3u8"
+    ],
+    "number": 4,
+    "country": "odd"
+   },
+   {
+    "key": "RetroCrush.us@SD",
+    "id": "RetroCrush.us@SD",
+    "name": "RetroCrush",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/M40b4YI.png",
+    "urls": [
+     "https://linear-899.frequency.stream/dist/cineverse/899/hls/master/playlist.m3u8",
+     "https://linear-899.frequency.stream/mt/vizio/899/hls/master/playlist.m3u8"
+    ],
+    "number": 5,
+    "country": "odd"
+   },
+   {
+    "key": "AntiquesRoadTrip.us@SD",
+    "id": "AntiquesRoadTrip.us@SD",
+    "name": "Antiques Road Trip",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/kkm7VqV.png",
+    "urls": [
+     "https://amg02333-pbs-amg02333c1-samsung-au-1253.playouts.now.amagi.tv/PBSD-AntiquesRoadTripSF-samsung/playlist.m3u8"
+    ],
+    "number": 6,
+    "country": "odd"
+   },
+   {
+    "key": "PBSAntiquesRoadshow.us@SD",
+    "id": "PBSAntiquesRoadshow.us@SD",
+    "name": "Antiques Roadshow PBS",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/U9CYaok.png",
+    "urls": [
+     "https://amg00953-pbsusa-antiroadshow-xumo-x6ud5.amagi.tv/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "odd"
+   },
+   {
+    "key": "AntiquesRoadshowUK.us@SD",
+    "id": "AntiquesRoadshowUK.us@SD",
+    "name": "Antiques Roadshow UK",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/rKWLv48.png",
+    "urls": [
+     "https://bbc-antiquesroadshowuk-1-us.xumo.wurl.tv/playlist.m3u8",
+     "https://bbc-antiquesroadshowuk-1-us.roku.wurl.tv/playlist.m3u8",
+     "https://bbc-antiquesroadshowuk-1-us.vizio.wurl.tv/playlist.m3u8"
+    ],
+    "number": 8,
+    "country": "odd"
+   },
+   {
+    "key": "DoctorWhoClassic.us@US",
+    "id": "DoctorWhoClassic.us@US",
+    "name": "Doctor Who Classic",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/JIqJQQM.png",
+    "urls": [
+     "https://bbc-classicdrwho-1-us.xumo.wurl.tv/playlist.m3u8",
+     "https://bbc-classicdrwho-1-us.roku.wurl.tv/playlist.m3u8",
+     "https://bbc-classicdrwho-1-us.vizio.wurl.tv/playlist.m3u8"
+    ],
+    "number": 9,
+    "country": "odd"
+   },
+   {
+    "key": "StrongmanChampionsLeague.uk@SD",
+    "id": "StrongmanChampionsLeague.uk@SD",
+    "name": "Strongman Champions League",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png",
+    "urls": [
+     "https://rightsboosterltd-scl-1-us.xumo.wurl.tv/playlist.m3u8"
+    ],
+    "number": 10,
+    "country": "odd"
+   },
+   {
+    "key": "UniversalCrime.us@East",
+    "id": "UniversalCrime.us@East",
+    "name": "Universal Crime",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/OwSlGMu.png",
+    "urls": [
+     "https://xumo-xumoent-vc-107-xmuvk.fast.nbcuni.com/live/master.m3u8"
+    ],
+    "number": 11,
+    "country": "odd"
+   },
+   {
+    "key": "WorldPokerTour.us@US",
+    "id": "WorldPokerTour.us@US",
+    "name": "World Poker Tour",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/98kLMjj.png",
+    "urls": [
+     "https://amg00218-wptenterprisesi-worldpokertour-xumo-us.amagi.tv/playlist.m3u8",
+     "https://amg00218-wptenterprisesi-worldpokertour-vizious-higoh.amagi.tv/playlist/amg00218-wptenterprisesi-worldpokertour-vizious/playlist.m3u8"
+    ],
+    "number": 12,
+    "country": "odd"
+   },
+   {
+    "key": "MST3K.us@US",
+    "id": "MST3K.us@US",
+    "name": "MST3K",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/2LSdcga.png",
+    "urls": [
+     "https://mst3k-roku.amagi.tv/playlist.m3u8"
+    ],
+    "number": 13,
+    "country": "odd"
+   },
+   {
+    "key": "Crime360.us@SD",
+    "id": "Crime360.us@SD",
+    "name": "A&E: Crime 360",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/IjtaG1m.png",
+    "urls": [
+     "https://f82e592c.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fQ3JpbWUzNjBfSExT/playlist.m3u8"
+    ],
+    "number": 14,
+    "country": "odd"
+   },
+   {
+    "key": "BritBoxMysteries.us@SD",
+    "id": "BritBoxMysteries.us@SD",
+    "name": "BritBox Mysteries",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/PJdzoLN.png",
+    "urls": [
+     "https://linear-796.frequency.stream/mt/vizio/796/hls/master/playlist.m3u8"
+    ],
+    "number": 15,
+    "country": "odd"
+   },
+   {
+    "key": "FailArmy.us@US",
+    "id": "FailArmy.us@US",
+    "name": "FailArmy",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/VIpQJxL.png",
+    "urls": [
+     "https://482d9335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRmFpbEFybXlfSExT/playlist.m3u8",
+     "https://failarmy-international-au.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 16,
+    "country": "odd"
+   },
+   {
+    "key": "IONMystery.us@SD",
+    "id": "IONMystery.us@SD",
+    "name": "ION Mystery",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjYpxzUVryBYUpJKt2cGw-xXkltOtiqS5qiVYSzQi23_sK3U4fQIexnHaGfW7NTpWQeaE&usqp=CAU",
+    "urls": [
+     "https://bdd9b4ef.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fSU9OTXlzdGVyeV9ITFM/playlist.m3u8"
+    ],
+    "number": 17,
+    "country": "odd"
+   },
+   {
+    "key": "LawCrime.us@SD",
+    "id": "LawCrime.us@SD",
+    "name": "Law & Crime",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://yt3.googleusercontent.com/CRP3YudPa55QypbDnIvuh3erLZTsn2HK8ESR-2fJFFiLJVf7US2CKQELCKK_UowmHA3wCjAdxg=s512-c-k-c0x00ffffff-no-rj",
+    "urls": [
+     "https://d7fab335.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fTGF3YW5kQ3JpbWUtMV9ITFM/playlist-absolute_scte_v2.m3u8"
+    ],
+    "number": 18,
+    "country": "odd"
+   },
+   {
+    "key": "MonsterJam.us@SD",
+    "id": "MonsterJam.us@SD",
+    "name": "Monster Jam",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://images-1.rakuten.tv/storage/global-live-channel/translation/artwork/0734ee9d-7417-4f53-a092-e29d6e8146ee-width200-quality90.jpeg",
+    "urls": [
+     "https://wurlspacemob.global.transmit.live/hls/6791101f0b2848c81efe74d7/v1/answermedia_monsterjam_1/vizio_us/latest/main/hls/playlist.m3u8"
+    ],
+    "number": 19,
+    "country": "odd"
+   },
+   {
+    "key": "MysteryScienceTheater3000.us@SD",
+    "id": "MysteryScienceTheater3000.us@SD",
+    "name": "Mystery Science Theater 3000",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/8KWjY4o.png",
+    "urls": [
+     "https://vizioaaaa-mst3k-vizio-eclzp.amagi.tv/playlist/vizioAAAA-mst3k-vizio/playlist.m3u8"
+    ],
+    "number": 20,
+    "country": "odd"
+   },
+   {
+    "key": "TheBobRossChannel.us@SD",
+    "id": "TheBobRossChannel.us@SD",
+    "name": "The Bob Ross Channel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://wurlcineverse.global.transmit.live/hls/678863ef58870f59fceabf94/v1/cinedigm_entertainment_corp_thebobrosschannel_1/vizio_us/latest/main/hls/playlist.m3u8"
+    ],
+    "number": 21,
+    "country": "odd"
+   },
+   {
+    "key": "ThePetCollective.us@US",
+    "id": "ThePetCollective.us@US",
+    "name": "The Pet Collective",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/yH7n2dF.png",
+    "urls": [
+     "https://8bcca9f4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fVGhlUGV0Q29sbGVjdGl2ZV9ITFM/playlist.m3u8"
+    ],
+    "number": 22,
+    "country": "odd"
+   },
+   {
+    "key": "TinyHouseNation.us@SD",
+    "id": "TinyHouseNation.us@SD",
+    "name": "Tiny House Nation",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ai1P06C.png",
+    "urls": [
+     "https://42bea5f2.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fVGlueUhvdXNlTmF0aW9uX0hMUw/playlist.m3u8",
+     "https://adf47c43.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9UaW55SG91c2VOYXRpb25fSExT/playlist.m3u8"
+    ],
+    "number": 23,
+    "country": "odd"
+   },
+   {
+    "key": "DogtheBountyHunter.us@UK",
+    "id": "DogtheBountyHunter.us@UK",
+    "name": "Dog The Bounty Hunter",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/lMICupK.png",
+    "urls": [
+     "https://amg00276-amg00276c11-samsung-gb-3484.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 24,
+    "country": "odd"
+   },
+   {
+    "key": "InsideCrime.us@UK",
+    "id": "InsideCrime.us@UK",
+    "name": "Inside Crime",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/wvQYWsj.png",
+    "urls": [
+     "https://amg00841-aenetworksukane-insidecrime-samsunguk-o968i.amagi.tv/playlist/amg00841-aenetworksukane-insidecrime-samsunguk/playlist.m3u8",
+     "https://aenetworks-insidecrime-rakuten.amagi.tv/playlist.m3u8"
+    ],
+    "number": 25,
+    "country": "odd"
+   },
+   {
+    "key": "MostHaunted.uk@UK",
+    "id": "MostHaunted.uk@UK",
+    "name": "Most Haunted",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/hTDvXxZ.png",
+    "urls": [
+     "https://amg00426-lds-amg00426c17-samsung-gb-10157.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 26,
+    "country": "odd"
+   },
+   {
+    "key": "Survivor.us@SD",
+    "id": "Survivor.us@SD",
+    "name": "Survivor",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Zz9SgY8.png",
+    "urls": [
+     "https://amg00627-banijaygroup-surviour-uk-samsunguk-uyz22.amagi.tv/playlist/amg00627-banijaygroup-survivor-samsunguk/playlist.m3u8"
+    ],
+    "number": 27,
+    "country": "odd"
+   },
+   {
+    "key": "TrueCrime.uk@SD",
+    "id": "TrueCrime.uk@SD",
+    "name": "True Crime UK",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/LK2NFst.png",
+    "urls": [
+     "https://b6cca454.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9UcnVlQ3JpbWVVS2Zyb21DQlNSZWFsaXR5X0hMUw/playlist.m3u8"
+    ],
+    "number": 28,
+    "country": "odd"
+   },
+   {
+    "key": "HauntTV.ca@SD",
+    "id": "HauntTV.ca@SD",
+    "name": "Haunt TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://haunt-tv.com/wp-content/uploads/2022/09/haunt-tv-logo.png",
+    "urls": [
+     "https://bamcahaunttvrakuten.amagi.tv/playlist.m3u8",
+     "https://blueantmediacanada-haunttv-samsungca.amagi.tv/playlist.m3u8",
+     "https://amg01446-blueantmediacan-haunttvaussam-samsungau-vcnai.amagi.tv/playlist/amg01446-blueantmediacan-haunttvaussam-samsungau/playlist.m3u8"
+    ],
+    "number": 29,
+    "country": "odd"
+   },
+   {
+    "key": "MrBeanAnimated.uk@English",
+    "id": "MrBeanAnimated.uk@English",
+    "name": "Mr. Bean Anime",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png",
+    "urls": [
+     "https://amg00627-amg00627c28-rakuten-uk-3984.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanukcc-rakutenuk/playlist.m3u8"
+    ],
+    "number": 30,
+    "country": "odd"
+   },
+   {
+    "key": "Strongman.us@UK",
+    "id": "Strongman.us@UK",
+    "name": "Strongman",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/bVQBF6R.png",
+    "urls": [
+     "https://rightsboosterltd-scl-1-gb.samsung.wurl.tv/playlist.m3u8",
+     "https://rightsboosterltd-scl-1-eu.rakuten.wurl.tv/playlist.m3u8"
+    ],
+    "number": 31,
+    "country": "odd"
+   },
+   {
+    "key": "GhostHunters.us@UK",
+    "id": "GhostHunters.us@UK",
+    "name": "Ghost Hunters",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/KdBr6rG.png",
+    "urls": [
+     "https://amg00353-amg00353c30-samsung-au-3440.playouts.now.amagi.tv/playlist.m3u8"
+    ],
+    "number": 32,
+    "country": "odd"
+   },
+   {
+    "key": "TrueCrimeNow.us@SD",
+    "id": "TrueCrimeNow.us@SD",
+    "name": "True Crime Now",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Y6Hix17.png",
+    "urls": [
+     "https://amg00376-magellan-amg00376c12-samsung-au-1725.playouts.now.amagi.tv/playlist/amg00376-magellantv-truecrimenowaunzin-samsungau/playlist.m3u8"
+    ],
+    "number": 33,
+    "country": "odd"
+   },
+   {
+    "key": "MagicaTv.ec@SD",
+    "id": "MagicaTv.ec@SD",
+    "name": "Magica Tv",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://magicatv.com/magicatv-logo-512.png",
+    "urls": [
+     "https://magicatv.4pu.com/hls/stream.m3u8"
+    ],
+    "number": 34,
+    "country": "odd"
+   },
+   {
+    "key": "TVUFOP.br@HD",
+    "id": "TVUFOP.br@HD",
+    "name": "TV UFOP",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://raw.githubusercontent.com/daniloroxette/tvufop/refs/heads/main/images/tvufop_logo.png",
+    "urls": [
+     "https://app.tvufop.com.br/hls/tvufop.m3u8"
+    ],
+    "number": 35,
+    "country": "odd"
+   },
+   {
+    "key": "MHz Mysteries",
+    "id": "",
+    "name": "MHz Mysteries",
+    "quality": "720p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://mhz-samsung-linear-us.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 36,
+    "country": "odd"
+   },
+   {
+    "key": "Alien Nation",
+    "id": "",
+    "name": "Alien Nation",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://linear-888.frequency.stream/dist/xumo/888/hls/master/playlist.m3u8"
+    ],
+    "number": 37,
+    "country": "odd"
+   },
+   {
+    "key": "American Crimes",
+    "id": "",
+    "name": "American Crimes",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://xumo-xumoent-vc-113-at8kn.fast.nbcuni.com/live/master.m3u8"
+    ],
+    "number": 38,
+    "country": "odd"
+   },
+   {
+    "key": "TV One Crime & Justice",
+    "id": "",
+    "name": "TV One Crime & Justice",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://linear-593.frequency.stream/dist/xumo/593/hls/master/playlist.m3u8"
+    ],
+    "number": 39,
+    "country": "odd"
+   },
+   {
+    "key": "Universal Monsters",
+    "id": "",
+    "name": "Universal Monsters",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://xumo-xumoent-ch824-d4q5c.fast.nbcuni.com/live/master.m3u8"
+    ],
+    "number": 40,
+    "country": "odd"
+   },
+   {
+    "key": "A&E: Storage Wars",
+    "id": "",
+    "name": "A&E: Storage Wars",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://4f756c5c.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fU3RvcmFnZVdhcnNfSExT/playlist.m3u8"
+    ],
+    "number": 41,
+    "country": "odd"
+   },
+   {
+    "key": "Ancient Aliens",
+    "id": "",
+    "name": "Ancient Aliens",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://4c4558f5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fQW5jaWVudEFsaWVuc19ITFM/playlist.m3u8"
+    ],
+    "number": 42,
+    "country": "odd"
+   },
+   {
+    "key": "Crime ThrillHer",
+    "id": "",
+    "name": "Crime ThrillHer",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://6b9d2a66.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fQ3JpbWVUaHJpbGxIZXJfSExT/playlist.m3u8"
+    ],
+    "number": 43,
+    "country": "odd"
+   },
+   {
+    "key": "Crimes Cults Killers",
+    "id": "",
+    "name": "Crimes Cults Killers",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://7fc4fb3d.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fS3JpbWluYWxfSExT/playlist.m3u8"
+    ],
+    "number": 44,
+    "country": "odd"
+   },
+   {
+    "key": "History Channel: Ice Road Truckers",
+    "id": "",
+    "name": "History Channel: Ice Road Truckers",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://aenetworks.global.transmit.live/hls/67be3e4696054518835e5d04/v1/aenetworks_iceroadtruckers_1/vizio_us/latest/main/hls/playlist.m3u8"
+    ],
+    "number": 45,
+    "country": "odd"
+   },
+   {
+    "key": "Jail",
+    "id": "",
+    "name": "Jail",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://langleyproductions-jail-1-us.vizio.wurl.tv/playlist.m3u8"
+    ],
+    "number": 46,
+    "country": "odd"
+   },
+   {
+    "key": "Mysteria",
+    "id": "",
+    "name": "Mysteria",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://linear-541.frequency.stream/mt/vizio/541/hls/master/playlist.m3u8"
+    ],
+    "number": 47,
+    "country": "odd"
+   },
+   {
+    "key": "RedBullTV.at@US",
+    "id": "RedBullTV.at@US",
+    "name": "Red Bull TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.postimg.cc/8c78JM28/image.png",
+    "urls": [
+     "https://freqsyndlin.redbull.com/644/vizio/hls/master/playlist.m3u8"
+    ],
+    "number": 48,
+    "country": "odd"
+   },
+   {
+    "key": "60 Days in Jail",
+    "id": "",
+    "name": "60 Days in Jail",
+    "quality": "720p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://39328386.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl82MERheXNJbklOVExfSExT/playlist.m3u8"
+    ],
+    "number": 49,
+    "country": "odd"
+   },
+   {
+    "key": "Hoarders",
+    "id": "",
+    "name": "Hoarders",
+    "quality": "720p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://eada4a55.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9Ib2FyZGVyc19ITFM/playlist.m3u8"
+    ],
+    "number": 50,
+    "country": "odd"
+   }
+  ],
+  "ca": [
+   {
+    "key": "Savoirmedia.ca@CFTUDT",
+    "id": "Savoirmedia.ca@CFTUDT",
+    "name": "Canal Savoir",
+    "quality": "360p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/9/97/Savoir_m%C3%A9dia_logo_3.png",
+    "urls": [
+     "https://hls.savoir.media/live/stream.m3u8"
+    ],
+    "number": 1,
+    "country": "ca"
+   },
+   {
+    "key": "CBCNewsNetwork.ca@SD",
+    "id": "CBCNewsNetwork.ca@SD",
+    "name": "CBC News Network",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/SjTdhvJ.png",
+    "urls": [
+     "https://aka-live1050.delivery.roku.com/0c24a9ef-e9c3-485c-bf68-3f1ae5ef3e85/t2-origin/out/v1/live.m3u8"
+    ],
+    "number": 2,
+    "country": "ca"
+   },
+   {
+    "key": "CityNewsCalgary.ca@SD",
+    "id": "CityNewsCalgary.ca@SD",
+    "name": "CityNews Calgary",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://m.media-amazon.com/images/I/51Icdznow+L.png",
+    "urls": [
+     "https://citynewsregional.akamaized.net/hls/live/1024053/Regional_Live_8/master.m3u8"
+    ],
+    "number": 3,
+    "country": "ca"
+   },
+   {
+    "key": "CityNewsEdmonton.ca@SD",
+    "id": "CityNewsEdmonton.ca@SD",
+    "name": "CityNews Edmonton",
+    "quality": "",
+    "part247": true,
+    "logo": "https://m.media-amazon.com/images/I/51Icdznow+L.png",
+    "urls": [
+     "https://citynewsregional.akamaized.net/hls/live/1024053/Regional_Live_8/Video-2Mbps.m3u8"
+    ],
+    "number": 4,
+    "country": "ca"
+   },
+   {
+    "key": "CityNewsToronto.ca@SD",
+    "id": "CityNewsToronto.ca@SD",
+    "name": "CityNews Toronto",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://m.media-amazon.com/images/I/51Icdznow+L.png",
+    "urls": [
+     "https://citynewsregional.akamaized.net/hls/live/1024052/Regional_Live_7/master.m3u8"
+    ],
+    "number": 5,
+    "country": "ca"
+   },
+   {
+    "key": "CityNewsVancouver.ca@SD",
+    "id": "CityNewsVancouver.ca@SD",
+    "name": "CityNews Vancouver",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://m.media-amazon.com/images/I/51Icdznow+L.png",
+    "urls": [
+     "https://citynewsregional.akamaized.net/hls/live/1024054/Regional_Live_9/master.m3u8"
+    ],
+    "number": 6,
+    "country": "ca"
+   },
+   {
+    "key": "DoyelTV.ca@SD",
+    "id": "DoyelTV.ca@SD",
+    "name": "Doyel TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/8pR8Q4J.png",
+    "urls": [
+     "https://3d46w.doyeltv.com/memfs/aa3aa6f7-ec12-41a2-8183-a891e157bbf8.m3u8"
+    ],
+    "number": 7,
+    "country": "ca"
+   },
+   {
+    "key": "ErfanHalghehTV.ca@SD",
+    "id": "ErfanHalghehTV.ca@SD",
+    "name": "Erfan Halgheh TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.ibb.co/mGC5BMR/erfan-halgheh-tv-au.png",
+    "urls": [
+     "https://hls.erfanhalgheh.live/hls/stream.m3u8"
+    ],
+    "number": 8,
+    "country": "ca"
+   },
+   {
+    "key": "GustoTV.ca@SD",
+    "id": "GustoTV.ca@SD",
+    "name": "Gusto TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/swUX3hQ.png",
+    "urls": [
+     "https://e75fc053c0d2406fb74cdd71d77e1a7f.mediatailor.us-east-1.amazonaws.com/v1/master/f4e8c53a8367a5b58e20ce054ea3ce25a3e904d3/RakutenTV-eu_GustoTV/playlist.m3u8"
+    ],
+    "number": 9,
+    "country": "ca"
+   },
+   {
+    "key": "SohailTV.ca@SD",
+    "id": "SohailTV.ca@SD",
+    "name": "Sohail TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.ibb.co/dtzjKfT/Sohail-TV.png",
+    "urls": [
+     "https://iptv.sohailtv.com/sohail/playlist/index.m3u8"
+    ],
+    "number": 10,
+    "country": "ca"
+   },
+   {
+    "key": "TSC.ca@SD",
+    "id": "TSC.ca@SD",
+    "name": "Today's Shopping Choice (TSC)",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/TSC_logo.svg/960px-TSC_logo.svg.png",
+    "urls": [
+     "https://tscamd.akamaized.net/hls/live/503340/TSCLive/master.m3u8"
+    ],
+    "number": 11,
+    "country": "ca"
+   },
+   {
+    "key": "DryBarComedyPlus.us@SD",
+    "id": "DryBarComedyPlus.us@SD",
+    "name": "DryBar Comedy",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/3N2C60N.png",
+    "urls": [
+     "https://drybar-drybarcomedy-1-ca.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 12,
+    "country": "ca"
+   },
+   {
+    "key": "HauntTV.ca@SD",
+    "id": "HauntTV.ca@SD",
+    "name": "Haunt TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://haunt-tv.com/wp-content/uploads/2022/09/haunt-tv-logo.png",
+    "urls": [
+     "https://blueantmediacanada-haunttv-samsungca.amagi.tv/playlist.m3u8"
+    ],
+    "number": 13,
+    "country": "ca"
+   },
+   {
+    "key": "InWonder.nl@SD",
+    "id": "InWonder.nl@SD",
+    "name": "InWonder",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://cdn.uc.assets.prezly.com/1e0b2617-b145-4489-9d63-ba8438489f26/InWonder_portrait-black.png",
+    "urls": [
+     "https://inwonder-samsung-canada.amagi.tv/playlist.m3u8"
+    ],
+    "number": 14,
+    "country": "ca"
+   },
+   {
+    "key": "MHZ.ca@SD",
+    "id": "MHZ.ca@SD",
+    "name": "MHZ",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/a5fw83n.jpg",
+    "urls": [
+     "https://mhz-samsung-linear-ca.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 15,
+    "country": "ca"
+   },
+   {
+    "key": "PeopleAreAwesome.us@SD",
+    "id": "PeopleAreAwesome.us@SD",
+    "name": "People are Awesome",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/MsIx7Ax.png",
+    "urls": [
+     "https://jukin-peopleareawesome-2-ca.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 16,
+    "country": "ca"
+   },
+   {
+    "key": "The Jack Hannah Channel",
+    "id": "",
+    "name": "The Jack Hannah Channel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://littonjackhannah-samsungca.amagi.tv/playlist.m3u8"
+    ],
+    "number": 17,
+    "country": "ca"
+   }
+  ],
+  "in": [
+   {
+    "key": "9XJhakaas.in@SD",
+    "id": "9XJhakaas.in@SD",
+    "name": "9X Jhakaas",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s90012_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://amg01281-9xmediapvtltd-9xjhakaas-samsungin-ci2cs.amagi.tv/playlist/amg01281-9xmediapvtltd-9xjhakaas-samsungin/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "in"
+   },
+   {
+    "key": "9XTashan.in@SD",
+    "id": "9XTashan.in@SD",
+    "name": "9X Tashan",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s142504_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://amg01281-9xmediapvtltd-9xtashan-samsungin-xz1sd.amagi.tv/playlist/amg01281-9xmediapvtltd-9xtashan-samsungin/playlist.m3u8"
+    ],
+    "number": 2,
+    "country": "in"
+   },
+   {
+    "key": "AajTak.in@SD",
+    "id": "AajTak.in@SD",
+    "name": "Aaj Tak",
+    "quality": "404p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s142507_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://aajtaklive-amd.akamaized.net/hls/live/2014416/aajtak/aajtaklive/live_404p/chunks.m3u8"
+    ],
+    "number": 3,
+    "country": "in"
+   },
+   {
+    "key": "Aastha.in@HD",
+    "id": "Aastha.in@HD",
+    "name": "Aastha",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s158133_ld_h9_ab.png?lock=720x540",
+    "urls": [
+     "https://aasthaott.akamaized.net/110923/smil:aasthatv.smil/index.m3u8"
+    ],
+    "number": 4,
+    "country": "in"
+   },
+   {
+    "key": "AasthaBhajan.in@SD",
+    "id": "AasthaBhajan.in@SD",
+    "name": "Aastha Bhajan",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s142514_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://aasthaott.akamaized.net/110923/smil:bhajan.smil/playlist.m3u8"
+    ],
+    "number": 5,
+    "country": "in"
+   },
+   {
+    "key": "AasthaGujarati.in@SD",
+    "id": "AasthaGujarati.in@SD",
+    "name": "Aastha Gujarati",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Aastha_Tamil.png",
+    "urls": [
+     "https://aasthaott.akamaized.net/110923/smil:aasthagujrati.smil/playlist.m3u8"
+    ],
+    "number": 6,
+    "country": "in"
+   },
+   {
+    "key": "AasthaKannada.in@SD",
+    "id": "AasthaKannada.in@SD",
+    "name": "Aastha Kannada",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s158134_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://aasthaott.akamaized.net/110923/smil:aasthakannada.smil/playlist.m3u8"
+    ],
+    "number": 7,
+    "country": "in"
+   },
+   {
+    "key": "AasthaPrime1.in@SD",
+    "id": "AasthaPrime1.in@SD",
+    "name": "Aastha Prime 1",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/LyWSMJS.png",
+    "urls": [
+     "https://aasthaott.akamaized.net/110923/smil:aasthaprime1.smil/master.m3u8"
+    ],
+    "number": 8,
+    "country": "in"
+   },
+   {
+    "key": "AasthaTamil.in@SD",
+    "id": "AasthaTamil.in@SD",
+    "name": "Aastha Tamil",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://i.imgur.com/YQK9ewf.png",
+    "urls": [
+     "https://aasthaott.akamaized.net/110923/smil:aasthatamil.smil/playlist.m3u8"
+    ],
+    "number": 9,
+    "country": "in"
+   },
+   {
+    "key": "AasthaTelugu.in@SD",
+    "id": "AasthaTelugu.in@SD",
+    "name": "Aastha Telugu",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s158136_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://aasthaott.akamaized.net/110923/smil:aasthatelugu.smil/playlist.m3u8"
+    ],
+    "number": 10,
+    "country": "in"
+   },
+   {
+    "key": "AnjanTV.in@SD",
+    "id": "AnjanTV.in@SD",
+    "name": "Anjan TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/sh0yFSf.png",
+    "urls": [
+     "https://anjan.vstream.online/anjanorg/ngrp:anjan_hdall/playlist.m3u8"
+    ],
+    "number": 11,
+    "country": "in"
+   },
+   {
+    "key": "AsianetNews.in@SD",
+    "id": "AsianetNews.in@SD",
+    "name": "Asianet News",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.postimg.cc/8PpPrn4Z/asianetnews.jpg",
+    "urls": [
+     "https://amg13737-amg13737c1-amgplt0016.playout.now3.amagi.tv/playlist/amg13737-amg13737c1-amgplt0016/playlist.m3u8"
+    ],
+    "number": 12,
+    "country": "in"
+   },
+   {
+    "key": "AsianetSuvarnaNews.in@SD",
+    "id": "AsianetSuvarnaNews.in@SD",
+    "name": "Asianet Suvarna News",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s142682_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://asianet-prasarbharati.vgcdn.net/out/v1/bd05c931d9d94d288bbe455cc0f7e229/playlist.m3u8"
+    ],
+    "number": 13,
+    "country": "in"
+   },
+   {
+    "key": "BanglaJago.in@SD",
+    "id": "BanglaJago.in@SD",
+    "name": "Bangla Jago",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Bangla_Jago.png",
+    "urls": [
+     "https://banglajagotv.livebox.co.in/banglajagohls/24x7.m3u8"
+    ],
+    "number": 14,
+    "country": "in"
+   },
+   {
+    "key": "BhagyamTV.in@SD",
+    "id": "BhagyamTV.in@SD",
+    "name": "Bhagyam TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/aanadhamtvtamil.png",
+    "urls": [
+     "https://ott.bhagyam.net/hls/bhagyamweb/index-1409148900-now.m3u8"
+    ],
+    "number": 15,
+    "country": "in"
+   },
+   {
+    "key": "BhojpuriCinema.in@SD",
+    "id": "BhojpuriCinema.in@SD",
+    "name": "Bhojpuri Cinema",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s142713_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://amg01448-samsungin-enterr10bhojpuri-samsungin-ad-fv.amagi.tv/playlist/amg01448-samsungin-enterr10bhojpuri-samsungin/playlist.m3u8"
+    ],
+    "number": 16,
+    "country": "in"
+   },
+   {
+    "key": "ChardiklaGurbaaniTV.in@SD",
+    "id": "ChardiklaGurbaaniTV.in@SD",
+    "name": "Chardikla Gurbaani TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/NXD8CPq.png",
+    "urls": [
+     "https://chardikalatimestv.gigabitcdn.net/in-chardikala/chardikala-gurbani-tv/playlist.m3u8"
+    ],
+    "number": 17,
+    "country": "in"
+   },
+   {
+    "key": "ChardiklaTimeTV.in@SD",
+    "id": "ChardiklaTimeTV.in@SD",
+    "name": "Chardikla Time TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s142736_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://chardikalagurbanitv.gigabitcdn.net/in-chardikala/chardikala-timetv/playlist.m3u8"
+    ],
+    "number": 18,
+    "country": "in"
+   },
+   {
+    "key": "ChardiklaTimeTVNorthAmerica.in@SD",
+    "id": "ChardiklaTimeTVNorthAmerica.in@SD",
+    "name": "Chardikla Time TV North America",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/IUeMFey.jpg",
+    "urls": [
+     "https://chardikalanorthamerica.gigabitcdn.net/in-chardikala/chardikala-north-usa/playlist.m3u8"
+    ],
+    "number": 19,
+    "country": "in"
+   },
+   {
+    "key": "CineJomjomat.in@SD",
+    "id": "CineJomjomat.in@SD",
+    "name": "Cine Jomjomat",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Cine_Jomjomat.png",
+    "urls": [
+     "https://amg13779-amg13779c1-amgplt0016.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg13779-amg13779c1-amgplt0016/playlist.m3u8"
+    ],
+    "number": 20,
+    "country": "in"
+   },
+   {
+    "key": "D5ChannelPunjabi.in@SD",
+    "id": "D5ChannelPunjabi.in@SD",
+    "name": "D5 Channel Punjabi",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://play-lh.googleusercontent.com/8zcsR5HWFk84RwYkA6r-OXvYzFtVBOmgnicCYMGXPAmMKEozaRQ9Idw4g2dljsIvZ5ES6r8G_lxs19IU9h-ADg",
+    "urls": [
+     "https://d5channel.akamaized.net/D5Channel/master.m3u8"
+    ],
+    "number": 21,
+    "country": "in"
+   },
+   {
+    "key": "Dangal2.in@SD",
+    "id": "Dangal2.in@SD",
+    "name": "Dangal 2",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/BEr1r7L.png",
+    "urls": [
+     "https://live-dangal2.akamaized.net/liveabr/playlist.m3u8"
+    ],
+    "number": 22,
+    "country": "in"
+   },
+   {
+    "key": "DangalTV.in@SD",
+    "id": "DangalTV.in@SD",
+    "name": "Dangal TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s142771_ld_h9_aa.png?lock=720x540",
+    "urls": [
+     "https://live-dangal.akamaized.net/liveabr/playlist.m3u8"
+    ],
+    "number": 23,
+    "country": "in"
+   },
+   {
+    "key": "DesiChannel.in@SD",
+    "id": "DesiChannel.in@SD",
+    "name": "Desi Channel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://desichannel.in/wp-content/uploads/2025/01/desi-channel.png",
+    "urls": [
+     "https://desichannel.kableone.com/desichannel/master.m3u8"
+    ],
+    "number": 24,
+    "country": "in"
+   },
+   {
+    "key": "EkamraBharatOdia.in@SD",
+    "id": "EkamraBharatOdia.in@SD",
+    "name": "Ekamra Bharat Odia",
+    "quality": "400p",
+    "part247": true,
+    "logo": "https://jiotv.catchup.cdn.jio.com/dare_images/images/Ekamra_Bharat_Odia.png",
+    "urls": [
+     "https://live.ekamraott.com/bharat/bharat/index.m3u8"
+    ],
+    "number": 25,
+    "country": "in"
+   },
+   {
+    "key": "Enterr10Bangla.in@SD",
+    "id": "Enterr10Bangla.in@SD",
+    "name": "Enterr 10 Bangla",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s143018_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://amg01448-samsungin-enterr10bangla-samsungin-ad-gg.amagi.tv/playlist/amg01448-samsungin-enterr10bangla-samsungin/playlist.m3u8"
+    ],
+    "number": 26,
+    "country": "in"
+   },
+   {
+    "key": "GangaurTV.in@SD",
+    "id": "GangaurTV.in@SD",
+    "name": "Gangaur TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://jiotvimages.cdn.jio.com/dare_images/images/Gangaur.png",
+    "urls": [
+     "https://pbgangaur.wiseplayout.com/Gangaur/master.m3u8"
+    ],
+    "number": 27,
+    "country": "in"
+   },
+   {
+    "key": "GemTV.in@SD",
+    "id": "GemTV.in@SD",
+    "name": "Gem TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://gemlive.tv/wp-content/uploads/2024/01/final-logo.png",
+    "urls": [
+     "https://gemtv.circle7stream.com/gem/fcce47a8559e30755582c396ce7fce9e.sdp/playlist.m3u8"
+    ],
+    "number": 28,
+    "country": "in"
+   },
+   {
+    "key": "GTCNews.in@SD",
+    "id": "GTCNews.in@SD",
+    "name": "GTC News",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://www.thegtcnetwork.com/gtc-news.png",
+    "urls": [
+     "https://gtcnews.akamaized.net/gtcnews/index.m3u8"
+    ],
+    "number": 29,
+    "country": "in"
+   },
+   {
+    "key": "GTCPunjabi.in@SD",
+    "id": "GTCPunjabi.in@SD",
+    "name": "GTC Punjabi",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://media.thegtcnetwork.com/uploads/gtc-pujabin-s.jpg",
+    "urls": [
+     "https://gtcpunjabi.akamaized.net/gtcpunjabi/index.m3u8"
+    ],
+    "number": 30,
+    "country": "in"
+   },
+   {
+    "key": "GuaranteeNews.in@SD",
+    "id": "GuaranteeNews.in@SD",
+    "name": "Guarantee News",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://media.licdn.com/dms/image/v2/D560BAQHYZzbGJ7ViZA/company-logo_200_200/company-logo_200_200/0/1728031377890?e=2147483647&v=beta&t=bIsZgNUCcg0M_-Zqeu5wKYgBt_1-pI798X9lP5CxhTM",
+    "urls": [
+     "https://guaranteenews.in:8443/live/gnews/index.m3u8"
+    ],
+    "number": 31,
+    "country": "in"
+   },
+   {
+    "key": "HamdardTV.ca@SD",
+    "id": "HamdardTV.ca@SD",
+    "name": "Hamdard TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.ibb.co/JcD2xck/logo-hamda.png",
+    "urls": [
+     "https://tv.hamdardtv.com/hamdard/index.m3u8"
+    ],
+    "number": 32,
+    "country": "in"
+   },
+   {
+    "key": "HareKrsnaTV.in@SD",
+    "id": "HareKrsnaTV.in@SD",
+    "name": "Hare Krsna TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s143102_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://zenga.hk.harekrsnatv.com/harekrsna/tv/playlist.m3u8"
+    ],
+    "number": 33,
+    "country": "in"
+   },
+   {
+    "key": "IBC24.in@SD",
+    "id": "IBC24.in@SD",
+    "name": "IBC 24",
+    "quality": "576p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s143156_ld_h6_aa.png?lock=720x540",
+    "urls": [
+     "https://ott-prasar.ibc24.in/livestream.m3u8"
+    ],
+    "number": 34,
+    "country": "in"
+   },
+   {
+    "key": "IndiaTV.in@SD",
+    "id": "IndiaTV.in@SD",
+    "name": "India TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s143199_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://vg-indiatv-waves.vgcdn.net/vglive-sk-394591/playlist.m3u8"
+    ],
+    "number": 35,
+    "country": "in"
+   },
+   {
+    "key": "JoyTV.in@SD",
+    "id": "JoyTV.in@SD",
+    "name": "Joy TV",
+    "quality": "576p",
+    "part247": true,
+    "logo": "https://joytvchennai.org/wp-content/uploads/2026/04/cropped-512.png",
+    "urls": [
+     "https://joy.inet.moe/live/joytv/index.m3u8"
+    ],
+    "number": 36,
+    "country": "in"
+   },
+   {
+    "key": "JTBSClassic.in@Main",
+    "id": "JTBSClassic.in@Main",
+    "name": "JTBS Classic",
+    "quality": "",
+    "part247": true,
+    "logo": "https://jtbsclassic.dpdns.org/logo.png",
+    "urls": [
+     "https://jtbsclassic.dpdns.org/live.m3u8"
+    ],
+    "number": 37,
+    "country": "in"
+   },
+   {
+    "key": "KanakNews.in@SD",
+    "id": "KanakNews.in@SD",
+    "name": "Kanak News",
+    "quality": "576p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/s143252_ld_h15_aa.png?lock=720x540",
+    "urls": [
+     "https://live-kanaknews.videostech.cloud/master.m3u8"
+    ],
+    "number": 38,
+    "country": "in"
+   },
+   {
+    "key": "LifeTV.in@SD",
+    "id": "LifeTV.in@SD",
+    "name": "Life TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.ibb.co/v1C0bdR/logo-1.png",
+    "urls": [
+     "https://lifetv.livebox.co.in/lifetvhls/lifetv.m3u8"
+    ],
+    "number": 39,
+    "country": "in"
+   },
+   {
+    "key": "LivingIndiaNews.in@SD",
+    "id": "LivingIndiaNews.in@SD",
+    "name": "Living India News",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://dtil.tmsimg.com/assets/GNLZZGG002NYXN8.png?lock=720x540",
+    "urls": [
+     "https://livingindiaottlive.akamaized.net/livingindia/index.m3u8"
+    ],
+    "number": 40,
+    "country": "in"
+   }
+  ],
+  "af": [
+   {
+    "key": "WildEarth.za@SD",
+    "id": "WildEarth.za@SD",
+    "name": "WildEarth",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Vhv5gjN.png",
+    "urls": [
+     "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01290-wildearth-oando/playlist.m3u8",
+     "https://wildearth-ono.amagi.tv/playlist/amg01290-wildearth-oando/playlist.m3u8",
+     "https://wildearth-xumo.amagi.tv/master.m3u8"
+    ],
+    "number": 1,
+    "country": "af"
+   },
+   {
+    "key": "LN24SA.za@SD",
+    "id": "LN24SA.za@SD",
+    "name": "LN24SA",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Hg5YTwu.png",
+    "urls": [
+     "https://cdnstack.internetmultimediaonline.org/ln24/ln24.stream/playlist.m3u8"
+    ],
+    "number": 2,
+    "country": "af"
+   },
+   {
+    "key": "HopeChannelAfrica.za@SD",
+    "id": "HopeChannelAfrica.za@SD",
+    "name": "Hope Channel Africa",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/SFacyYO.png",
+    "urls": [
+     "https://jstre.am/live/jsl:i1onRBELcGV.m3u8"
+    ],
+    "number": 3,
+    "country": "af"
+   },
+   {
+    "key": "FaithAfrica.za@SD",
+    "id": "FaithAfrica.za@SD",
+    "name": "Faith Africa",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/yAZE7aU.png",
+    "urls": [
+     "https://faithnow-hls.secdn.net/faithnow-holland-channel/play/FaithAfrica.smil/playlist.m3u8"
+    ],
+    "number": 4,
+    "country": "af"
+   },
+   {
+    "key": "NewsCentral.ng@SD",
+    "id": "NewsCentral.ng@SD",
+    "name": "News Central",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/qvCgI8N.png",
+    "urls": [
+     "https://wf.newscentral.ng:8443/hls/stream.m3u8"
+    ],
+    "number": 5,
+    "country": "af"
+   },
+   {
+    "key": "TVC.ng@SD",
+    "id": "TVC.ng@SD",
+    "name": "TVC",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ReV8R5S.png",
+    "urls": [
+     "https://tvce.gridpapaservers.com/TVCSEPT/ngrp:myStream_all/playlist.m3u8"
+    ],
+    "number": 6,
+    "country": "af"
+   },
+   {
+    "key": "FortisTV.ng@SD",
+    "id": "FortisTV.ng@SD",
+    "name": "Fortis TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/HoO9Urd.jpg",
+    "urls": [
+     "https://stream.fortistv.com/hls/fortis-news/index.m3u8"
+    ],
+    "number": 7,
+    "country": "af"
+   },
+   {
+    "key": "WazobiaMaxTVNigeria.ng@SD",
+    "id": "WazobiaMaxTVNigeria.ng@SD",
+    "name": "Wazobia Max TV Nigeria",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/IeioxBp.png",
+    "urls": [
+     "https://wazobia.live:8333/channel/wmax.m3u8"
+    ],
+    "number": 8,
+    "country": "af"
+   },
+   {
+    "key": "WazobiaMaxTVPortHarcourt.ng@SD",
+    "id": "WazobiaMaxTVPortHarcourt.ng@SD",
+    "name": "Wazobia Max TV Port Harcourt",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://rndcdn.dstv.com/dstvcms/2016/10/20/WazobiaMaz_new4-4logo_001_xlrg.png",
+    "urls": [
+     "https://wazobia.live:8333/channel/wmaxph.m3u8"
+    ],
+    "number": 9,
+    "country": "af"
+   },
+   {
+    "key": "GalaxyTV.ng@SD",
+    "id": "GalaxyTV.ng@SD",
+    "name": "Galaxy TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/BV0JuyX.png",
+    "urls": [
+     "https://www.galaxytvonline.com/hls/flip/master.m3u8"
+    ],
+    "number": 10,
+    "country": "af"
+   },
+   {
+    "key": "MOGPATV.gh@SD",
+    "id": "MOGPATV.gh@SD",
+    "name": "MOGPA TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/34PmVAq.png",
+    "urls": [
+     "https://srt.mogpa.org:30443/mogpatvplus/website_tv/playlist.m3u8"
+    ],
+    "number": 11,
+    "country": "af"
+   },
+   {
+    "key": "KamemeTV.ke@SD",
+    "id": "KamemeTV.ke@SD",
+    "name": "Kameme TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/z0yttDX.png",
+    "urls": [
+     "https://kamemetv.co.ke/hls/ktv.m3u8"
+    ],
+    "number": 12,
+    "country": "af"
+   },
+   {
+    "key": "MahaasinTV.tz@SD",
+    "id": "MahaasinTV.tz@SD",
+    "name": "Mahaasin TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/wdfdKvC.png",
+    "urls": [
+     "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8"
+    ],
+    "number": 13,
+    "country": "af"
+   },
+   {
+    "key": "TBC1.tz@SD",
+    "id": "TBC1.tz@SD",
+    "name": "TBC1",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/OmiVZ1u.png",
+    "urls": [
+     "https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8"
+    ],
+    "number": 14,
+    "country": "af"
+   },
+   {
+    "key": "ACWUGTV.ug@SD",
+    "id": "ACWUGTV.ug@SD",
+    "name": "ACW UG TV",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://i.imgur.com/8pzEmcJ.jpeg",
+    "urls": [
+     "https://live.acwugtv.com/hls/stream.m3u8"
+    ],
+    "number": 15,
+    "country": "af"
+   },
+   {
+    "key": "BBSTV.ug@SD",
+    "id": "BBSTV.ug@SD",
+    "name": "BBS TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/Hub1AXv.png",
+    "urls": [
+     "https://bbstv.ug/hls/ch01/index.m3u8"
+    ],
+    "number": 16,
+    "country": "af"
+   },
+   {
+    "key": "DreamTV.ug@SD",
+    "id": "DreamTV.ug@SD",
+    "name": "Dream TV",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://i.imgur.com/XRUDhqQ.png",
+    "urls": [
+     "https://streamfi-dreamtv1.zettawiseroutes.com:8181/hls/stream.m3u8"
+    ],
+    "number": 17,
+    "country": "af"
+   },
+   {
+    "key": "FORTTV.ug@SD",
+    "id": "FORTTV.ug@SD",
+    "name": "FORT TV",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://i.ibb.co/4KN5zW9/fort-tv-logo-GENE.png",
+    "urls": [
+     "https://fort.co-works.org/memfs/87017643-274a-4bc0-a786-7767a0d159c2.m3u8"
+    ],
+    "number": 18,
+    "country": "af"
+   },
+   {
+    "key": "RwenzoriTV.ug@SD",
+    "id": "RwenzoriTV.ug@SD",
+    "name": "Rwenzori TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/qo4QHfz.png",
+    "urls": [
+     "https://stream.rwenzoritv.com:3232/live/rwenzoritvlive.m3u8"
+    ],
+    "number": 19,
+    "country": "af"
+   },
+   {
+    "key": "TV1.rw@SD",
+    "id": "TV1.rw@SD",
+    "name": "TV1",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://i.imgur.com/nQNOHJx.png",
+    "urls": [
+     "https://live.tv1.rw/index.m3u8"
+    ],
+    "number": 20,
+    "country": "af"
+   },
+   {
+    "key": "KemetTV.cm@SD",
+    "id": "KemetTV.cm@SD",
+    "name": "Kemet TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/NZ0YqOb.jpeg",
+    "urls": [
+     "https://kemettv.cm/memfs/4e7fb105-9f92-4e8d-a7cd-09923f17a577.m3u8"
+    ],
+    "number": 21,
+    "country": "af"
+   },
+   {
+    "key": "LauraDaveMediaTV.cm@SD",
+    "id": "LauraDaveMediaTV.cm@SD",
+    "name": "Laura Dave Media TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/zzG1S2n.png",
+    "urls": [
+     "https://streaming.lauradavemedia.com/ldm/index.m3u8"
+    ],
+    "number": 22,
+    "country": "af"
+   },
+   {
+    "key": "BeninWebTV.bj@SD",
+    "id": "BeninWebTV.bj@SD",
+    "name": "Bénin Web TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/CYy4n0N.png",
+    "urls": [
+     "https://stream.beninwebtv.bj/2/live/stream.m3u8"
+    ],
+    "number": 23,
+    "country": "af"
+   },
+   {
+    "key": "DigitalChannel.bj@SD",
+    "id": "DigitalChannel.bj@SD",
+    "name": "Digital Channel",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://digitalchannel.bj/wp-content/uploads/2025/03/cropped-logo-192x192.png",
+    "urls": [
+     "https://stream.digitalchannel.bj/live/ds_64de185c18c9d786a760f01e0e592348.m3u8"
+    ],
+    "number": 24,
+    "country": "af"
+   },
+   {
+    "key": "HC2TV.bj@SD",
+    "id": "HC2TV.bj@SD",
+    "name": "HC2 TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/CV38429.jpeg",
+    "urls": [
+     "https://stream.hc2tv.bj/2/live/stream.m3u8"
+    ],
+    "number": 25,
+    "country": "af"
+   },
+   {
+    "key": "ICONETV.bj@SD",
+    "id": "ICONETV.bj@SD",
+    "name": "ICONE TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/Aws11wj.jpeg",
+    "urls": [
+     "https://lecteur.iconetv.bj/hls/stream.m3u8"
+    ],
+    "number": 26,
+    "country": "af"
+   },
+   {
+    "key": "TVCBenin.bj@SD",
+    "id": "TVCBenin.bj@SD",
+    "name": "TVC Bénin",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/oUnEYl5.png",
+    "urls": [
+     "https://live.tvcbenin.com/direct/729c37a1d3319ee21991227b1f84c687.sdp/playlist.m3u8"
+    ],
+    "number": 27,
+    "country": "af"
+   },
+   {
+    "key": "DaabaaruTV.bj@SD",
+    "id": "DaabaaruTV.bj@SD",
+    "name": "Daabaaru TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/G4niWUp.png",
+    "urls": [
+     "https://tv.daabaaru.bj/hls/live.m3u8"
+    ],
+    "number": 28,
+    "country": "af"
+   },
+   {
+    "key": "MeieTVMali.ml@SD",
+    "id": "MeieTVMali.ml@SD",
+    "name": "Meie TV Mali",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://www.eglisemeiemali.org/wp-content/uploads/2024/01/logo-MEIE2023.png",
+    "urls": [
+     "https://meietv.eglisemeiemali.org/hls/meie.m3u8"
+    ],
+    "number": 29,
+    "country": "af"
+   },
+   {
+    "key": "SavaneTV.bf@SD",
+    "id": "SavaneTV.bf@SD",
+    "name": "Savane TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/mv3S1Zc.png",
+    "urls": [
+     "https://savane24.tv:5443/LiveApp/streams/Y4fyif69Q0ll6MeH2190896734859843.m3u8"
+    ],
+    "number": 30,
+    "country": "af"
+   },
+   {
+    "key": "TVM.mz@SD",
+    "id": "TVM.mz@SD",
+    "name": "TVM",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/Vqv7R3Y.png",
+    "urls": [
+     "https://stream.tvm.co.mz/hls/tvm/playlist.m3u8"
+    ],
+    "number": 31,
+    "country": "af"
+   },
+   {
+    "key": "DabangaTV.sd@SD",
+    "id": "DabangaTV.sd@SD",
+    "name": "Dabanga TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/BH1N6TA.png",
+    "urls": [
+     "https://hls.dabangasudan.org/hls/stream.m3u8"
+    ],
+    "number": 32,
+    "country": "af"
+   },
+   {
+    "key": "ElHeddafTV.dz@SD",
+    "id": "ElHeddafTV.dz@SD",
+    "name": "El-Heddaf TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/cDkIDIA.png",
+    "urls": [
+     "https://live.elheddaftv.com:8081/elheddaftv/index.m3u8"
+    ],
+    "number": 33,
+    "country": "af"
+   },
+   {
+    "key": "ElyssaTV.tn@HD",
+    "id": "ElyssaTV.tn@HD",
+    "name": "Elyssa TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://tv.elyssatv.com/logo.png",
+    "urls": [
+     "https://tv.elyssatv.com/live/master.m3u8"
+    ],
+    "number": 34,
+    "country": "af"
+   },
+   {
+    "key": "MosaiqueFM.tn@SD",
+    "id": "MosaiqueFM.tn@SD",
+    "name": "Mosaique FM",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/GDUykah.png",
+    "urls": [
+     "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR"
+    ],
+    "number": 35,
+    "country": "af"
+   },
+   {
+    "key": "TanasuhTV.ly@HD",
+    "id": "TanasuhTV.ly@HD",
+    "name": "Tanasuh TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/iBAhM2v.png",
+    "urls": [
+     "https://tip.stream.tanasuh.tv:4434/live/smil:tanasuhtv.smil/playlist.m3u8"
+    ],
+    "number": 36,
+    "country": "af"
+   }
+  ],
+  "me": [
+   {
+    "key": "Alarabiya.ae@SD",
+    "id": "Alarabiya.ae@SD",
+    "name": "Al Arabiya",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/NXFkYFj.png",
+    "urls": [
+     "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8"
+    ],
+    "number": 1,
+    "country": "me"
+   },
+   {
+    "key": "AlArabiyaBusiness.ae@SD",
+    "id": "AlArabiyaBusiness.ae@SD",
+    "name": "Al Arabiya Business",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/eEV4r6J.jpg",
+    "urls": [
+     "https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8"
+    ],
+    "number": 2,
+    "country": "me"
+   },
+   {
+    "key": "AlArabiyaPrograms.ae@SD",
+    "id": "AlArabiyaPrograms.ae@SD",
+    "name": "Al Arabiya Programs",
+    "quality": "1280p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Hoc3cfO.png",
+    "urls": [
+     "https://live.alarabiya.net/alarabiapublish/aaprograms.smil/playlist.m3u8"
+    ],
+    "number": 3,
+    "country": "me"
+   },
+   {
+    "key": "AlMashhad.ae@SD",
+    "id": "AlMashhad.ae@SD",
+    "name": "Al Mashhad",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/6G6fxs5.png",
+    "urls": [
+     "https://amg30483-amg30483c23-amgplt0794.playout.now3.amagi.tv/ts-ap-s1-n1/playlist/amg30483-amg30483c23-amgplt0794/playlist.m3u8?ads.appname=[APP_NAME]&ads.appstoreurl=[APP_STOREURL]&ads.appversion=[APP_VERSION]&ads.bundleid=[APP_BUNDLE]&ads.coppa=0&ads.country=[COUNTRY]&ads.deviceid=[DEVICE_ID]&ads.devicemake=[DEVICE_MAKE]&ads.devicemodel=[DEVICE_MODEL]&ads.devicetype=[DEVICE_TYPE]&ads.donotsell=[DNS]&ads.fck=[FCK]&ads.gdpr=[GDPR]&ads.gdprconsent=[GDPR_CONSENT]&ads.givn=[NONCE]&ads.ic=[IC]&ads.ifa=[IFA]&ads.ifatype=[IFA_TYPE]&ads.ip=[IP]&ads.lat=[LMT]&ads.network_name=[networkname]&ads.targetad=[TARGETAD_ALLOWED]&ads.ua=[UA]&ads.usprivacy=[US_PRIVACY]&ads.viewsize=[VIEWSIZE]"
+    ],
+    "number": 4,
+    "country": "me"
+   },
+   {
+    "key": "AlShallalTV.ae@SD",
+    "id": "AlShallalTV.ae@SD",
+    "name": "Al Shallal TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/otAHLRo.png",
+    "urls": [
+     "https://amg01480-alshallalfze-alshallal-ono-q0hfg.amagi.tv/playlist.m3u8"
+    ],
+    "number": 5,
+    "country": "me"
+   },
+   {
+    "key": "MBCPersia.ae@SD",
+    "id": "MBCPersia.ae@SD",
+    "name": "MBC Persia",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/4FXiyjn.png",
+    "urls": [
+     "https://hls.mbcpersia.live/hls/stream.m3u8"
+    ],
+    "number": 6,
+    "country": "me"
+   },
+   {
+    "key": "SkyNewsArabia.ae@HD",
+    "id": "SkyNewsArabia.ae@HD",
+    "name": "Sky News Arabia",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/SvjU4h6.png",
+    "urls": [
+     "https://live-stream.skynewsarabia.com/c-horizontal-channel/horizontal-stream/index.m3u8"
+    ],
+    "number": 7,
+    "country": "me"
+   },
+   {
+    "key": "SkyNewsArabiaVertical.ae@HD",
+    "id": "SkyNewsArabiaVertical.ae@HD",
+    "name": "Sky News Arabia Vertical",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/FjtzQQs.png",
+    "urls": [
+     "https://live-stream.skynewsarabia.com/c-vertical-channel/vertical-stream/index.m3u8"
+    ],
+    "number": 8,
+    "country": "me"
+   },
+   {
+    "key": "AlArabiyaEnglish.sa@SD",
+    "id": "AlArabiyaEnglish.sa@SD",
+    "name": "Al Arabiya English",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://english.alarabiya.net/.resources/aa-fe-templating/webresources/dist/assets/gfx/logo/en-night-logo.svg",
+    "urls": [
+     "https://live.alarabiya.net/alarabiapublish/english/playlist_dvr.m3u8"
+    ],
+    "number": 9,
+    "country": "me"
+   },
+   {
+    "key": "AsharqNews.sa@SD",
+    "id": "AsharqNews.sa@SD",
+    "name": "Asharq News",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/bqRC3sl.png",
+    "urls": [
+     "https://live-news.asharq.com/asharq.m3u8"
+    ],
+    "number": 10,
+    "country": "me"
+   },
+   {
+    "key": "MBCLoud.sa@SD",
+    "id": "MBCLoud.sa@SD",
+    "name": "MBC Loud",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/mptwwLs.png",
+    "urls": [
+     "https://radio-loud-fm.mbc.net/radio-loud-fm_1.m3u8"
+    ],
+    "number": 11,
+    "country": "me"
+   },
+   {
+    "key": "AlRayyanTV.qa@SD",
+    "id": "AlRayyanTV.qa@SD",
+    "name": "Al Rayyan",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Ts3RjTV.png",
+    "urls": [
+     "https://alrayyancdn.vidgyor.com/pub-noalrayy3pwz0l/liveabr/playlist_dvr.m3u8"
+    ],
+    "number": 12,
+    "country": "me"
+   },
+   {
+    "key": "AlRayyanOldTV.qa@SD",
+    "id": "AlRayyanOldTV.qa@SD",
+    "name": "Al Rayyan Al Qadeem",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/4qB5iN0.png",
+    "urls": [
+     "https://alrayyancdn.vidgyor.com/pub-nooldraybinbdh/liveabr/playlist_dvr.m3u8"
+    ],
+    "number": 13,
+    "country": "me"
+   },
+   {
+    "key": "QatarTelevision.qa@SD",
+    "id": "QatarTelevision.qa@SD",
+    "name": "Qatar Television",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/N5RB4sp.png",
+    "urls": [
+     "https://qatartv.akamaized.net/hls/live/20000609/qtv1/master.m3u8"
+    ],
+    "number": 14,
+    "country": "me"
+   },
+   {
+    "key": "QatarTelevision2.qa@SD",
+    "id": "QatarTelevision2.qa@SD",
+    "name": "Qatar Television 2",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/iWJxDUm.png",
+    "urls": [
+     "https://qatartv.akamaized.net/hls/live/20000611/qtv2/master.m3u8"
+    ],
+    "number": 15,
+    "country": "me"
+   },
+   {
+    "key": "QatarTVTheHolyQuran.qa@HD",
+    "id": "QatarTVTheHolyQuran.qa@HD",
+    "name": "Qatar TV The Holy Quran",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://www.qmc.qa/img/LiveChannels/1ca67a44-9290-4b2a-8a16-d8c6e2260816.jpg",
+    "urls": [
+     "https://qatartv.akamaized.net/hls/live/20000612/qtvquran/master.m3u8"
+    ],
+    "number": 16,
+    "country": "me"
+   },
+   {
+    "key": "KTV1.kw@SD",
+    "id": "KTV1.kw@SD",
+    "name": "KTV 1",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/kG0d8Ay.png",
+    "urls": [
+     "https://kwtktv1ta.cdn.mangomolo.com/ktv1/smil:ktv1.stream.smil/chunklist.m3u8"
+    ],
+    "number": 17,
+    "country": "me"
+   },
+   {
+    "key": "KTV2.kw@SD",
+    "id": "KTV2.kw@SD",
+    "name": "KTV 2",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/hB57mNh.png",
+    "urls": [
+     "https://kwtktv2ta.cdn.mangomolo.com/ktv2/smil:ktv2.stream.smil/chunklist.m3u8"
+    ],
+    "number": 18,
+    "country": "me"
+   },
+   {
+    "key": "AmmanTV.jo@SD",
+    "id": "AmmanTV.jo@SD",
+    "name": "Amman TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/5l7kw0b.png",
+    "urls": [
+     "https://ammantv-live.ercdn.net/ammantvhd/ammantvhd.m3u8"
+    ],
+    "number": 19,
+    "country": "me"
+   },
+   {
+    "key": "OTV.lb@SD",
+    "id": "OTV.lb@SD",
+    "name": "OTV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/toxFMeY.png",
+    "urls": [
+     "https://otv.hibridcdn.net/otv/tv_abr/playlist.m3u8"
+    ],
+    "number": 20,
+    "country": "me"
+   },
+   {
+    "key": "AfaqTV.iq@SD",
+    "id": "AfaqTV.iq@SD",
+    "name": "Afaq TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/t7CaTu3.png",
+    "urls": [
+     "https://stream.afaq.iq/live/channel/afaqtv/playlist.m3u8"
+    ],
+    "number": 21,
+    "country": "me"
+   },
+   {
+    "key": "AlAimmaTV.iq@SD",
+    "id": "AlAimmaTV.iq@SD",
+    "name": "Al-Aimma TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://alaimma.tv/alaimma-logo.png",
+    "urls": [
+     "https://alaimma.tv/live/index.m3u8"
+    ],
+    "number": 22,
+    "country": "me"
+   },
+   {
+    "key": "AlabbassiaTV.iq@HD",
+    "id": "AlabbassiaTV.iq@HD",
+    "name": "Alabbassia TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://gitlab.com/alabbassia-tv/alabbassia-tv-source/-/raw/main/Logo_PNG.png",
+    "urls": [
+     "https://stream.alabbassia.com/live/alabbassia/index.m3u8"
+    ],
+    "number": 23,
+    "country": "me"
+   },
+   {
+    "key": "AlawlaTV.iq@SD",
+    "id": "AlawlaTV.iq@SD",
+    "name": "Alawla TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/3Kv0t3X.png",
+    "urls": [
+     "https://live.alawla.tv/hls/stream.m3u8"
+    ],
+    "number": 24,
+    "country": "me"
+   },
+   {
+    "key": "BeitolAbbasTVChannel.iq@SD",
+    "id": "BeitolAbbasTVChannel.iq@SD",
+    "name": "BeitolAbbas TV Channel",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/s8PfUQy.png",
+    "urls": [
+     "https://live.beitolabbas.tv/live/beitolabbastv.m3u8"
+    ],
+    "number": 25,
+    "country": "me"
+   },
+   {
+    "key": "Channel8.iq@SD",
+    "id": "Channel8.iq@SD",
+    "name": "Channel 8 Kurdish",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Channel8corp.png/960px-Channel8corp.png",
+    "urls": [
+     "https://live.channel8.com/Channel8-Kurdish/index.fmp4.m3u8"
+    ],
+    "number": 26,
+    "country": "me"
+   },
+   {
+    "key": "IshtarTV.iq@SD",
+    "id": "IshtarTV.iq@SD",
+    "name": "Ishtar TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/qzApokm.png",
+    "urls": [
+     "https://stream.ishtartv.com/live/iShtarHD/playlist.m3u8"
+    ],
+    "number": 27,
+    "country": "me"
+   },
+   {
+    "key": "MarjaeyatTVArabic.iq@SD",
+    "id": "MarjaeyatTVArabic.iq@SD",
+    "name": "Marjaeyat TV Arabic",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/LsYYkUI.png",
+    "urls": [
+     "https://livefa.marjaeyattv.com/mtv_ar/playlist.m3u8"
+    ],
+    "number": 28,
+    "country": "me"
+   },
+   {
+    "key": "MarjaeyatTVEnglish.iq@SD",
+    "id": "MarjaeyatTVEnglish.iq@SD",
+    "name": "Marjaeyat TV English",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Dvf61Jp.png",
+    "urls": [
+     "https://livefa.marjaeyattv.com/mtv_en/playlist.m3u8"
+    ],
+    "number": 29,
+    "country": "me"
+   },
+   {
+    "key": "RudawTV.iq@SD",
+    "id": "RudawTV.iq@SD",
+    "name": "Rudaw TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Zo3IWOn.png",
+    "urls": [
+     "https://live.rudaw.net/hls/rudaw-tv/master.m3u8"
+    ],
+    "number": 30,
+    "country": "me"
+   },
+   {
+    "key": "SamarraTV.iq@SD",
+    "id": "SamarraTV.iq@SD",
+    "name": "Samarra TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/7uQoIXi.png",
+    "urls": [
+     "https://live.samarra.tv/samarra/ngrp:live_abr/playlist.m3u8"
+    ],
+    "number": 31,
+    "country": "me"
+   },
+   {
+    "key": "ShamsTV.iq@SD",
+    "id": "ShamsTV.iq@SD",
+    "name": "Shams TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://www.semakurd.net/sites/default/files/imagecache/400xY/shemis-tv.jpg",
+    "urls": [
+     "https://stream.shams.tv/hls/stream.m3u8"
+    ],
+    "number": 32,
+    "country": "me"
+   },
+   {
+    "key": "UTV.iq@SD",
+    "id": "UTV.iq@SD",
+    "name": "UTV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/9qFHjnu.png",
+    "urls": [
+     "https://utviraqi-live.lg.mncdn.com/utviraqi-live/64c80359/index.m3u8"
+    ],
+    "number": 33,
+    "country": "me"
+   },
+   {
+    "key": "HalabTodayTV.sy@SD",
+    "id": "HalabTodayTV.sy@SD",
+    "name": "Halab Today TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://pbs.twimg.com/profile_images/1779495135841075200/aPINrLwe_400x400.png",
+    "urls": [
+     "https://halabtoday-live.lg.mncdn.com/halabtoday/livestream/playlist.m3u8"
+    ],
+    "number": 34,
+    "country": "me"
+   },
+   {
+    "key": "AlNajahNews.ps@SD",
+    "id": "AlNajahNews.ps@SD",
+    "name": "Al Najah News",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/c2bwn4G.png",
+    "urls": [
+     "https://streaming.najah.edu:8443/hls/AlNajah.m3u8"
+    ],
+    "number": 35,
+    "country": "me"
+   },
+   {
+    "key": "QudsunaTV.ps@HD",
+    "id": "QudsunaTV.ps@HD",
+    "name": "Qudsuna TV",
+    "quality": "1080i",
+    "part247": true,
+    "logo": "https://i.imgur.com/rzRs0ed.png",
+    "urls": [
+     "https://qudsunatv-live.cdnnew.com/qudsunatv/qudsuna.m3u8"
+    ],
+    "number": 36,
+    "country": "me"
+   },
+   {
+    "key": "i24NEWSArabic.il@SD",
+    "id": "i24NEWSArabic.il@SD",
+    "name": "i24NEWS Arabic",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/LOGO_i24NEWS.png/960px-LOGO_i24NEWS.png",
+    "urls": [
+     "https://i24newsarabic-cdn.encoders.immergo.tv/master.m3u8"
+    ],
+    "number": 37,
+    "country": "me"
+   },
+   {
+    "key": "i24NEWSEnglishWorld.il@SD",
+    "id": "i24NEWSEnglishWorld.il@SD",
+    "name": "i24NEWS English World",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/LOGO_i24NEWS.png/960px-LOGO_i24NEWS.png",
+    "urls": [
+     "https://i24newsenglish-cdn.encoders.immergo.tv/master.m3u8"
+    ],
+    "number": 38,
+    "country": "me"
+   },
+   {
+    "key": "i24NEWSFrench.il@SD",
+    "id": "i24NEWSFrench.il@SD",
+    "name": "i24NEWS French",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/LOGO_i24NEWS.png/960px-LOGO_i24NEWS.png",
+    "urls": [
+     "https://i24newsfrench-cdn.encoders.immergo.tv/master.m3u8"
+    ],
+    "number": 39,
+    "country": "me"
+   },
+   {
+    "key": "i24NEWSHebrew.il@SD",
+    "id": "i24NEWSHebrew.il@SD",
+    "name": "I24 News Hebrew",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://www.i24news.tv/images/favicon.png",
+    "urls": [
+     "https://i24newshebrew-cdn.encoders.immergo.tv/master.m3u8"
+    ],
+    "number": 40,
+    "country": "me"
+   },
+   {
+    "key": "PatefonaTV.il@SD",
+    "id": "PatefonaTV.il@SD",
+    "name": "Patefona TV",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://patefona.com/img/icon-512.png",
+    "urls": [
+     "https://tv.patefona.com/tv/live.m3u8"
+    ],
+    "number": 41,
+    "country": "me"
+   },
+   {
+    "key": "YemenTodayTV.ye@SD",
+    "id": "YemenTodayTV.ye@SD",
+    "name": "Yemen Today TV",
+    "quality": "480p",
+    "part247": true,
+    "logo": "https://i.imgur.com/8TzcJu5.png",
+    "urls": [
+     "https://video.yementdy.tv/hls/yementoday.m3u8"
+    ],
+    "number": 42,
+    "country": "me"
+   },
+   {
+    "key": "247BoxTV.ir@SD",
+    "id": "247BoxTV.ir@SD",
+    "name": "247 Box TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/t5AUthL.png",
+    "urls": [
+     "https://hls.247box.live/hls/stream.m3u8"
+    ],
+    "number": 43,
+    "country": "me"
+   },
+   {
+    "key": "AsilTV.ir@SD",
+    "id": "AsilTV.ir@SD",
+    "name": "Asil TV",
+    "quality": "576p",
+    "part247": true,
+    "logo": "https://i.imgur.com/gROQqFD.png",
+    "urls": [
+     "https://live.asil.tv/asiltv/index.m3u8"
+    ],
+    "number": 44,
+    "country": "me"
+   },
+   {
+    "key": "MihanTV.ir@SD",
+    "id": "MihanTV.ir@SD",
+    "name": "Mihan TV",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/XEMsM7w.png",
+    "urls": [
+     "https://iptv.mihantv.com/mihantv/playlist.m3u8"
+    ],
+    "number": 45,
+    "country": "me"
+   },
+   {
+    "key": "NationalIranianCongressTV.us@SD",
+    "id": "NationalIranianCongressTV.us@SD",
+    "name": "National Iranian Congress TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://iraniancongress.com/tv/logo.png",
+    "urls": [
+     "https://tv.iraniancongress.com/stream/tv.m3u8"
+    ],
+    "number": 46,
+    "country": "me"
+   },
+   {
+    "key": "OXIRTV.ir@SD",
+    "id": "OXIRTV.ir@SD",
+    "name": "OXIR TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/MGMhUDx.png",
+    "urls": [
+     "https://hls.oxir.live/hls/stream.m3u8"
+    ],
+    "number": 47,
+    "country": "me"
+   },
+   {
+    "key": "PressTV.ir@SD",
+    "id": "PressTV.ir@SD",
+    "name": "Press TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Press_TV_logo.svg/960px-Press_TV_logo.svg.png",
+    "urls": [
+     "https://live.presstv.co.uk/hls/presstv.m3u8"
+    ],
+    "number": 48,
+    "country": "me"
+   },
+   {
+    "key": "PressTVFrench.ir@SD",
+    "id": "PressTVFrench.ir@SD",
+    "name": "Press TV French",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Press_TV_logo.svg/960px-Press_TV_logo.svg.png",
+    "urls": [
+     "https://live4.presstv.ir/live/smil:presstvfr.smil/playlist.m3u8"
+    ],
+    "number": 49,
+    "country": "me"
+   },
+   {
+    "key": "TBNNejatTV.ir@SD",
+    "id": "TBNNejatTV.ir@SD",
+    "name": "TBN Nejat TV",
+    "quality": "",
+    "part247": true,
+    "logo": "https://i.imgur.com/e4WffQA.png",
+    "urls": [
+     "https://hls.nejat.live/hls/stream.m3u8"
+    ],
+    "number": 50,
+    "country": "me"
    }
   ]
  }

@@ -35,17 +35,28 @@ let castApi = null;
 
 // ---------- Zenderdata ----------
 
+// Lijsten in rustige hoofdgroepen; een groep met meer lijsten toont daaronder subcategorieën.
+const GROUPS = () => [
+  { id: 'discover', icon: '✨', label: L('Ontdek', 'Discover'), lists: ['free', 'odd', 'chill', 'comedy'] },
+  { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['nature', 'history', 'space', 'food'] },
+  { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies'] },
+  { id: 'music', icon: '🎵', label: L('Muziek', 'Music'), lists: ['music'] },
+  { id: 'news', icon: '📰', label: L('Nieuws', 'News'), lists: ['news'] },
+  { id: 'world', icon: '🌍', label: L('Landen', 'Countries'), lists: ['top', 'nl', 'uk', 'us', 'ca', 'in', 'af', 'me'] },
+  ...(state.lineups.own?.length ? [{ id: 'own', icon: '★', label: L('Eigen', 'Own'), lists: ['own'] }] : []),
+];
+
 function tabs() {
   const names = {
-    nl: L('📍 NL regionaal', '📍 NL regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', free: L('✨ Ontdek', '✨ Discover'),
-    news: L('📰 Nieuws', '📰 News'), movies: L('🎬 Films', '🎬 Movies'), top: '🇳🇱 NL',
+    free: L('✨ Mix', '✨ Mix'), odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🌀 Trippy', comedy: '😂 Comedy',
+    nature: L('🌿 Natuur', '🌿 Nature'), history: L('🏛️ Geschiedenis', '🏛️ History'), space: L('🚀 Ruimte', '🚀 Space'), food: L('🍳 Eten & reizen', '🍳 Food & travel'),
+    movies: L('🎬 Films', '🎬 Movies'), music: L('🎵 Muziek', '🎵 Music'), news: L('📰 Nieuws', '📰 News'),
+    top: '🇳🇱 NL', nl: L('📍 NL regionaal', '📍 NL regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', ca: '🇨🇦 Canada', in: '🇮🇳 India',
+    af: L('🌍 Afrika', '🌍 Africa'), me: L('🕌 Midden-Oosten', '🕌 Middle East'), own: L('★ Eigen', '★ Own'),
   };
-  // Vaste volgorde in twee rijen: eerst de lijsten om in te zappen, dan per land.
-  const order = ['free', 'movies', 'news', 'nl', 'top', 'uk', 'us'];
-  const t = order.map((code) => ({ code, label: names[code] }));
-  if (state.lineups.own?.length) t.push({ code: 'own', label: L('★ Eigen', '★ Own') });
-  return t;
+  return GROUPS().flatMap((g) => g.lists.map((code) => ({ code, group: g.id, label: names[code] })));
 }
+const groupOf = (code) => GROUPS().find((g) => g.lists.includes(code)) || GROUPS()[0];
 
 function rebuildTop() {
   state.lineups.top = buildTop30(state.lineups.own || [], state.lineups.nl || []);
@@ -69,12 +80,14 @@ async function refreshLineups(force = false) {
     state.source = 'cached';
     return;
   }
-  const getText = async (url) => {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(res.status);
-    return res.text();
+  const memo = new Map();
+  const getText = (url) => {
+    if (!memo.has(url)) memo.set(url, fetch(url, { cache: 'no-store' }).then((res) => { if (!res.ok) throw new Error(res.status); return res.text(); }));
+    return memo.get(url);
   };
-  const results = await Promise.allSettled(COUNTRIES.map(async (country) => {
+  // Thema's en extra landen komen alleen uit de ingebouwde lijst (elke 6 uur
+  // bijgewerkt en gecontroleerd); dat scheelt de telefoon megabytes aan playlists.
+  const results = await Promise.allSettled(COUNTRIES.filter((c) => !c.open).map(async (country) => {
     const code = country.code;
     const lineup = mergeLogos(code, selectLineup(code, await fetchEntries(country, getText)));
     if (lineup.length < 5) throw new Error('too few channels');
@@ -133,33 +146,24 @@ const logoOf = (c) => LOGOS[c.key] || c.logo || '';
 function renderTabs() {
   const nav = $('country-tabs');
   nav.hidden = state.view !== 'tv' && state.view !== 'guide';
-  nav.innerHTML = '';
-  for (const t of tabs()) {
-    const b = document.createElement('button');
-    b.className = 'tab' + (t.code === state.country ? ' active' : '');
-    b.textContent = t.label;
-    b.setAttribute('role', 'tab');
-    b.dataset.code = t.code;
-    b.setAttribute('aria-selected', String(t.code === state.country));
-    b.onclick = () => { state.country = t.code; store.set('country', t.code); render(); };
-    nav.appendChild(b);
-  }
-  // Actief tabblad altijd in beeld (Nieuws en Films staan op kleine schermen rechts buiten beeld).
-  const active = nav.querySelector('.tab.active');
-  if (active && !nav.hidden) {
-    const l = active.offsetLeft - nav.offsetLeft;
-    if (l < nav.scrollLeft || l + active.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-      nav.scrollLeft = l - (nav.clientWidth - active.offsetWidth) / 2;
-    }
-  }
-  tabHints();
-}
-
-// Vervaagde rand aan de kant waar nog meer tabbladen staan.
-function tabHints() {
-  const nav = $('country-tabs');
-  nav.classList.toggle('more-left', nav.scrollLeft > 4);
-  nav.classList.toggle('more-right', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 4);
+  const current = groupOf(state.country);
+  const pick = (code) => { state.country = code; store.set('country', code); store.set('group.' + groupOf(code).id, code); render(); };
+  const groups = GROUPS().map((g) => {
+    const single = g.lists.length === 1;
+    return `<button class="group${g.id === current.id ? ' active' : ''}${single ? ' tab' : ''}" data-group="${g.id}" data-lists="${g.lists.join(' ')}"${single ? ` data-code="${g.lists[0]}"` : ''}
+      role="tab" aria-selected="${g.id === current.id}"><span class="gi">${g.icon}</span><span class="gl">${g.label}</span></button>`;
+  }).join('');
+  const subs = current.lists.length > 1
+    ? `<div class="subtabs">${tabs().filter((t) => t.group === current.id).map((t) => `<button class="tab${t.code === state.country ? ' active' : ''}" data-code="${t.code}" role="tab" aria-selected="${t.code === state.country}">${t.label}</button>`).join('')}</div>`
+    : '';
+  nav.innerHTML = `<div class="groups" style="--n:${GROUPS().length}">${groups}</div>${subs}`;
+  nav.querySelectorAll('.group').forEach((b) => (b.onclick = () => {
+    const g = GROUPS().find((x) => x.id === b.dataset.group);
+    if (g.id === current.id && g.lists.length > 1) return;
+    const last = store.get('group.' + g.id, g.lists[0]);
+    pick(g.lists.includes(last) ? last : g.lists[0]);
+  }));
+  nav.querySelectorAll('.subtabs .tab').forEach((b) => (b.onclick = () => pick(b.dataset.code)));
 }
 
 // Naam van een lijst zonder icoon, bijvoorbeeld voor Favorieten.
@@ -625,7 +629,7 @@ function tune(c) {
 
 // ---------- Verras me: een willekeurige zender uit Ontdek, Films en NL regio ----------
 
-const SURPRISE_LISTS = ['free', 'movies', 'nl'];
+const SURPRISE_LISTS = ['free', 'odd', 'chill', 'comedy', 'nature', 'history', 'space', 'food', 'movies', 'nl'];
 const surpriseRecent = [];
 let surpriseRetries = 0; // speelt de gekozen zender niet, dan meteen een andere
 
@@ -792,8 +796,6 @@ function bind() {
   document.querySelectorAll('.nav-btn').forEach((b) => (b.onclick = () => { state.view = b.dataset.view; render(); window.scrollTo({ top: 0 }); }));
   $('search').oninput = (e) => { state.query = e.target.value; renderList(); };
   $('btn-surprise').onclick = () => surprise();
-  $('country-tabs').addEventListener('scroll', tabHints, { passive: true });
-  addEventListener('resize', tabHints);
   $('btn-refresh').onclick = async () => {
     toast(L('Zenderlijst verversen...', 'Refreshing channel list...'));
     await refreshLineups(true); await loadOwnPlaylist(); rebuildTop(); render();
@@ -923,6 +925,7 @@ function bind() {
 function splashDone() {
   const el = $('splash');
   if (!el) return Promise.resolve();
+  if (document.documentElement.classList.contains('nosplash')) { el.remove(); return Promise.resolve(); }
   try { localStorage.setItem('zapp.seenSplash', '1'); } catch { /* genegeerd */ }
   return new Promise((resolve) => {
     let done = false;
@@ -1014,6 +1017,7 @@ async function start() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadController || reloaded) return;
       reloaded = true;
+      try { sessionStorage.setItem('zapp.reloaded', '1'); } catch { /* genegeerd */ }
       location.reload();
     });
   }

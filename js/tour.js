@@ -36,8 +36,12 @@ function clickNav(view) {
   document.querySelector(`.nav-btn[data-view="${view}"]`)?.click();
 }
 
-const tab = (code) => document.querySelector(`#country-tabs .tab[data-code="${code}"]`);
-function clickTab(code) { tab(code)?.click(); }
+const tab = (code) => document.querySelector(`#country-tabs [data-code="${code}"]`);
+// Lijst kiezen: eerst de hoofdgroep openen als de subcategorie nog niet zichtbaar is.
+function clickTab(code) {
+  if (!tab(code)) document.querySelector(`#country-tabs .group[data-lists~="${code}"]`)?.click();
+  tab(code)?.click();
+}
 
 // Zorgt dat een element zichtbaar is onder de vaste speler en boven de onderbalk.
 async function bringIntoView(el, room = 230) {
@@ -116,16 +120,16 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       icon: ICON.tv,
       title: L('Kies een categorie', 'Pick a category'),
-      text: L('Ontdek, Films en Nieuws zitten vol gratis zenders van over de hele wereld. Daarnaast regionale zenders en lijsten per land. Tik op een zender om te kijken.',
-        'Discover, Movies and News are full of free channels from around the world. Plus regional channels and lists per country. Tap a channel to watch.'),
+      text: L('Bovenin staan de hoofdgroepen: Ontdek, Docu, Films, Muziek, Nieuws en Landen. Daaronder kies je een subcategorie, zoals Comedy, Natuur of Canada. Tik op een zender om te kijken.',
+        'At the top are the main groups: Discover, Docs, Movies, Music, News and Countries. Below them you pick a subcategory, such as Comedy, Nature or Canada. Tap a channel to watch.'),
       prep: async () => { clickNav('tv'); clickTab('free'); window.scrollTo({ top: 0 }); await wait(150); },
       target: () => $('country-tabs'),
     },
     {
       icon: ICON.shuffle,
       title: L('Verras me', 'Surprise me'),
-      text: L('Geen idee wat je wilt zien? Deze knop kiest een willekeurige zender uit Ontdek, Films en NL regionaal.',
-        'No idea what to watch? This button picks a random channel from Discover, Movies and NL regional.'),
+      text: L('Geen idee wat je wilt zien? Deze knop kiest een willekeurige zender uit Ontdek, Docu, Films en NL regionaal.',
+        'No idea what to watch? This button picks a random channel from Discover, Docs, Movies and NL regional.'),
       prep: async () => { window.scrollTo({ top: 0 }); await scrollSettled(); },
       target: () => $('btn-surprise'),
       pad: 4,

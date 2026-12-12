@@ -124,8 +124,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       icon: ICON.shuffle,
       title: L('Verras me', 'Surprise me'),
-      text: L('Geen idee wat je wilt zien? Deze knop kiest een willekeurige zender uit Ontdek, Films en Regio.',
-        'No idea what to watch? This button picks a random channel from Discover, Movies and Regional.'),
+      text: L('Geen idee wat je wilt zien? Deze knop kiest een willekeurige zender uit Ontdek, Films en NL regionaal.',
+        'No idea what to watch? This button picks a random channel from Discover, Movies and NL regional.'),
       prep: async () => { window.scrollTo({ top: 0 }); await scrollSettled(); },
       target: () => $('btn-surprise'),
       pad: 4,

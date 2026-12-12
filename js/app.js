@@ -37,8 +37,8 @@ let castApi = null;
 
 function tabs() {
   const names = {
-    nl: L('📍 Regio', '📍 Regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', free: L('✨ Ontdek', '✨ Discover'),
-    news: L('📰 Nieuws', '📰 News'), movies: L('🎬 Films', '🎬 Movies'), top: '🇳🇱 Top 30',
+    nl: L('📍 NL regionaal', '📍 NL regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', free: L('✨ Ontdek', '✨ Discover'),
+    news: L('📰 Nieuws', '📰 News'), movies: L('🎬 Films', '🎬 Movies'), top: '🇳🇱 NL',
   };
   // Vaste volgorde in twee rijen: eerst de lijsten om in te zappen, dan per land.
   const order = ['free', 'movies', 'news', 'nl', 'top', 'uk', 'us'];

@@ -53,6 +53,8 @@ export class Player extends EventTarget {
     }
     // Remote Playback API: casten vanuit Samsung Internet, Chrome en andere
     // Android-browsers via het eigen cast-menu van de browser.
+    // Safari: sporen in de stream verschijnen pas tijdens het laden.
+    video.textTracks.addEventListener?.('addtrack', () => { if (this.mode === 'native') { this.#ccApply(); this.#emit('captions'); } });
     if (video.remote) {
       for (const ev of ['connecting', 'connect', 'disconnect']) {
         video.remote.addEventListener(ev, () => this.#emit('remote', { state: video.remote.state }));
@@ -124,6 +126,10 @@ export class Player extends EventTarget {
       maxMaxBufferLength: 60,
       enableWorker: true,
       lowLatencyMode: false,
+      // Ondertiteling (WebVTT of CEA-608 in de stream) tekent de app zelf, met eigen opmaak.
+      renderTextTracksNatively: false,
+      enableCEA708Captions: true,
+      subtitleDisplay: false,
     });
     this.hls = hls;
     let recovered = false;
@@ -149,10 +155,89 @@ export class Player extends EventTarget {
         v.disableRemotePlayback = false;
       }
     });
+    hls.on(Hls.Events.NON_NATIVE_TEXT_TRACKS_FOUND, (_, { tracks }) => {
+      // Ingebakken captions (CEA-608) hebben een _id; ondertitel-sporen herken je aan hun subtitleTrack.
+      for (const t of tracks) {
+        const sub = t.subtitleTrack || null;
+        if (this.#cc.tracks.some((x) => (t._id && x.id === t._id) || (sub && x.sub === sub))) continue;
+        this.#cc.tracks.push({ id: t._id || `sub:${t.label}:${sub?.lang || ''}`, sub, label: t.label || '', lang: (sub?.lang || '').toLowerCase(), kind: t.kind, cues: [] });
+      }
+      this.#ccApply();
+      this.#emit('captions');
+    });
+    hls.on(Hls.Events.CUES_PARSED, (_, { track, cues, subtitleTrack }) => {
+      const t = this.#cc.tracks.find((x) => (subtitleTrack ? x.sub === subtitleTrack : x.id === track));
+      if (!t) return;
+      for (const c of cues) t.cues.push({ start: c.startTime, end: c.endTime, text: c.text });
+      if (t.cues.length > 600) t.cues.splice(0, t.cues.length - 600); // alleen het laatste uur of zo bewaren
+    });
+    // Na de eigen keuze van hls.js (standaardspoor) onze voorkeur toepassen.
+    const later = () => setTimeout(() => { if (this.hls === hls) { this.#ccApply(); this.#emit('captions'); } }, 0);
+    hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, later);
+    hls.on(Hls.Events.MANIFEST_PARSED, later);
     hls.attachMedia(this.video);
     hls.loadSource(url);
     this.video.play().catch((e) => e?.name === 'NotAllowedError' && this.#emit('needs-tap'));
     this.#emit('mode', this.mode);
+  }
+
+  // ---------- Ondertiteling ----------
+  // Buffer-stand: sporen en tekst komen van hls.js, de app tekent ze (zie captionText).
+  // Systeemspeler (Safari): de sporen van de video zelf; Safari tekent ze.
+  #cc = { on: false, prefer: 'nl', tracks: [] };
+
+  #nativeTracks() {
+    return [...this.video.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
+  }
+
+  /** Welke sporen heeft deze zender? [{ label, lang }] */
+  captionTracks() {
+    if (this.mode === 'buffer') return this.#cc.tracks.map((t) => ({ label: t.label, lang: t.lang }));
+    if (this.mode === 'native') return this.#nativeTracks().map((t) => ({ label: t.label, lang: (t.language || '').toLowerCase() }));
+    return [];
+  }
+
+  get captionsOn() { return this.#cc.on; }
+
+  /** Ondertiteling aan/uit; `prefer` is de taal die voorgaat (nl of en). Geeft het gekozen spoor terug. */
+  setCaptions(on, prefer = this.#cc.prefer) {
+    this.#cc.on = on;
+    this.#cc.prefer = prefer;
+    return this.#ccApply();
+  }
+
+  #pick(list, langOf) {
+    const p = this.#cc.prefer;
+    return list.find((t) => langOf(t).startsWith(p)) || list.find((t) => langOf(t).startsWith('en')) || list[0] || null;
+  }
+
+  #ccApply() {
+    const on = this.#cc.on;
+    if (this.mode === 'native') {
+      const list = this.#nativeTracks();
+      const chosen = on ? this.#pick(list, (t) => (t.language || '').toLowerCase()) : null;
+      for (const t of list) t.mode = t === chosen ? 'showing' : 'disabled';
+      return chosen ? { label: chosen.label, lang: chosen.language } : null;
+    }
+    const chosen = on ? this.#pick(this.#cc.tracks, (t) => t.lang) : null;
+    this.#cc.active = chosen?.id || null;
+    // Ondertitel-playlists laadt hls.js alleen als er een spoor gekozen is.
+    if (this.hls?.subtitleTracks?.length) {
+      const subs = this.hls.subtitleTracks;
+      const i = on ? Math.max(0, subs.findIndex((t) => (t.lang || '').toLowerCase().startsWith(this.#cc.prefer))) : -1;
+      this.hls.subtitleDisplay = on;
+      this.hls.subtitleTrack = i;
+    }
+    return chosen ? { label: chosen.label, lang: chosen.lang } : null;
+  }
+
+  /** De tekst die nu in beeld hoort (buffer-stand), of ''. */
+  captionText() {
+    if (!this.#cc.on || this.mode !== 'buffer') return '';
+    const t = this.#cc.tracks.find((x) => x.id === this.#cc.active);
+    if (!t) return '';
+    const now = this.video.currentTime;
+    return t.cues.filter((c) => c.start <= now && now < c.end).map((c) => c.text).join('\n');
   }
 
   #onNativeError() {
@@ -171,6 +256,7 @@ export class Player extends EventTarget {
 
   #teardown() {
     if (this.hls) { this.hls.destroy(); this.hls = null; }
+    this.#cc.tracks = []; this.#cc.active = null;
     const v = this.video;
     // hls.js zet op iOS (ManagedMediaSource) <source>-elementen en
     // disableRemotePlayback; ruim dat op zodat AirPlay weer kan.

@@ -203,8 +203,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
       kind: 'card',
       finale: true,
       title: L('Klaar! Veel kijkplezier.', 'All set! Enjoy watching.'),
-      text: L('Met het hartje bewaar je favorieten. Onder Instellingen pas je je smaak, de taal en de rondleiding aan.',
-        'The heart saves favourites. Under Settings you can change your taste, the language and the tour.'),
+      text: L('Met het hartje bewaar je favorieten, en met CC zet je ondertiteling aan bij zenders die het meesturen. Onder Instellingen pas je je smaak, de taal en de rondleiding aan.',
+        'The heart saves favourites, and CC turns on subtitles on channels that provide them. Under Settings you can change your taste, the language and the tour.'),
       next: L('Begin met kijken', 'Start watching'),
     },
   ];

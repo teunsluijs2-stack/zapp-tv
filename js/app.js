@@ -803,6 +803,44 @@ function zap(step) {
   tune(list[(i + step + list.length) % list.length]);
 }
 
+// ---------- Ondertiteling (als de zender die meestuurt) ----------
+
+function updateCc() {
+  const has = player.captionTracks().length > 0;
+  const btn = $('btn-cc');
+  btn.hidden = !has;
+  btn.classList.toggle('on', has && player.captionsOn);
+  btn.setAttribute('aria-pressed', String(has && player.captionsOn));
+  $('cc-layer').hidden = !player.captionsOn || player.mode !== 'buffer';
+  if ($('cc-layer').hidden) $('cc-layer').firstElementChild.textContent = '';
+}
+
+function setupCaptions() {
+  // Eenmaal aangezet blijft ondertiteling aan, ook bij andere zenders; taal volgt de app.
+  player.setCaptions(store.get('cc', false), getLang());
+  const layer = $('cc-layer').firstElementChild;
+  const paint = () => {
+    if ($('cc-layer').hidden) return;
+    const text = player.captionText().replace(/<[^>]+>/g, '');
+    if (layer.textContent !== text) layer.textContent = text;
+  };
+  video.addEventListener('timeupdate', paint);
+  video.addEventListener('seeked', paint);
+  player.addEventListener('captions', updateCc);
+  player.addEventListener('mode', updateCc);
+  onLangChange(() => { player.setCaptions(player.captionsOn, getLang()); updateCc(); });
+  $('btn-cc').onclick = () => {
+    const on = !player.captionsOn;
+    const t = player.setCaptions(on, getLang());
+    store.set('cc', on);
+    updateCc();
+    paint();
+    const name = t?.label && !/^(cc\d|captions?|subtitles?)$/i.test(t.label) ? ` (${t.label})` : '';
+    toast(on ? L(`Ondertiteling aan${name}`, `Subtitles on${name}`) : L('Ondertiteling uit', 'Subtitles off'));
+    showOsd();
+  };
+}
+
 // ---------- Wat vind je leuk? ----------
 
 async function runTaste() {
@@ -932,7 +970,8 @@ function bind() {
 
   setupCasting();
 
-  player.addEventListener('loading', () => ($('spinner').hidden = false));
+  player.addEventListener('loading', () => { $('spinner').hidden = false; updateCc(); });
+  setupCaptions();
   player.addEventListener('playing', () => ($('spinner').hidden = true));
   player.addEventListener('waiting', () => ($('spinner').hidden = false));
   player.addEventListener('pause', () => { $('spinner').hidden = true; showOsd(); });

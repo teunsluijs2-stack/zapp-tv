@@ -129,6 +129,16 @@ svg text { fill: currentColor; stroke: none; font-size: 7px; font-weight: 700; }
 .icon-btn:active { background: rgba(255,255,255,.08); }
 .icon-btn.big svg { width: 34px; height: 34px; }
 .icon-btn.on { color: var(--accent); }
+/* Ondertiteling: rustige, goed leesbare regels onderin beeld; schuift omhoog als de knoppen zichtbaar zijn */
+.cc-layer { position: absolute; left: 6%; right: 6%; bottom: 7%; z-index: 4; display: flex; justify-content: center; pointer-events: none;
+  transition: bottom .25s ease; }
+.cc-layer span { max-width: 100%; padding: .25em .6em; border-radius: 8px; background: rgba(0, 0, 0, .72); color: #fff; text-align: center;
+  font-size: clamp(14px, 3.6vw, 26px); font-weight: 600; line-height: 1.35; white-space: pre-line; text-shadow: 0 1px 2px #000;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cc-layer span:empty { display: none; }
+.osd:not([hidden]):not(.dim) ~ .cc-layer { bottom: 37%; }
+.stage:fullscreen .cc-layer span { font-size: clamp(20px, 2.6vw, 40px); }
+video::cue { background: rgba(0, 0, 0, .72); color: #fff; font-weight: 600; }
 #btn-fav.on svg { fill: currentColor; } /* alleen het hartje wordt gevuld */
 
 /* Speler */

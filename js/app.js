@@ -3,7 +3,7 @@ import snapshot from './snapshot.js';
 import LOGOS from './logos.js';
 import { Player, setupCast } from './player.js';
 import { buildTop30 } from './top30.js';
-import { setupInstall } from './install.js';
+import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
 import { createTour, zap as zapLogo } from './tour.js';
 import { askTaste } from './taste.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
@@ -542,6 +542,17 @@ function tvWays() {
   const mirror = SAMSUNG_PHONE
     ? L('Veeg met twee vingers vanaf de bovenkant omlaag, tik op <b>Smart View</b> en kies je tv.', 'Swipe down from the top with two fingers, tap <b>Smart View</b> and choose your TV.')
     : L('Veeg vanaf de bovenkant omlaag, tik op <b>Scherm casten</b> (of Smart View) en kies je tv.', 'Swipe down from the top, tap <b>Screen cast</b> (or Smart View) and choose your TV.');
+  // Samsung Internet en andere browsers kunnen niet naar Chromecast/Google TV; Chrome wel.
+  if (isAndroidOther()) {
+    return `<p class="install-lead">${L('Heeft je tv Chromecast of Google TV (zoals Sony, Philips, TCL)? Open Tony TV dan in Chrome. Deze browser kan daar niet naartoe casten, Chrome wel.', 'Does your TV have Chromecast or Google TV (such as Sony, Philips, TCL)? Then open Tony TV in Chrome. This browser cannot cast to it, Chrome can.')}</p>
+      <a class="pill primary sheet-btn" href="${chromeIntent()}">${L('Open in Chrome', 'Open in Chrome')}</a>
+      <p class="install-note">${L('Andere tv, zoals Samsung of LG?', 'Another TV, such as Samsung or LG?')}</p>
+      <ol class="install-steps tv-steps">
+        <li><span><strong>${SAMSUNG_PHONE ? 'Smart View' : L('Scherm spiegelen', 'Mirror your screen')}</strong><br>${mirror} ${L('Zet de zender daarna op volledig scherm.', 'Then put the channel in full screen.')}</span></li>
+      </ol>
+      ${state.current && !state.current.external ? `<button class="pill sheet-btn" data-full>${L('Volledig scherm', 'Full screen')}</button>` : ''}
+      ${app ? `<a class="pill sheet-btn" data-app href="${app}">${L('Open in cast-app', 'Open in cast app')}</a>` : ''}`;
+  }
   return `<p class="install-lead">${L('Je tv heeft geen Chromecast, dus Android kan hem niet direct kiezen. AirPlay werkt alleen vanaf een iPhone. Zo lukt het wel:', 'Your TV has no Chromecast, so Android cannot pick it directly. AirPlay only works from an iPhone. This is how it works:')}</p>
     <ol class="install-steps tv-steps">
       <li><span><strong>${SAMSUNG_PHONE ? 'Smart View' : L('Scherm spiegelen', 'Mirror your screen')}</strong> ${L('(werkt met elke smart-tv)', '(works with any smart TV)')}<br>${mirror} ${L('Zet de zender daarna op volledig scherm.', 'Then put the channel in full screen.')}</span></li>
@@ -641,6 +652,8 @@ function setupCasting() {
   });
   $('btn-cast').onclick = async () => {
     if (castApi.connected) { castSheet('connected'); return; }
+    // Samsung Internet en andere Android-browsers: eerst de weg via Chrome (Chromecast, Google TV).
+    if (isAndroidOther() && !player.remoteConnected) { castSheet('tv'); return; }
     // Geen Google Cast-bibliotheek (Samsung Internet e.d.): het cast-menu van de browser zelf.
     if (castApi.status === 'unsupported' && player.canRemote()) { remoteCast(); return; }
     // Android: staat er geen Chromecast op het wifi-netwerk, dan meteen de wegen die wel werken.

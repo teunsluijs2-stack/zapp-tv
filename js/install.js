@@ -23,6 +23,9 @@ const isStandalone = () => window.matchMedia('(display-mode: standalone)').match
 const isIPad = () => /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isIOS = () => /iPhone|iPod/.test(ua) || isIPad();
 const isAndroid = () => /Android/.test(ua);
+// Android-browser die niet Chrome is (Samsung Internet, Firefox, Opera, Edge ...): casten naar
+// Chromecast/Google TV en installeren werken het best vanuit Chrome.
+export const isAndroidOther = () => isAndroid() && /SamsungBrowser|Firefox|OPR\/|EdgA|YaBrowser|DuckDuckGo|MiuiBrowser|HeyTapBrowser|UCBrowser|Vivaldi|Brave/.test(ua);
 const isInApp = () => /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Snapchat|musical_ly|BytedanceWebview|TikTok|Line\/|Twitter|Pinterest|GSA\/|; wv\)/.test(ua);
 const isIOSOtherBrowser = () => /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua);
 // Safari 26 (iOS 26) verstopt Delen onder de knop met drie puntjes.
@@ -32,7 +35,7 @@ export function detect() {
   if (isStandalone()) return 'standalone';
   if (isInApp()) return 'inapp';
   if (isIOS()) return isIOSOtherBrowser() ? 'ios-browser' : 'ios-safari';
-  if (isAndroid()) return 'android';
+  if (isAndroid()) return isAndroidOther() ? 'android-other' : 'android';
   return 'desktop';
 }
 
@@ -43,9 +46,10 @@ function safariLink() {
   return 'x-safari-' + appUrl();
 }
 
-function chromeIntent() {
+export function chromeIntent(query = '') {
   const u = new URL(appUrl());
-  return `intent://${u.host}${u.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+  const store = encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome');
+  return `intent://${u.host}${u.pathname}${query}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${store};end`;
 }
 
 async function copyLink(btn) {
@@ -154,6 +158,11 @@ export function setupInstall({ toast, canNudge = () => true } = {}) {
         <a class="pill primary sheet-btn" href="${ios ? safariLink() : chromeIntent()}">Open in ${br}</a>
         <p class="install-note">${L(`Werkt dat niet? Tik op ${ios ? DOTS_ICON + ' of het kompas' : MENU_ICON} en kies "Open in browser", of kopieer de link.`, `Does that not work? Tap ${ios ? DOTS_ICON + ' or the compass' : MENU_ICON} and choose "Open in browser", or copy the link.`)}</p>
         <button class="pill sheet-btn" data-copy>${L('Kopieer link', 'Copy link')}</button>`;
+    } else if (ctx === 'android-other') {
+      // Installeren via Chrome: dan opent de app voortaan in Chrome en kan casten naar Chromecast en Google TV.
+      html = `<p class="install-lead">${L('Installeer Tony TV via Chrome. Dan opent de app voortaan in Chrome en kun je direct casten naar je tv (Chromecast en Google TV).', 'Install Tony TV via Chrome. The app then always opens in Chrome and you can cast straight to your TV (Chromecast and Google TV).')}</p>
+        <a class="pill primary sheet-btn" href="${chromeIntent('?install')}">${L('Open in Chrome', 'Open in Chrome')}</a>
+        <p class="install-note">${L('Geen Chrome? De knop opent de Play Store. Chrome staat op bijna elke Android-telefoon al geïnstalleerd.', 'No Chrome? The button opens the Play Store. Chrome is already installed on almost every Android phone.')}</p>`;
     } else if (ctx === 'android') {
       html = steps([
         L(`Tik rechtsboven op ${MENU_ICON}.`, `Tap ${MENU_ICON} at the top right.`),

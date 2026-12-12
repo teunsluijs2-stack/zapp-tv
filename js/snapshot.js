@@ -1,6 +1,6 @@
 // Gegenereerd door tools/build-snapshot.mjs
 export default {
- "builtAt": "2026-12-12T08:00:26.989Z",
+ "builtAt": "2026-12-12T10:08:34.064Z",
  "countries": {
   "nl": [
    {
@@ -1263,7 +1263,8 @@ export default {
     "logo": "https://i.imgur.com/HjVEVMJ.png",
     "urls": [
      "https://distributionsjustepourrire-justforlaughsgags-1-nl.samsung.wurl.tv/playlist.m3u8",
-     "https://distributionsjustepourrire-justforlaughsgags-1-be.samsung.wurl.tv/playlist.m3u8"
+     "https://distributionsjustepourrire-justforlaughsgags-1-be.samsung.wurl.tv/playlist.m3u8",
+     "https://dzmydakq7xf9n.cloudfront.net/playlist.m3u8"
     ],
     "number": 5,
     "country": "free"
@@ -1305,7 +1306,8 @@ export default {
     "logo": "https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/30ccc088-dca7-4458-ad5a-328fef06e1ca-width200-quality90.png",
     "urls": [
      "https://rightsboosterltd-scl-1-nl.samsung.wurl.tv/playlist.m3u8",
-     "https://rightsboosterltd-scl-1-be.samsung.wurl.tv/playlist.m3u8"
+     "https://rightsboosterltd-scl-1-be.samsung.wurl.tv/playlist.m3u8",
+     "https://rightsboosterltd-scl-1-us.xumo.wurl.tv/playlist.m3u8"
     ],
     "number": 8,
     "country": "free"
@@ -1326,6 +1328,261 @@ export default {
     "country": "free"
    },
    {
+    "key": "BBCEarth.uk@US",
+    "id": "BBCEarth.uk@US",
+    "name": "BBC Earth",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/nGSsUd4.png",
+    "urls": [
+     "https://amg00793-amg00793c6-xumo-us-2669.playouts.now.amagi.tv/BBCStudios-BBCEarthA-hls/playlist.m3u8"
+    ],
+    "number": 10,
+    "country": "free"
+   },
+   {
+    "key": "TopGear.uk@SD",
+    "id": "TopGear.uk@SD",
+    "name": "Top Gear",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/S6Su6QH.png",
+    "urls": [
+     "https://d1daq1khzqxpku.cloudfront.net/playlist.m3u8"
+    ],
+    "number": 11,
+    "country": "free"
+   },
+   {
+    "key": "PBSNature.us@SD",
+    "id": "PBSNature.us@SD",
+    "name": "PBS Nature",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Brry7cZ.png",
+    "urls": [
+     "https://d3mr43kyql7wgk.cloudfront.net/PBS_Nature.m3u8"
+    ],
+    "number": 12,
+    "country": "free"
+   },
+   {
+    "key": "WildEarth.za@SD",
+    "id": "WildEarth.za@SD",
+    "name": "WildEarth",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/Vhv5gjN.png",
+    "urls": [
+     "https://dqga3jatxofgx.cloudfront.net/WildEarth.m3u8"
+    ],
+    "number": 13,
+    "country": "free"
+   },
+   {
+    "key": "HistoryHit.uk@SD",
+    "id": "HistoryHit.uk@SD",
+    "name": "History Hit",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ulHoqlP.png",
+    "urls": [
+     "https://timeline-samsung-uk.amagi.tv/playlist.m3u8",
+     "https://lds-timeline-rakuten.amagi.tv/playlist.m3u8",
+     "https://lds-timeline-plex.amagi.tv/playlist.m3u8"
+    ],
+    "number": 14,
+    "country": "free"
+   },
+   {
+    "key": "TastemadeTravel.us@SD",
+    "id": "TastemadeTravel.us@SD",
+    "name": "Tastemade Travel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/8s6aRwv.png",
+    "urls": [
+     "https://d6ef3usc6d9cl.cloudfront.net/Tastemade_Travel.m3u8"
+    ],
+    "number": 15,
+    "country": "free"
+   },
+   {
+    "key": "PBSTravel.us@SD",
+    "id": "PBSTravel.us@SD",
+    "name": "PBS Travel",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/A6GXhta.png",
+    "urls": [
+     "https://d3hqevbyoxtkoi.cloudfront.net/PBS_Travel.m3u8"
+    ],
+    "number": 16,
+    "country": "free"
+   },
+   {
+    "key": "BBCFood.us@SD",
+    "id": "BBCFood.us@SD",
+    "name": "BBC Food",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/kcmHcSx.png",
+    "urls": [
+     "https://d1e9r0b71zfwk7.cloudfront.net/playlist.m3u8"
+    ],
+    "number": 17,
+    "country": "free"
+   },
+   {
+    "key": "HellsKitchen.us@UK",
+    "id": "HellsKitchen.us@UK",
+    "name": "Hell's Kitchen",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/P9eT0O9.png",
+    "urls": [
+     "https://itv-hellskitchen-rakuten.amagi.tv/playlist.m3u8"
+    ],
+    "number": 18,
+    "country": "free"
+   },
+   {
+    "key": "DocumentaryPlus.us@US",
+    "id": "DocumentaryPlus.us@US",
+    "name": "Documentary+",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/x57klfS.png",
+    "urls": [
+     "https://d1kx9y4yhe8h6h.cloudfront.net/playlist.m3u8"
+    ],
+    "number": 19,
+    "country": "free"
+   },
+   {
+    "key": "MysteryScienceTheater3000.us@SD",
+    "id": "MysteryScienceTheater3000.us@SD",
+    "name": "Mystery Science Theater 3000",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/8KWjY4o.png",
+    "urls": [
+     "https://d1c73nj8qxp55a.cloudfront.net/Mystery_Science_Theater_3000.m3u8"
+    ],
+    "number": 20,
+    "country": "free"
+   },
+   {
+    "key": "DoctorWhoClassic.us@US",
+    "id": "DoctorWhoClassic.us@US",
+    "name": "Doctor Who Classic",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/JIqJQQM.png",
+    "urls": [
+     "https://bbc-classicdrwho-1-us.xumo.wurl.tv/playlist.m3u8",
+     "https://bbc-classicdrwho-1-us.roku.wurl.tv/playlist.m3u8"
+    ],
+    "number": 21,
+    "country": "free"
+   },
+   {
+    "key": "DryBarComedyPlus.us@SD",
+    "id": "DryBarComedyPlus.us@SD",
+    "name": "Dry Bar Comedy",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/3N2C60N.png",
+    "urls": [
+     "https://drybar-drybarcomedy-1-us.samsung.wurl.tv/playlist.m3u8",
+     "https://drybar-drybarcomedy-1-ca.samsung.wurl.tv/playlist.m3u8"
+    ],
+    "number": 22,
+    "country": "free"
+   },
+   {
+    "key": "NBCComedyVault.us@SD",
+    "id": "NBCComedyVault.us@SD",
+    "name": "NBC Comedy Vault",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/nydZWwg.png",
+    "urls": [
+     "https://xumo-xumoent-vc-105-z0vpm.fast.nbcuni.com/live/master.m3u8"
+    ],
+    "number": 23,
+    "country": "free"
+   },
+   {
+    "key": "AntiquesRoadshowUK.us@SD",
+    "id": "AntiquesRoadshowUK.us@SD",
+    "name": "Antiques Roadshow UK",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/rKWLv48.png",
+    "urls": [
+     "https://bbc-antiquesroadshowuk-1-us.xumo.wurl.tv/playlist.m3u8",
+     "https://bbc-antiquesroadshowuk-1-us.roku.wurl.tv/playlist.m3u8",
+     "https://dbbg0ax8bgo7d.cloudfront.net/playlist.m3u8"
+    ],
+    "number": 24,
+    "country": "free"
+   },
+   {
+    "key": "TinyHouseNation.us@SD",
+    "id": "TinyHouseNation.us@SD",
+    "name": "Tiny House Nation",
+    "quality": "720p",
+    "part247": true,
+    "logo": "https://i.imgur.com/ai1P06C.png",
+    "urls": [
+     "https://adf47c43.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9UaW55SG91c2VOYXRpb25fSExT/playlist.m3u8"
+    ],
+    "number": 25,
+    "country": "free"
+   },
+   {
+    "key": "LovePets.ca@US",
+    "id": "LovePets.ca@US",
+    "name": "Love Pets",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://lovepetstv.com/wp-content/uploads/2022/12/LovePets_Logo_SecondaryColor.png",
+    "urls": [
+     "https://amg01576-blueskyeenterta-lovepetsemea-samsunguk-32fso.amagi.tv/playlist/amg01576-blueskyeenterta-lovepetsemea-samsunguk/playlist.m3u8",
+     "https://rakutenaa-blueskyent-lovepetsemea-rakuten-ikc4q.amagi.tv/playlist/rakutenAA-blueskyent-lovepetsemea-rakuten/playlist.m3u8",
+     "https://d31r8y66tn175.cloudfront.net/Love_Pets.m3u8"
+    ],
+    "number": 26,
+    "country": "free"
+   },
+   {
+    "key": "Vevo80s.us@SD",
+    "id": "Vevo80s.us@SD",
+    "name": "Vevo '80s",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg",
+    "urls": [
+     "https://d3svsvgc81yfe1.cloudfront.net/Vevo_80s.m3u8"
+    ],
+    "number": 27,
+    "country": "free"
+   },
+   {
+    "key": "VevoPop.us@SD",
+    "id": "VevoPop.us@SD",
+    "name": "Vevo Pop",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/dZHktKR.png",
+    "urls": [
+     "https://d2n5ee9u100agb.cloudfront.net/Vevo_Pop.m3u8"
+    ],
+    "number": 28,
+    "country": "free"
+   },
+   {
     "key": "ARTFLIXMovieClassics.us@SD",
     "id": "ARTFLIXMovieClassics.us@SD",
     "name": "Artflix Movie Classics",
@@ -1335,7 +1592,7 @@ export default {
     "urls": [
      "https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 10,
+    "number": 29,
     "country": "free"
    },
    {
@@ -1348,7 +1605,7 @@ export default {
     "urls": [
      "https://all3media-four-in-a-bed-1-nl.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 11,
+    "number": 30,
     "country": "free"
    },
    {
@@ -1361,7 +1618,7 @@ export default {
     "urls": [
      "https://mechtvltd-mechplus-1-nl.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 12,
+    "number": 31,
     "country": "free"
    },
    {
@@ -1374,7 +1631,7 @@ export default {
     "urls": [
      "https://odmedia-mojitv-1-nl.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 13,
+    "number": 32,
     "country": "free"
    },
    {
@@ -1385,9 +1642,10 @@ export default {
     "part247": true,
     "logo": "https://i.imgur.com/MsIx7Ax.png",
     "urls": [
-     "https://jukin-peopleareawesome-2-nl.samsung.wurl.tv/playlist.m3u8"
+     "https://jukin-peopleareawesome-2-nl.samsung.wurl.tv/playlist.m3u8",
+     "https://jukin-peopleareawesome-2-ca.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 14,
+    "number": 33,
     "country": "free"
    },
    {
@@ -1400,7 +1658,7 @@ export default {
     "urls": [
      "https://the-pet-collective-international-nl.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 15,
+    "number": 34,
     "country": "free"
    },
    {
@@ -1413,7 +1671,7 @@ export default {
     "urls": [
      "https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg01415-waterbearnetwor-waterbear-samsungnl/playlist.m3u8"
     ],
-    "number": 16,
+    "number": 35,
     "country": "free"
    },
    {
@@ -1426,7 +1684,7 @@ export default {
     "urls": [
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00353-lionsgatestudio-wickedtunanl-samsungnl/playlist.m3u8"
     ],
-    "number": 17,
+    "number": 36,
     "country": "free"
    },
    {
@@ -1439,7 +1697,7 @@ export default {
     "urls": [
      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00111-hearstmediaprod-xploreintlnl-samsungnl/playlist.m3u8"
     ],
-    "number": 18,
+    "number": 37,
     "country": "free"
    },
    {
@@ -1452,7 +1710,7 @@ export default {
     "urls": [
      "https://e4955b54.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1kZV9aZWVPbmVfSExT/playlist.m3u8"
     ],
-    "number": 19,
+    "number": 38,
     "country": "free"
    },
    {
@@ -1465,7 +1723,7 @@ export default {
     "urls": [
      "https://39328386.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl82MERheXNJbklOVExfSExT/playlist.m3u8"
     ],
-    "number": 20,
+    "number": 39,
     "country": "free"
    },
    {
@@ -1478,7 +1736,7 @@ export default {
     "urls": [
      "https://3f56f997.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BbmRUVl9ITFM/playlist.m3u8"
     ],
-    "number": 21,
+    "number": 40,
     "country": "free"
    },
    {
@@ -1491,7 +1749,7 @@ export default {
     "urls": [
      "https://autentic-adventure-earth-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 22,
+    "number": 41,
     "country": "free"
    },
    {
@@ -1504,7 +1762,7 @@ export default {
     "urls": [
      "https://amg00222-amg00222c4-amgplt0002.playout.now3.amagi.tv/aljazeera-noscte/playlist.m3u8"
     ],
-    "number": 23,
+    "number": 42,
     "country": "free"
    },
    {
@@ -1517,7 +1775,7 @@ export default {
     "urls": [
      "https://amg00353-lionsgatestudio-arewethereyet-samsunguk-6h2ju.amagi.tv/playlist/amg00353-lionsgatestudio-arewethereyet-samsunguk/playlist.m3u8"
     ],
-    "number": 24,
+    "number": 43,
     "country": "free"
    },
    {
@@ -1530,7 +1788,7 @@ export default {
     "urls": [
      "https://autentic-autentichistory-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 25,
+    "number": 44,
     "country": "free"
    },
    {
@@ -1543,7 +1801,7 @@ export default {
     "urls": [
      "https://autentic-autentictravel-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 26,
+    "number": 45,
     "country": "free"
    },
    {
@@ -1556,7 +1814,7 @@ export default {
     "urls": [
      "https://bcadcc64.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BeE1lbl9ITFM/playlist.m3u8"
     ],
-    "number": 27,
+    "number": 46,
     "country": "free"
    },
    {
@@ -1569,7 +1827,7 @@ export default {
     "urls": [
      "https://4399c7ad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9NZWRpY2FsRGV0ZWN0aXZlc19ITFM/playlist.m3u8"
     ],
-    "number": 28,
+    "number": 47,
     "country": "free"
    },
    {
@@ -1582,7 +1840,7 @@ export default {
     "urls": [
      "https://d8975dc3.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9CbG9vbWJlcmdUVlBsdXNfSExT/playlist.m3u8"
     ],
-    "number": 29,
+    "number": 48,
     "country": "free"
    },
    {
@@ -1595,7 +1853,7 @@ export default {
     "urls": [
      "https://amg00654-itv-amg00654c7-samsung-gb-1168.playouts.now.amagi.tv/playlist/amg00654-itvstudiosfast-truelives-samsunggb/playlist.m3u8"
     ],
-    "number": 30,
+    "number": 49,
     "country": "free"
    },
    {
@@ -1608,7 +1866,7 @@ export default {
     "urls": [
      "https://amg00654-itv-amg00654c25-samsung-gb-4838.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 31,
+    "number": 50,
     "country": "free"
    },
    {
@@ -1621,7 +1879,7 @@ export default {
     "urls": [
      "https://fifth-season-cashintheattic-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 32,
+    "number": 51,
     "country": "free"
    },
    {
@@ -1634,7 +1892,7 @@ export default {
     "urls": [
      "https://amg26277-amg26277c7-samsung-gb-11285.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 33,
+    "number": 52,
     "country": "free"
    },
    {
@@ -1647,7 +1905,7 @@ export default {
     "urls": [
      "https://amg01079-nbcuuk-amg01079c2-samsung-gb-1258.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 34,
+    "number": 53,
     "country": "free"
    },
    {
@@ -1660,7 +1918,7 @@ export default {
     "urls": [
      "https://amg00170-amg00170c4-samsung-gb-4232.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 35,
+    "number": 54,
     "country": "free"
    },
    {
@@ -1673,7 +1931,7 @@ export default {
     "urls": [
      "https://amg00841-amg00841c10-samsung-gb-3033.playouts.now.amagi.tv/playlist/amg00841-aeemeafast-dealmasterssamsung-samsunggb/playlist.m3u8"
     ],
-    "number": 36,
+    "number": 55,
     "country": "free"
    },
    {
@@ -1687,7 +1945,7 @@ export default {
      "https://amg00627-amg00627c21-samsung-gb-3869.playouts.now.amagi.tv/playlist.m3u8",
      "https://deal-or-no-deal-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 37,
+    "number": 56,
     "country": "free"
    },
    {
@@ -1700,7 +1958,7 @@ export default {
     "urls": [
      "https://amg01487-amg01487c3-amgplt0002.playout.now3.amagi.tv/playlist/amg01487-amg01487c3-amgplt0002/playlist.m3u8"
     ],
-    "number": 38,
+    "number": 57,
     "country": "free"
    },
    {
@@ -1713,7 +1971,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c11-samsung-gb-3484.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 39,
+    "number": 58,
     "country": "free"
    },
    {
@@ -1726,7 +1984,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c2-samsung-gb-3485.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 40,
+    "number": 59,
     "country": "free"
    },
    {
@@ -1739,7 +1997,7 @@ export default {
     "urls": [
      "https://amg01823-earthtouch-amg01823c1-samsung-gb-862.playouts.now.amagi.tv/playlist/amg01823-earthtouch-earthtouch-samsunggb/playlist.m3u8"
     ],
-    "number": 41,
+    "number": 60,
     "country": "free"
    },
    {
@@ -1752,7 +2010,7 @@ export default {
     "urls": [
      "https://9e7adb64.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9FdmlkZW5jZW9mRXZpbF9ITFM/playlist.m3u8"
     ],
-    "number": 42,
+    "number": 61,
     "country": "free"
    },
    {
@@ -1765,7 +2023,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c15-samsung-gb-3790.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 43,
+    "number": 62,
     "country": "free"
    },
    {
@@ -1778,7 +2036,7 @@ export default {
     "urls": [
      "https://failarmy-international-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 44,
+    "number": 63,
     "country": "free"
    },
    {
@@ -1791,7 +2049,7 @@ export default {
     "urls": [
      "https://amg00145-amg00145c23-samsung-gb-7654.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 45,
+    "number": 64,
     "country": "free"
    },
    {
@@ -1804,7 +2062,7 @@ export default {
     "urls": [
      "https://ba3e2e93.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c0VuZ2xpc2hfSExT/playlist.m3u8"
     ],
-    "number": 46,
+    "number": 65,
     "country": "free"
    },
    {
@@ -1817,7 +2075,7 @@ export default {
     "urls": [
      "https://d3795432.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GbGlwcGluZ05hdGlvbl9ITFM/playlist.m3u8"
     ],
-    "number": 47,
+    "number": 66,
     "country": "free"
    },
    {
@@ -1830,7 +2088,7 @@ export default {
     "urls": [
      "https://amg00106-france24-france24-samsunguk-qvpp8.amagi.tv/playlist/amg00106-france24-france24-samsunguk/playlist.m3u8"
     ],
-    "number": 48,
+    "number": 67,
     "country": "free"
    },
    {
@@ -1844,7 +2102,7 @@ export default {
      "https://amg01076-lightningintern-gbnews-samsunguk-0lu52.amagi.tv/playlist.m3u8",
      "https://rakutenaa-lightning-gbnews-rakuten-ccoa9.amagi.tv/playlist/rakutenAA-lightning-gbnews-rakuten/playlist.m3u8"
     ],
-    "number": 49,
+    "number": 68,
     "country": "free"
    },
    {
@@ -1857,7 +2115,7 @@ export default {
     "urls": [
      "https://all3media-great-british-menu-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 50,
+    "number": 69,
     "country": "free"
    },
    {
@@ -1870,7 +2128,7 @@ export default {
     "urls": [
      "https://amg01753-narrativeentert-greatmovies-samsunguk-7z6eh.amagi.tv/playlist/amg01753-narrativeentert-greatmovies-samsunguk/playlist.m3u8"
     ],
-    "number": 51,
+    "number": 70,
     "country": "free"
    },
    {
@@ -1883,7 +2141,7 @@ export default {
     "urls": [
      "https://amg01753-narrativeentert-greatchristmas-samsunguk-8atls.amagi.tv/playlist/amg01753-narrativeentert-greatchristmas-samsunguk/playlist.m3u8"
     ],
-    "number": 52,
+    "number": 71,
     "country": "free"
    },
    {
@@ -1896,21 +2154,7 @@ export default {
     "urls": [
      "https://amogonetworx-grjngo-3-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 53,
-    "country": "free"
-   },
-   {
-    "key": "HistoryHit.uk@SD",
-    "id": "HistoryHit.uk@SD",
-    "name": "History Hit",
-    "quality": "720p",
-    "part247": true,
-    "logo": "https://i.imgur.com/ulHoqlP.png",
-    "urls": [
-     "https://timeline-samsung-uk.amagi.tv/playlist.m3u8",
-     "https://lds-timeline-rakuten.amagi.tv/playlist.m3u8"
-    ],
-    "number": 54,
+    "number": 72,
     "country": "free"
    },
    {
@@ -1923,7 +2167,7 @@ export default {
     "urls": [
      "https://amg00841-amg00841c9-samsung-gb-3032.playouts.now.amagi.tv/playlist/amg00841-aeemeafast-historyhunterssamsung-samsunggb/playlist.m3u8"
     ],
-    "number": 55,
+    "number": 73,
     "country": "free"
    },
    {
@@ -1936,7 +2180,7 @@ export default {
     "urls": [
      "https://eada4a55.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9Ib2FyZGVyc19ITFM/playlist.m3u8"
     ],
-    "number": 56,
+    "number": 74,
     "country": "free"
    },
    {
@@ -1949,7 +2193,7 @@ export default {
     "urls": [
      "https://hncfree-samsung-uk.amagi.tv/playlist.m3u8"
     ],
-    "number": 57,
+    "number": 75,
     "country": "free"
    },
    {
@@ -1962,7 +2206,7 @@ export default {
     "urls": [
      "https://a86a4e47.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9JU3Vydml2ZWRfSExT/playlist.m3u8"
     ],
-    "number": 58,
+    "number": 76,
     "country": "free"
    },
    {
@@ -1975,7 +2219,7 @@ export default {
     "urls": [
      "https://7aac8d7e.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9JY2VSb2FkVHJ1Y2tlcnNfSExT/playlist.m3u8"
     ],
-    "number": 59,
+    "number": 77,
     "country": "free"
    },
    {
@@ -1988,7 +2232,7 @@ export default {
     "urls": [
      "https://iconfilmsdistribution-iconfilmchannelclassics-1-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 60,
+    "number": 78,
     "country": "free"
    },
    {
@@ -2002,7 +2246,7 @@ export default {
      "https://amg00841-aenetworksukane-insidecrime-samsunguk-o968i.amagi.tv/playlist/amg00841-aenetworksukane-insidecrime-samsunguk/playlist.m3u8",
      "https://aenetworks-insidecrime-rakuten.amagi.tv/playlist.m3u8"
     ],
-    "number": 61,
+    "number": 79,
     "country": "free"
    },
    {
@@ -2015,7 +2259,7 @@ export default {
     "urls": [
      "https://all3media-international-insideoutside-2-gb.samsung.wurl.tv/playlist.m3u8"
     ],
-    "number": 62,
+    "number": 80,
     "country": "free"
    },
    {
@@ -2028,7 +2272,7 @@ export default {
     "urls": [
      "https://amg27604-amg27604c1-amgplt0002.playout.now3.amagi.tv/playlist/amg27604-amg27604c1-amgplt0002/playlist.m3u8"
     ],
-    "number": 63,
+    "number": 81,
     "country": "free"
    },
    {
@@ -2041,7 +2285,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c17-samsung-gb-3791.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 64,
+    "number": 82,
     "country": "free"
    },
    {
@@ -2054,7 +2298,7 @@ export default {
     "urls": [
      "https://amg00861-terncloud-amg00861c10-samsung-gb-2298.playouts.now.amagi.tv/playlist/amg00861-terninternationalfast-intravelsamsunguk-samsunggb/playlist.m3u8"
     ],
-    "number": 65,
+    "number": 83,
     "country": "free"
    },
    {
@@ -2067,7 +2311,7 @@ export default {
     "urls": [
      "https://amg00861-terninternation-inwild-samsunguk-w5wic.amagi.tv/playlist/amg00861-terninternation-inwild-samsunguk/playlist.m3u8"
     ],
-    "number": 66,
+    "number": 84,
     "country": "free"
    },
    {
@@ -2080,7 +2324,7 @@ export default {
     "urls": [
      "https://amg00111-hearstmediafast-amg00111c1-samsung-gb-2186.playouts.now.amagi.tv/playlist/amg00111-hearstmediafast-jackhanna-samsunggb/playlist.m3u8"
     ],
-    "number": 67,
+    "number": 85,
     "country": "free"
    },
    {
@@ -2093,7 +2337,7 @@ export default {
     "urls": [
      "https://5d436b93.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9MQURiaWJsZVRWX0hMUw/playlist.m3u8"
     ],
-    "number": 68,
+    "number": 86,
     "country": "free"
    },
    {
@@ -2106,7 +2350,7 @@ export default {
     "urls": [
      "https://amg00276-amg00276c21-samsung-gb-5270.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 69,
+    "number": 87,
     "country": "free"
    },
    {
@@ -2119,7 +2363,33 @@ export default {
     "urls": [
      "https://amg26277-amg26277c11-samsung-gb-11286.playouts.now.amagi.tv/playlist.m3u8"
     ],
-    "number": 70,
+    "number": 88,
+    "country": "free"
+   },
+   {
+    "key": "LooLoo Kids",
+    "id": "",
+    "name": "LooLoo Kids",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "",
+    "urls": [
+     "https://amg02757-amg02757c5-samsung-gb-5765.playouts.now.amagi.tv/playlist/amg02757-loolookids-llkenfast-samsunggb/playlist.m3u8"
+    ],
+    "number": 89,
+    "country": "free"
+   },
+   {
+    "key": "LoveThePlanet.es@EN",
+    "id": "LoveThePlanet.es@EN",
+    "name": "Love the Planet",
+    "quality": "1080p",
+    "part247": true,
+    "logo": "https://i.imgur.com/RBcD49X.png",
+    "urls": [
+     "https://amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk-apopw.amagi.tv/playlist/amg01821-lovetvchannels-lovetheplanetuksamsung-samsunguk/playlist.m3u8"
+    ],
+    "number": 90,
     "country": "free"
    }
   ],

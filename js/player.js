@@ -70,21 +70,13 @@ export class Player extends EventTarget {
   remotePrompt() {
     const v = this.video;
     if (!v.remote) return Promise.reject(new DOMException('remote', 'NotSupportedError'));
-    // Een tv kan alleen een echte stream-link ophalen, geen hls.js-buffer (die staat dan
-    // grijs in de lijst). Dus de directe link op de video zetten, ook als deze browser
-    // HLS zelf niet afspeelt: de tv speelt hem, dit scherm hoeft dat niet.
-    if (this.mode === 'buffer' && this.channel) {
+    if (this.mode === 'buffer' && this.channel && this.canNative) {
       const url = this.url;
-      const native = this.canNative;
       this.#teardown();
-      if (native) this.#loadNative(url);
-      else { this.mode = 'handoff'; v.src = url; this.#emit('mode', this.mode); }
+      this.#loadNative(url);
     }
     v.disableRemotePlayback = false;
-    const p = v.remote.prompt();
-    // Geannuleerd of mislukt: weer gewoon hier afspelen.
-    p.catch(() => { if (this.mode === 'handoff' && this.channel) this.#load(false); });
-    return p;
+    return v.remote.prompt();
   }
 
   get remoteConnected() { return this.video.remote?.state === 'connected'; }
@@ -252,10 +244,6 @@ export class Player extends EventTarget {
     if (this.mode === 'native') this.#next();
   }
 
-  /** Casten via de browser gestopt: weer op dit scherm afspelen (ook na een 'handoff'). */
-  resumeLocal() {
-    if (this.channel && (this.mode === 'handoff' || this.mode === 'native')) this.#load(false);
-  }
 
   #next() {
     if (this.channel && this.urlIndex < this.channel.urls.length - 1) {
@@ -375,7 +363,6 @@ export function setupCast() {
     status: ios ? 'ios' : 'loading',
     connected: false,
     deviceName: '',
-    hasDevices: false, // er is een Chromecast of Google TV op het wifi-netwerk gezien
     onChange(cb) { listeners.add(cb); },
     request() { return Promise.reject(new Error('unsupported')); },
     stop() {},
@@ -403,11 +390,9 @@ export function setupCast() {
       const session = ctx.getCurrentSession();
       const connected = !!session && ctx.getCastState() === cast.framework.CastState.CONNECTED;
       const name = connected ? (session.getCastDevice()?.friendlyName || '') : '';
-      const seen = ctx.getCastState() !== cast.framework.CastState.NO_DEVICES_AVAILABLE;
-      if (connected !== api.connected || name !== api.deviceName || seen !== api.hasDevices) {
+      if (connected !== api.connected || name !== api.deviceName) {
         api.connected = connected;
         api.deviceName = name;
-        api.hasDevices = seen;
         emit();
       }
     };

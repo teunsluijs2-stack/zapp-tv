@@ -3,7 +3,7 @@
 // Per situatie de kortste route:
 // - Chrome/Edge (Android, computer): direct het installatievenster van de browser.
 // - Safari op iPhone/iPad: drie stappen plus een bewegende pijl naar de knop waarop je tikt.
-// - Chrome/Firefox/Edge op iOS: een knop die de pagina in Safari opent (daar gaat het het makkelijkst).
+// - Chrome/Firefox/Edge op iOS (16.4+): direct installeren via Delen in die browser zelf.
 // - Ingebouwde browser van Instagram, Facebook, TikTok enz.: daar kan installeren niet, dus openen in Safari/Chrome.
 // - Computer zonder installatievenster: een QR-code om met de iPhone-camera te scannen.
 // Bij het eerste bezoek verschijnt onderin een balk; ?install in de link opent het scherm meteen.
@@ -138,10 +138,15 @@ export function setupInstall({ toast, canNudge = () => true } = {}) {
       pointer.querySelector('.label').textContent = isIPad() ? L('Delen', 'Share') : v26 ? L('Tik hier op •••', 'Tap ••• here') : L('Tik hier op Delen', 'Tap Share here');
       pointer.hidden = false;
     } else if (ctx === 'ios-browser') {
-      html = `<p class="install-lead">${L('Installeren gaat het makkelijkst in Safari. Eén tik en je bent er:', 'Installing is easiest in Safari. One tap and you are there:')}</p>
-        <a class="pill primary sheet-btn" href="${safariLink()}">${L('Open in Safari', 'Open in Safari')}</a>
-        <p class="install-note">${L('Opent Safari niet? Kopieer de link en plak hem in Safari.', 'Safari does not open? Copy the link and paste it into Safari.')}</p>
-        <button class="pill sheet-btn" data-copy>${L('Kopieer link', 'Copy link')}</button>`;
+      // Sinds iOS 16.4 kan installeren in elke browser, niet alleen in Safari.
+      const chrome = /CriOS/.test(ua);
+      html = steps([
+        chrome
+          ? L(`Tik rechts in de adresbalk op Delen ${SHARE_ICON}.`, `Tap Share ${SHARE_ICON} on the right of the address bar.`)
+          : L(`Open het menu (${DOTS_ICON} of ☰) en tik op Delen ${SHARE_ICON}.`, `Open the menu (${DOTS_ICON} or ☰) and tap Share ${SHARE_ICON}.`),
+        L(`Kies <strong>Zet op beginscherm</strong> ${ADD_ICON}.`, `Choose <strong>Add to Home Screen</strong> ${ADD_ICON}.`),
+        L('Tik op <strong>Voeg toe</strong>. Klaar.', 'Tap <strong>Add</strong>. Done.'),
+      ]) + `<p class="install-note">${L('Staat Zet op beginscherm er niet tussen? Werk iOS bij, of <a href="' + safariLink() + '">open in Safari</a>.', 'No Add to Home Screen? Update iOS, or <a href="' + safariLink() + '">open in Safari</a>.')}</p>`;
     } else if (ctx === 'inapp') {
       const ios = isIOS();
       const br = ios ? 'Safari' : 'Chrome';

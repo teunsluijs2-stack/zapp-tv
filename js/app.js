@@ -17,7 +17,7 @@ const REFRESH_MS = 12 * 60 * 60 * 1000;
 
 const state = {
   view: 'tv',
-  country: store.get('country', 'top'),
+  country: 'free', // de app opent altijd op Ontdek
   lineups: { ...snapshot.countries },
   updatedAt: snapshot.builtAt,
   source: 'builtin',
@@ -37,12 +37,12 @@ let castApi = null;
 
 function tabs() {
   const names = {
-    nl: L('📍 NL regio', '📍 NL regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', free: L('✨ Ontdek', '✨ Discover'),
-    news: L('📰 Nieuws', '📰 News'), movies: L('🎬 Films', '🎬 Movies'),
+    nl: L('📍 Regio', '📍 Regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', free: L('✨ Ontdek', '✨ Discover'),
+    news: L('📰 Nieuws', '📰 News'), movies: L('🎬 Films', '🎬 Movies'), top: '🇳🇱 Top 30',
   };
-  const t = COUNTRIES.map((c) => ({ code: c.code, label: names[c.code] || `${c.flag} ${c.code.toUpperCase()}` }));
-  // Top 30 als tweede tabblad, na NL regio.
-  t.splice(1, 0, { code: 'top', label: '🇳🇱 Top 30' });
+  // Vaste volgorde in twee rijen: eerst de lijsten om in te zappen, dan per land.
+  const order = ['free', 'movies', 'news', 'nl', 'top', 'uk', 'us'];
+  const t = order.map((code) => ({ code, label: names[code] }));
   if (state.lineups.own?.length) t.push({ code: 'own', label: L('★ Eigen', '★ Own') });
   return t;
 }
@@ -209,7 +209,6 @@ function renderList() {
     const sub = [
       state.view === 'fav' ? listName(c.country) : '',
       ['news', 'movies', 'free', 'fav'].includes(state.view === 'fav' ? 'fav' : c.country) ? origin(c) : '',
-      c.quality,
       c.part247 ? '' : `<span class="warn">${L('niet 24/7', 'not 24/7')}</span>`,
       c.external ? (c.external.length ? c.external.map((a) => a.sub).join(' · ') : `<span class="warn">${L('geen gratis stream', 'no free stream')}</span>`) : '',
       c.via === 'own' ? L('Speelt hier via je eigen playlist', 'Plays here via your own playlist') : '',
@@ -226,7 +225,7 @@ function renderList() {
     li.innerHTML = `<span class="ch-num">${c.number}</span>${logo}
       <div class="ch-meta"><div class="ch-name"><span class="n"></span><span class="np"></span></div>
         <div class="ch-now" hidden><span class="t"></span><span class="bar"><i></i></span></div>
-        <div class="ch-sub">${sub || 'Live'}</div></div>
+        ${sub ? `<div class="ch-sub">${sub}</div>` : ''}</div>
       ${go}<button class="icon-btn ch-fav${state.favorites.has(favKey(c)) ? ' on' : ''}" aria-label="${L('Favoriet', 'Favourite')}">
         <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>`;
     li.querySelector('.ch-name .n').textContent = c.name;
@@ -586,9 +585,6 @@ function setupCasting() {
   });
   $('btn-cast').onclick = async () => {
     if (castApi.connected) { castSheet('connected'); return; }
-    // Android: staat er een Chromecast klaar, dan direct het Chromecast-menu;
-    // anders de keuze (elke smart-tv via een cast-app, of scherm spiegelen).
-    if (/Android/.test(navigator.userAgent) && !(castApi.status === 'ready' && castApi.hasDevices)) { castSheet('choose'); return; }
     // Geen Google Cast-bibliotheek (Samsung Internet e.d.): het cast-menu van de browser zelf.
     if (castApi.status === 'unsupported' && player.canRemote()) { remoteCast(); return; }
     if (castApi.status !== 'ready') { castSheet(castApi.status); return; }
@@ -976,7 +972,7 @@ async function start() {
     setTimeout(() => tour.start(), 250);
   });
   rebuildTop();
-  if (!tabs().some((t) => t.code === state.country)) state.country = 'top';
+  if (!tabs().some((t) => t.code === state.country)) state.country = 'free';
   render();
   const epgLoad = reloadEpg();
   // Elke seconde bijwerken; gidsgegevens elke 30 minuten opnieuw ophalen,
@@ -990,7 +986,7 @@ async function start() {
   await Promise.all([refreshLineups(), loadOwnPlaylist()]);
   await epgLoad;
   rebuildTop();
-  if (!tabs().some((t) => t.code === state.country)) state.country = 'top';
+  if (!tabs().some((t) => t.code === state.country)) state.country = 'free';
   render();
 
   // Laatst bekeken zender klaarzetten (iOS staat automatisch afspelen met geluid niet toe).

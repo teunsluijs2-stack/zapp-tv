@@ -22,8 +22,8 @@ export const COUNTRIES = [
   { code: 'uk', label: 'Verenigd Koninkrijk', flag: '🇬🇧' },
   { code: 'us', label: 'Verenigde Staten', flag: '🇺🇸' },
   // Ontdek: gratis kanalen met reclame (Samsung TV Plus, Rakuten TV e.d.).
-  { code: 'free', label: 'Ontdek', flag: '✨', max: 70,
-    files: ['nl_samsung', 'be_samsung', 'nl', 'de_samsung', 'uk_samsung', 'uk_rakuten'] },
+  { code: 'free', label: 'Ontdek', flag: '✨', max: 90,
+    files: ['nl_samsung', 'be_samsung', 'nl', 'de_samsung', 'uk_samsung', 'uk_rakuten', 'us_samsung', 'us_xumo', 'us_roku', 'us_plex', 'ca_samsung'] },
   // Nieuwszenders van over de hele wereld en gratis filmzenders.
   { code: 'news', label: 'Nieuws', flag: '📰', max: 70, files: [CATEGORY('news')] },
   { code: 'movies', label: 'Films', flag: '🎬', max: 70,
@@ -75,6 +75,11 @@ export const PRIORITY = {
   free: [
     'TMF', 'INFAST', 'Qmusic', 'DanceTelevision', 'JustforLaughsGags', 'FailArmy',
     'HomesUnderHammer', 'StrongmanChampionsLeague', 'TennisChannel',
+    // Natuur, reizen, eten, wetenschap, humor en muziek
+    'BBCEarth', 'TopGear', 'TheBobRossChannel', 'PBSNature', 'LoveNature', 'SamsungWildlife', 'WildEarth',
+    'HistoryHit', 'TastemadeTravel', 'PBSTravel', 'BBCFood', 'AmericasTestKitchen', 'HellsKitchen',
+    'Docurama', 'DocumentaryPlus', 'MysteryScienceTheater3000', 'DoctorWhoClassic', 'DryBarComedyPlus',
+    'NBCComedyVault', 'GameShowCentral', 'AntiquesRoadshowUK', 'TinyHouseNation', 'LovePets', 'Vevo80s', 'VevoPop',
   ],
   // Officiële nieuwszenders, verspreid over de wereld.
   news: [

@@ -494,6 +494,8 @@ body:has(#install-banner:not([hidden])) { padding-bottom: calc(140px + var(--saf
 .cast-actions .pill { padding: 8px 14px; }
 #btn-cast.on { color: var(--accent); }
 .cast-head { margin: 0; flex: none; }
+.tv-steps { margin-bottom: 4px; }
+.tv-steps li span { line-height: 1.5; }
 .cast-tips { margin: 0 0 12px; padding: 0; list-style: none; }
 .cast-tips li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .cast-tips li strong { display: block; margin-bottom: 2px; }

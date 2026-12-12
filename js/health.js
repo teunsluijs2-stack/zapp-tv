@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-12T11:45:56.673Z",
+ "checkedAt": "2026-12-12T11:52:53.139Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://2gblive.akamaized.net/hls/live/2033805/2GB/index.m3u8",
@@ -48,8 +48,10 @@ export default {
   "https://kemettv.cm/memfs/4e7fb105-9f92-4e8d-a7cd-09923f17a577.m3u8",
   "https://kemettv.cm/memfs/b6d60ea7-18b4-4afb-b84f-bd082ed7f74f.m3u8",
   "https://lecteur.iconetv.bj/hls/stream.m3u8",
+  "https://live-gbnews.simplestreamcdn.com/live5/gbnews/bitrate1.isml/manifest.m3u8",
   "https://live.15plusmg.ru/memfs/ce3366b1-bf25-4e24-96bb-1adf0d44bd3d.m3u8",
   "https://live.acwugtv.com/hls/stream.m3u8",
+  "https://live.antenna-tv.com/anime/index.m3u8",
   "https://live.antenna-tv.com/boevye-iskusstva/index.m3u8",
   "https://live.antenna-tv.com/komedii-boeviki/index.m3u8",
   "https://live.antenna-tv.com/komedii-uzhasov/index.m3u8",
@@ -71,7 +73,7 @@ export default {
   "https://online.godstands.tv:5443/WebRTCApp/streams/KidsChinese.m3u8",
   "https://online.godstands.tv:5443/WebRTCApp/streams/KidsUrdu.m3u8",
   "https://online.godstands.tv:5443/WebRTCApp/streams/kidsenglish.m3u8",
-  "https://ott-prasar.ibc24.in/livestream.m3u8",
+  "https://pbgangaur.wiseplayout.com/Gangaur/master.m3u8",
   "https://play.folkloretv.pe/StreamSD/index.m3u8",
   "https://restreamer1.tnt.ba/hls/tntkids.m3u8",
   "https://rezofoot.tv/Tennis/index.m3u8",
@@ -83,6 +85,7 @@ export default {
   "https://stream.hc2tv.bj/2/live/stream.m3u8",
   "https://stream.rwenzoritv.com:3232/live/rwenzoritvlive.m3u8",
   "https://stream.uagit.tv/gittv.m3u8",
+  "https://streamfi-dreamtv1.zettawiseroutes.com:8181/hls/stream.m3u8",
   "https://streaming.lauradavemedia.com/ldm/index.m3u8",
   "https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8",
   "https://telejato.liberotratto.com/hls/0/stream.m3u8",
@@ -120,7 +123,6 @@ export default {
   "https://lightningnow80-samsungau.amagi.tv/playlist.m3u8",
   "https://lightningnow90-samsungau.amagi.tv/playlist.m3u8",
   "https://live-gbnews-ssai-test.simplestreamcdn.com/v1/master/82267e84b9e5053b3fd0ade12cb1a146df74169a/gbnews-live-TEST/index.m3u8",
-  "https://live-gbnews.simplestreamcdn.com/live5/gbnews/bitrate1.isml/manifest.m3u8",
   "https://live-gbnews.simplestreamcdn.com/s3/gbnews_subs/index.m3u8",
   "https://live-tbn-ssai.simplestreamcdn.com/v1/master/774d979dd66704abea7c5b62cb34c6815fda0d35/tbn-live/manifest.m3u8",
   "https://live.tv1.rw/index.m3u8",

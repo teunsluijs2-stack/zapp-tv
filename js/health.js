@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-12T12:06:28.169Z",
+ "checkedAt": "2026-12-12T12:09:42.406Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://2gblive.akamaized.net/hls/live/2033805/2GB/index.m3u8",
@@ -24,6 +24,7 @@ export default {
   "https://amg00426-littledotstudio-thechatshow-samsungnz-uqmtt.amagi.tv/playlist/amg00426-littledotstudio-thechatshow-samsungnz/playlist.m3u8",
   "https://amg13231-actve-amg13231c4-samsung-au-2990.playouts.now.amagi.tv/playlist/amg13231-actvefast-surfer-samsungau/playlist.m3u8",
   "https://cafetradehls.wns.live/hls/stream.m3u8",
+  "https://canli.tgrthaber.com/tgrt.m3u8",
   "https://cbsn-bos.cbsnstream.cbsnews.com/out/v1/589d66ec6eb8434c96c28de0370d1326/master.m3u8",
   "https://cbsn-den.cbsnstream.cbsnews.com/out/v1/2e49baf2906244ecb01b07d9885fbe7a/master.m3u8",
   "https://cbsn-det.cbsnstream.cbsnews.com/out/v1/169f5c001bc74fa7a179b19c20fea069/master.m3u8",
@@ -34,6 +35,7 @@ export default {
   "https://cbsn-sf.cbsnstream.cbsnews.com/out/v1/dac63c1abb3f4a2dac9f508f44bb072a/master.m3u8",
   "https://dai.google.com/linear/hls/pa/event/jeTDC610T-OSPdiWhcl0Pg/stream/67b84198-17c3-4469-9294-92447e1ef8bf:CHS/variant/8abba06fc58700dc51d38101ab44d8fd/bandwidth/2121077.m3u8",
   "https://df1aa472ff5b4780a8d91fe319778b4d.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenTVShows-1/playlist.m3u8",
+  "https://distribution.sportitalialive.it/sportitalia/sisolocalcio_abr/playlist.m3u8",
   "https://distro001-gb-hls1-prd.delivery.skycdp.com/easel_cdn/ngrp:weather_loop.stream_all/playlist.m3u8",
   "https://docurama-plex-ingest.cinedigm.com/playlist.m3u8",
   "https://dpg-eventstreams.akamaized.net/hlnlivesrt-xmr/streamx/hlnlivesrt_720p.m3u8",
@@ -115,7 +117,6 @@ export default {
   "https://lds-wonder-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-wonder-samsungau.amagi.tv/playlist.m3u8",
   "https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8",
-  "https://lightning-now80s-samsungnz.amagi.tv/playlist720p.m3u8",
   "https://lightning-now90s-samsungnz.amagi.tv/playlist.m3u8",
   "https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8",
   "https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8",

@@ -13,15 +13,30 @@ const DEFAULT_HEALTH = asSets(HEALTH);
 export const PLAYLIST_URL = (file) => (file.startsWith('https://') ? file
   : `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${file}.m3u`);
 const MOVIE_WORDS = /movie|film|cinema|kino|western|horror|thriller|cine\b|ciné/i;
+const CAT = (c) => CATEGORY(c);
+const FAST_FILE = /^[a-z]{2}_(samsung|xumo|roku|plex|tubi|vizio|rakuten)$/;
 const NATURE = /nature|wildlife|inwild|real wild|terra mater|\bearth\b|animal|planet|ocean|\bpets?\b|outdoor|safari|bird|\bfish|garden|\bzoo|marine|reef|forest/i;
 const ODD = /paranormal|ghost|myster|ufo|alien|weird|strange|odd|bounty|pawn|tiny house|awesome|fail|retro|arcade|game ?show|bob ross|chess|poker|magic|unsolved|monster|truck|auction|storage|whisperer|mst3k|mystery science|doctor who|bigfoot|conspir|crime|jail|survivor|wipeout|wheel|jeopardy|price is|antique|hoarder|ripley|unexplained|cryptid|haunt|science fiction|sci-fi|cult|b-movie|anime|cartoon|kung ?fu|wrestling|strongman|lumberjack|rodeo|bull|dog show|cat video|pet collective/i;
-const THEMES = new Set(['comedy', 'nature', 'history', 'space', 'food', 'music', 'chill', 'odd']);
-const VARIANT = /(\s+(au|br|de|es|fr|it|uk|us|usa|ca|en|italy|poland|polska|france|germany|deutschland|spain|españa|brasil|brazil|international|intl|australia|canada|latino|latam|mexico|alto adige|sudtirol|south tyrol|moldova|turkiye|east|west))+$/i;
+const VARIANT = /(\s+(au|br|de|es|fr|it|uk|us|usa|ca|en|italy|poland|polska|france|germany|deutschland|spain|españa|brasil|brazil|international|intl|australia|canada|latino|latam|mexico|alto adige|sudtirol|south tyrol|moldova|turkiye|east|west|asia|europe|emea|live event|sd|hd|pol))+$/i;
 // FAST-platforms waarvan de thema's hun zenders halen (met reclame, gratis en legaal).
 const FAST = ['us_samsung', 'us_xumo', 'us_roku', 'us_plex', 'us_tubi', 'us_vizio', 'uk_samsung', 'uk_rakuten', 'ca_samsung', 'au_samsung'];
 const CATEGORY = (c) => `https://raw.githubusercontent.com/iptv-org/iptv/gh-pages/categories/${c}.m3u`;
 
 export const MAX_PER_COUNTRY = 30;
+
+const MOVIE_LIKE = /movie|film|cinema|kino|western|horror|thriller|cine\b|ciné|shudder|scares|scream|flix|romanc|crackle|grjngo|\bamc\b/i;
+const MUSICY = /music|vevo|mtv|hits|radio|stingray|qello|concert|xite|trace|\bnow\b|\bfm\b|jukebox|karaoke|beats|jazz|rock|pop\b|country|hip.?hop|dance|classical/i;
+const MOVIE_FAST = ['us_samsung', 'us_vizio', 'us_tubi', 'us_roku', 'us_xumo', 'us_plex', 'uk_samsung', 'au_samsung', 'de_rakuten', 'uk_rakuten'];
+// Bouwstenen voor de lijsten hieronder. `all` = bronnen waarvan elke zender meetelt.
+function theme(code, cats, match, excl, { all = [] } = {}) {
+  return { code, max: 40, open: true, theme: true, excl,
+    files: [...all, ...[...cats, ...FAST].filter((f) => !all.includes(f)).map((file) => ({ file, match }))] };
+}
+const movie = (code, genre, genreOnly = false) => ({ code, max: 40, open: true, theme: true, excl: 'movies',
+  files: [{ file: CAT('movies'), match: genre }, ...MOVIE_FAST.map((file) => ({ file, match: [genreOnly ? MOVIE_LIKE : MOVIE_WORDS, genre] }))] });
+const music = (code, genre) => ({ code, max: 40, open: true, theme: true, excl: 'music',
+  files: [{ file: CAT('music'), match: genre }, ...FAST.map((file) => ({ file, match: [MUSICY, genre] }))] });
+const news = (code, match, id) => ({ code, max: 40, open: true, excl: 'news', files: [{ file: CAT('news'), match, id }] });
 
 export const COUNTRIES = [
   { code: 'nl', label: 'Nederland', flag: '🇳🇱' },
@@ -36,29 +51,54 @@ export const COUNTRIES = [
     files: [CATEGORY('movies'), ...['us_samsung', 'us_vizio', 'us_tubi', 'us_roku', 'us_xumo',
       'uk_samsung', 'au_samsung', 'de_rakuten'].map((file) => ({ file, match: MOVIE_WORDS }))] },
 
-  // Thema's: samengesteld uit de categorie-playlists van iptv-org en de FAST-platforms.
-  { code: 'comedy', label: 'Comedy', flag: '😂', max: 50, open: true,
-    files: [CATEGORY('comedy'), ...FAST.map((file) => ({ file, match: /comed|laugh|funny|gags|stand.?up|sitcom|prank|fail|snl|dry bar/i }))] },
-  { code: 'nature', label: 'Natuur', flag: '🌿', max: 50, open: true,
-    files: [...[CATEGORY('outdoor'), CATEGORY('documentary'), CATEGORY('lifestyle'), CATEGORY('travel'), ...FAST].map((file) => ({ file, match: NATURE }))] },
-  { code: 'history', label: 'Geschiedenis', flag: '🏛️', max: 50, open: true,
-    files: [CATEGORY('documentary'), CATEGORY('culture'), CATEGORY('classic'), CATEGORY('education'), ...FAST].map((file) => ({ file, match: /histor|ancient|war\b|wwii|military|archive|heritage|biograph|antique|roadshow|medieval|egypt|civiliz|museum/i })) },
-  { code: 'space', label: 'Ruimte & wetenschap', flag: '🚀', max: 50, open: true,
-    files: [CATEGORY('science'), ...[CATEGORY('documentary'), CATEGORY('education'), 'us', ...FAST].map((file) => ({ file, match: /\bspace\b|nasa|cosmo|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|how it'?s made|futur|planetarium|physics/i }))] },
-  { code: 'food', label: 'Eten & reizen', flag: '🍳', max: 50, open: true,
-    files: [CATEGORY('cooking'), CATEGORY('travel'), ...FAST.map((file) => ({ file, match: /\bfood|cook|kitchen|\bchefs?\b|\bbak(e|ing|ers?)\b|tasty|tastemade|recipe|grill|bbq|gusto|menu|meateater|travel|journey|explor|adventure|voyage|getaway|destination|wanderlust|drone/i }))] },
-  { code: 'music', label: 'Muziek', flag: '🎵', max: 60, open: true, files: [CATEGORY('music'), ...FAST.map((file) => ({ file, match: /music|vevo|mtv|hits|radio|dance|rock|pop|jazz|country|hip ?hop|80s|90s|concert|stingray|qello/i }))] },
-  { code: 'chill', label: 'Trippy', flag: '🌀', max: 40, open: true,
-    files: [CATEGORY('relax'), ...[CATEGORY('music'), CATEGORY('outdoor'), CATEGORY('travel'), CATEGORY('lifestyle'), CATEGORY('entertainment'), ...FAST].map((file) => ({ file, match: /lo-?fi|chill|ambien|relax|lounge|vapor|synthwave|psyche|trance|\bzen|calm|fireplace|aquarium|slow ?tv|scenic|drone|visual|cosmic|meditat|sleep|aurora|naturescape|nature moments|naturetime|hypnos|space live|4k ultra/i }))] },
-  { code: 'odd', label: 'Curiosa', flag: '🦄', max: 50, open: true,
-    files: [CATEGORY('entertainment'), CATEGORY('classic'), CATEGORY('lifestyle'), CATEGORY('auto'), CATEGORY('culture'), ...FAST].map((file) => ({ file, match: ODD })) },
+  // Thema's (Ontdek en Docu), films, muziek en nieuws in subcategorieën. Ze komen uit
+  // de categorie-playlists van iptv-org en de FAST-platforms. Lijsten met dezelfde
+  // `excl` delen geen zenders: de eerste lijst (in deze volgorde) die past, krijgt hem.
+  theme('kids', [CAT('kids'), CAT('animation')], /kids|cartoon|anim|toon|junior|baby|lego|pokemon|moonbug|ryan|sesame|teletubb|paw patrol|peppa|happy kids|ninjago|barney|zoo moo|duck ?tv|bluey/i, 'themes'),
+  theme('games', [CAT('entertainment'), CAT('classic')], /game ?show|quiz|jeopardy|wheel of|price is|family feud|deal or no|millionaire|buzzr|name game|poker|chess|bingo|let'?s make a deal|match game|press your luck/i, 'themes'),
+  theme('sport', [CAT('sports'), CAT('outdoor')], /sport|red bull|strongman|fifa|pickleball|surf|skate|fight|boxing|wrestl|extreme|golf|tennis|racing|nfl|nba|mlb|nhl|pga|olymp|athlet|ski|bike|climb|marathon|stadium/i, 'themes'),
+  theme('crime', [CAT('documentary'), CAT('entertainment'), CAT('series')], /crime|cops|court|detective|murder|forensic|jail|prison|fbi|csi|unsolved|homicide|killer|investigat|live ?pd|cold case|law ?&|dateline|48 hours|bounty/i, 'themes'),
+  theme('cars', [CAT('auto'), CAT('documentary')], /motor|\bcars?\b|auto|garage|top gear|truck|racing|drive|wheels|speed|mech|aviation|\bplanes?\b|\btrains?\b|machine|engineer|how it'?s made|mega|build/i, 'themes'),
+  theme('food', [CAT('cooking')], /\bfood|cook|kitchen|\bchefs?\b|\bbak(e|ing|ers?)\b|tasty|tastemade(?! travel)|recipe|grill|bbq|gusto|menu|meateater|cuisine|eat/i, 'themes'),
+  theme('travel', [CAT('travel')], /travel|journey|explor|adventure earth|voyage|getaway|destination|wanderlust|drone|globe|places|world ?trip|cruise/i, 'themes'),
+  theme('nature', [CAT('outdoor'), CAT('documentary')], NATURE, 'themes'),
+  theme('history', [CAT('documentary'), CAT('culture'), CAT('classic'), CAT('education')], /histor|ancient|war\b|wwii|military|archive|heritage|biograph|antique|roadshow|medieval|egypt|civiliz|museum/i, 'themes'),
+  theme('space', [CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosmo|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes'),
+  theme('home', [CAT('lifestyle')], /\bhome|house|garden|diy|renovat|design|decor|fixer|property|real estate|craft|fashion|beauty|style|wellness|yoga|fitness|makeover/i, 'themes'),
+  theme('reality', [CAT('entertainment'), CAT('lifestyle'), CAT('series')], /reality|housewives|survivor|bachelor|love island|big brother|pawn|storage|hoarder|tiny house|dance moms|project runway|whisperer|vanderpump|kardashian|ice road|ax men|deadliest|gold rush|wicked tuna|duck dynasty|jersey shore|bad girls|real\b|four in a bed|come dine|undercover boss|wife swap/i, 'themes'),
+  theme('comedy', [CAT('comedy')], /comed|laugh|funny|gags|stand.?up|sitcom|prank|snl|dry ?bar|riff|chat show|mr bean|afv/i, 'themes', { all: [CAT('comedy')] }),
+  theme('chill', [CAT('relax'), CAT('music'), CAT('outdoor'), CAT('travel')], /lo-?fi|chill|ambien|relax|lounge|vapor|synthwave|psyche|trance|\bzen|calm|fireplace|aquarium|slow ?tv|scenic|drone|visual|cosmic|meditat|sleep|aurora|naturescape|nature moments|naturetime|hypnos|space live|4k ultra/i, 'themes', { all: [CAT('relax')] }),
+  theme('odd', [CAT('entertainment'), CAT('classic'), CAT('culture')], /paranormal|ghost|myster|ufo|alien|weird|strange|bigfoot|conspir|unexplained|cryptid|haunt|ripley|bob ross|mst3k|mystery science|doctor who|sci-?fi|science fiction|cult|b-movie|retro|arcade|magic|monster|kung ?fu|lumberjack|rodeo|pet collective|awesome|fail|wipeout|odd/i, 'themes'),
+
+  // Films per genre (Alles = 'movies'). Genre-zenders als "Western Mania" heten niet altijd "movies".
+  movie('m_action', /action|sci-?fi|adventure|martial|kung ?fu|ninja|hero|spy|explos|horror|thriller|scream|terror|fright|chiller|shudder|scares|zombie|suspense|noir|slasher/i, true),
+  movie('m_romance', /romance|romantic|love|drama|hallmark|lifetime|passion|novela|heart|wedding|women|her\b/i, true),
+  movie('m_classic', /classic|western|retro|vintage|golden|black ?& ?white|silent|grindhouse|cult|b-movie|oldies|matinee|cowboy|timeless/i, true),
+  movie('m_family', /family|kids|anim|disney|pixar|dreamworks|cartoon|junior|holiday|comed|funny|laugh|rom-?com|parody/i),
+
+  // Muziek per genre (Alles = 'music')
+  { code: 'music', label: 'Muziek', flag: '🎵', max: 60, open: true, theme: true, files: [CAT('music'), ...FAST.map((file) => ({ file, match: MUSICY }))] },
+  music('mu_retro', /70s|80s|90s|00s|oldies|retro|classic hits|gold|nostalg|decades|throwback|eighties|nineties|seventies/i),
+  music('mu_urban', /hip.?hop|\brap\b|r&b|rnb|urban|trace|soul|funk|afro/i),
+  music('mu_rock', /rock|metal|punk|alternative|indie|grunge|country|folk|americana|bluegrass/i),
+  music('mu_jazz', /jazz|classical|klassi|opera|symphon|piano|lounge|blues|mezzo|qwest|stingray (classica|jazz)/i),
+  music('mu_latin', /latin|latino|reggaeton|salsa|bollywood|k-?pop|afrobeat|world|arab|turk|bhangra|j-?pop|desi|tropical|cumbia|banda|persian|balkan/i),
+  music('mu_pop', /pop|hits|top ?\d+|charts|xite|\bnow\b|kiss|qmusic|mtv|capital|heart|vevo|music|dance|edm|electro|techno|house|club|\bdj\b|beats/i),
+
+  // Nieuws per regio en onderwerp (Alles = 'news')
+  { code: 'nw_biz', max: 40, open: true, excl: 'news', files: [CAT('business'), { file: CAT('news'), match: /business|bloomberg|cnbc|financ|market|money|economy|yahoo finance|stock/i }] },
+  { code: 'nw_weather', max: 40, open: true, excl: 'news', files: [CAT('weather'), ...FAST.map((file) => ({ file, match: /weather|accuweather|wetter|météo|meteo/i }))] },
+  news('nw_eu', null, /\.(nl|be|de|fr|uk|ie|it|es|pt|ch|at|se|no|dk|fi|pl|cz|gr|ro|hu|bg|hr|rs|si|sk|ua|lt|lv|ee|lu|is|mt|cy|al|mk|ba|md|eu)@/i),
+  news('nw_am', null, /\.(us|ca|mx|br|ar|cl|co|pe|ve|ec|uy|py|bo|cr|pa|gt|hn|sv|ni|do|pr|cu|jm|tt)@/i),
+  news('nw_asia', null, /\.(cn|jp|kr|in|pk|bd|lk|np|id|my|sg|ph|th|vn|tw|hk|au|nz|kz|uz|mn)@/i),
+  news('nw_mea', null, /\.(ae|sa|qa|kw|bh|om|jo|lb|iq|sy|ps|il|ye|ir|tr|eg|ma|dz|tn|ly|ng|gh|ke|za|et|ug|tz|sn|ci|cm|rw|so|sd|cg|cd)@/i),
 
   // Landen en regio's
   { code: 'ca', label: 'Canada', flag: '🇨🇦', max: 40, open: true, files: ['ca', 'ca_samsung'] },
   { code: 'in', label: 'India', flag: '🇮🇳', max: 40, open: true, files: ['in', 'in_samsung'] },
   // Afrika, met Zuid-Afrika vooraan (er zijn te weinig vrije Zuid-Afrikaanse streams voor een eigen lijst).
   { code: 'af', label: 'Afrika', flag: '🌍', max: 50, open: true,
-    files: ['za', 'ng', 'gh', 'ke', 'tz', 'ug', 'et', 'rw', 'sn', 'ci', 'cm', 'bj', 'tg', 'ml', 'bf', 'ne', 'cd', 'cg', 'ga', 'ao', 'mz', 'zw', 'zm', 'mw', 'na', 'bw', 'mg', 'mu', 'so', 'sd', 'ma', 'dz', 'tn', 'ly', 'eg', 'za'] },
+    files: ['za', 'ng', 'gh', 'ke', 'tz', 'ug', 'et', 'rw', 'sn', 'ci', 'cm', 'bj', 'tg', 'ml', 'bf', 'ne', 'cd', 'cg', 'ga', 'ao', 'mz', 'zw', 'zm', 'mw', 'na', 'bw', 'mg', 'mu', 'so', 'sd', 'ma', 'dz', 'tn', 'ly', 'eg'] },
   { code: 'me', label: 'Midden-Oosten', flag: '🕌', max: 50, open: true,
     files: ['ae', 'sa', 'qa', 'kw', 'bh', 'om', 'jo', 'lb', 'iq', 'sy', 'ps', 'il', 'ye', 'ir'] },
 ];
@@ -69,9 +109,14 @@ export const playlistFiles = (country) => (country.files || [country.code]).map(
 
 /** Haalt en combineert alle playlists van een lijst. `getText(url)` levert tekst. */
 export async function fetchEntries(country, getText) {
-  const parts = await Promise.allSettled(playlistFiles(country).map(async ({ file, match }) => {
+  const parts = await Promise.allSettled(playlistFiles(country).map(async ({ file, match, id }) => {
     const entries = parseM3U(await getText(PLAYLIST_URL(file)));
-    return match ? entries.filter((e) => match.test(e.title)) : entries;
+    const tests = [].concat(match || []);
+    // Playlists van een FAST-platform (Samsung TV Plus, Xumo, Roku, Plex, Tubi, Vizio, Rakuten)
+    // bevatten alleen de officiële zenders van dat platform, ook als ze via een algemeen CDN lopen.
+    const trusted = FAST_FILE.test(file);
+    return entries.filter((e) => tests.every((r) => r.test(e.title)) && (!id || id.test(e.id || '')))
+      .map((e) => (trusted ? { ...e, trusted } : e));
   }));
   if (parts.every((p) => p.status === 'rejected')) throw parts[0].reason;
   return parts.flatMap((p) => (p.status === 'fulfilled' ? p.value : []));
@@ -227,7 +272,24 @@ function matchesKey(id, key) {
  * Kiest maximaal `max` zenders: eerst de redactionele lijst (elke officieel
  * ogende host), daarna aanvulling uitsluitend van officiële FAST-platforms.
  */
-export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code === cc)?.max || MAX_PER_COUNTRY, health = DEFAULT_HEALTH) {
+const nameKeyOf = (name) => 'n:' + name.toLowerCase().replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+[kw][a-z]{2,3}$/, '').replace(VARIANT, '').trim();
+
+/** Alle lijsten op volgorde; lijsten met dezelfde `excl` delen geen zenders. */
+export async function buildLineups(getText, health = DEFAULT_HEALTH, countries = COUNTRIES, log = () => {}) {
+  const used = new Map();
+  const out = {};
+  for (const country of countries) {
+    let entries;
+    try { entries = await fetchEntries(country, getText); } catch (e) { log(country.code, 'playlist niet op te halen', e.message); continue; }
+    const ex = country.excl ? (used.get(country.excl) || used.set(country.excl, new Set()).get(country.excl)) : null;
+    const lineup = selectLineup(country.code, entries, undefined, health, ex);
+    if (ex) for (const c of lineup) { ex.add(c.key); ex.add(nameKeyOf(c.name)); }
+    out[country.code] = { lineup, entries };
+  }
+  return out;
+}
+
+export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code === cc)?.max || MAX_PER_COUNTRY, health = DEFAULT_HEALTH, exclude = null) {
   const { dead, nocors } = health.dead instanceof Set ? health : asSets(health);
   const open = !!COUNTRIES.find((c) => c.code === cc)?.open;
   const usable = entries
@@ -235,7 +297,7 @@ export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code ===
     .map((e) => ({ ...e, ...cleanName(e.title) }))
     .filter((e) => !e.tags.includes('Geo-blocked'));
   // Thema's: Engelstalige en Nederlandstalige zenders eerst.
-  if (THEMES.has(cc)) {
+  if (COUNTRIES.find((c) => c.code === cc)?.theme) {
     const rank = (e) => (/\.(us|uk|ca|au|ie|nz|nl|be)(@|$)/i.test(e.id || '') ? 0 : 1);
     usable.sort((a, b) => rank(a) - rank(b));
   }
@@ -245,8 +307,9 @@ export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code ===
   const add = (e, alternatives) => {
     const key = e.id || e.name;
     // Varianten van dezelfde zender (Red Bull TV UK, Red Bull TV DE ...) maar één keer.
-    const nameKey = 'n:' + e.name.toLowerCase().replace(VARIANT, '').trim();
+    const nameKey = nameKeyOf(e.name);
     if (seen.has(key) || seen.has(nameKey) || chosen.length >= max) return;
+    if (exclude && (exclude.has(key) || exclude.has(nameKey))) return;
     seen.add(key); seen.add(nameKey);
     chosen.push({
       key,
@@ -272,7 +335,7 @@ export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code ===
   for (const e of usable) {
     if (chosen.length >= max) break;
     if (e.tags.includes('Not 24/7')) continue;
-    if (!isPlatformUrl(e.url) && !(open && isOwnDomain(e.id, e.url))) continue;
+    if (!isPlatformUrl(e.url) && !e.trusted && !(open && isOwnDomain(e.id, e.url))) continue;
     const alts = usable.filter((h) => h.id && h.id === e.id && isPlatformUrl(h.url));
     add(e, alts.length ? alts : [e]);
   }

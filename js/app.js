@@ -5,6 +5,7 @@ import { Player, setupCast } from './player.js';
 import { buildTop30 } from './top30.js';
 import { setupInstall } from './install.js';
 import { createTour, zap as zapLogo } from './tour.js';
+import { askTaste } from './taste.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
 import { L, locale, getLang, setLang, hasChosen, askLanguage, applyStatic, onLangChange } from './i18n.js';
 
@@ -37,24 +38,36 @@ let castApi = null;
 
 // Lijsten in rustige hoofdgroepen; een groep met meer lijsten toont daaronder subcategorieën.
 const GROUPS = () => [
-  { id: 'discover', icon: '✨', label: L('Ontdek', 'Discover'), lists: ['free', 'odd', 'chill', 'comedy'] },
-  { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['nature', 'history', 'space', 'food'] },
-  { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies'] },
-  { id: 'music', icon: '🎵', label: L('Muziek', 'Music'), lists: ['music'] },
-  { id: 'news', icon: '📰', label: L('Nieuws', 'News'), lists: ['news'] },
+  { id: 'discover', icon: '✨', label: L('Ontdek', 'Discover'), lists: ['free', 'odd', 'chill', 'comedy', 'reality', 'games', 'kids', 'sport'] },
+  { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home'] },
+  { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies', 'm_action', 'm_romance', 'm_classic', 'm_family'] },
+  { id: 'music', icon: '🎵', label: L('Muziek', 'Music'), lists: ['music', 'mu_pop', 'mu_retro', 'mu_urban', 'mu_rock', 'mu_jazz', 'mu_latin'] },
+  { id: 'news', icon: '📰', label: L('Nieuws', 'News'), lists: ['news', 'nw_eu', 'nw_am', 'nw_asia', 'nw_mea', 'nw_biz', 'nw_weather'] },
   { id: 'world', icon: '🌍', label: L('Landen', 'Countries'), lists: ['top', 'nl', 'uk', 'us', 'ca', 'in', 'af', 'me'] },
   ...(state.lineups.own?.length ? [{ id: 'own', icon: '★', label: L('Eigen', 'Own'), lists: ['own'] }] : []),
-];
+].map((g) => ({ ...g, lists: g.lists.filter(listReady) }));
+
+// Een subcategorie met te weinig zenders (bijvoorbeeld na de streamcontrole) blijft verborgen.
+const FIXED_LISTS = new Set(['free', 'movies', 'music', 'news', 'top', 'nl', 'uk', 'us', 'own']);
+function listReady(code) { return FIXED_LISTS.has(code) || (state.lineups[code]?.length || 0) >= 4; }
 
 function tabs() {
   const names = {
-    free: L('✨ Mix', '✨ Mix'), odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🌀 Trippy', comedy: '😂 Comedy',
-    nature: L('🌿 Natuur', '🌿 Nature'), history: L('🏛️ Geschiedenis', '🏛️ History'), space: L('🚀 Ruimte', '🚀 Space'), food: L('🍳 Eten & reizen', '🍳 Food & travel'),
-    movies: L('🎬 Films', '🎬 Movies'), music: L('🎵 Muziek', '🎵 Music'), news: L('📰 Nieuws', '📰 News'),
+    free: '✨ Mix', odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🌀 Trippy', comedy: '😂 Comedy', reality: '🎭 Reality',
+    games: L('🎲 Spelshows', '🎲 Game shows'), kids: '🧸 Kids', sport: L('🏄 Sport & actie', '🏄 Sport & action'),
+    nature: L('🌿 Natuur', '🌿 Nature'), history: L('🏛️ Geschiedenis', '🏛️ History'), space: L('🚀 Wetenschap', '🚀 Science'),
+    crime: L('🔎 Misdaad', '🔎 Crime'), cars: L('🏎️ Auto & techniek', '🏎️ Cars & tech'), food: L('🍳 Eten', '🍳 Food'),
+    travel: L('✈️ Reizen', '✈️ Travel'), home: L('🏡 Wonen & stijl', '🏡 Home & style'),
+    movies: L('🎬 Alles', '🎬 All'), m_action: L('💥 Actie & horror', '💥 Action & horror'), m_romance: L('💕 Romantiek & drama', '💕 Romance & drama'),
+    m_classic: L('🤠 Westerns & klassiekers', '🤠 Westerns & classics'), m_family: L('👨‍👩‍👧 Familie', '👨‍👩‍👧 Family'),
+    music: L('🎵 Alles', '🎵 All'), mu_pop: '🎤 Pop & dance', mu_retro: '📼 Retro', mu_urban: '🎧 Hip-hop & R&B',
+    mu_rock: '🎸 Rock & country', mu_jazz: L('🎷 Jazz & klassiek', '🎷 Jazz & classical'), mu_latin: L('🌎 Latin & wereld', '🌎 Latin & world'),
+    news: L('📰 Alles', '📰 All'), nw_eu: L('🇪🇺 Europa', '🇪🇺 Europe'), nw_am: L('🌎 Amerika', '🌎 Americas'), nw_asia: L('🌏 Azië & Oceanië', '🌏 Asia & Pacific'),
+    nw_mea: L('🌍 Midden-Oosten & Afrika', '🌍 Middle East & Africa'), nw_biz: L('📈 Economie', '📈 Business'), nw_weather: L('⛅ Weer', '⛅ Weather'),
     top: '🇳🇱 NL', nl: L('📍 NL regionaal', '📍 NL regional'), uk: '🇬🇧 UK', us: '🇺🇸 US', ca: '🇨🇦 Canada', in: '🇮🇳 India',
     af: L('🌍 Afrika', '🌍 Africa'), me: L('🕌 Midden-Oosten', '🕌 Middle East'), own: L('★ Eigen', '★ Own'),
   };
-  return GROUPS().flatMap((g) => g.lists.map((code) => ({ code, group: g.id, label: names[code] })));
+  return GROUPS().flatMap((g) => g.lists.map((code) => ({ code, group: g.id, label: names[code] || code })));
 }
 const groupOf = (code) => GROUPS().find((g) => g.lists.includes(code)) || GROUPS()[0];
 
@@ -147,7 +160,12 @@ function renderTabs() {
   const nav = $('country-tabs');
   nav.hidden = state.view !== 'tv' && state.view !== 'guide';
   const current = groupOf(state.country);
-  const pick = (code) => { state.country = code; store.set('country', code); store.set('group.' + groupOf(code).id, code); render(); };
+  const pick = (code) => {
+    state.country = code; store.set('country', code); store.set('group.' + groupOf(code).id, code);
+    render();
+    // Vast bovenin tijdens scrollen: na een keuze naar het begin van de nieuwe lijst.
+    if (nav.classList.contains('stuck')) window.scrollTo({ top: window.scrollY + sentinelTop() - stickTop(), behavior: 'smooth' });
+  };
   const groups = GROUPS().map((g) => {
     const single = g.lists.length === 1;
     return `<button class="group${g.id === current.id ? ' active' : ''}${single ? ' tab' : ''}" data-group="${g.id}" data-lists="${g.lists.join(' ')}"${single ? ` data-code="${g.lists[0]}"` : ''}
@@ -164,6 +182,46 @@ function renderTabs() {
     pick(g.lists.includes(last) ? last : g.lists[0]);
   }));
   nav.querySelectorAll('.subtabs .tab').forEach((b) => (b.onclick = () => pick(b.dataset.code)));
+  centerActiveSub();
+}
+
+// ---------- Categorieën blijven zichtbaar tijdens het scrollen ----------
+// De balk plakt onder de speler. Eenmaal vast wordt hij compact: alleen iconen,
+// en de subcategorieën in één rij met de gekozen in het midden.
+let stickTopPx = 0;
+const stickTop = () => stickTopPx;
+const sentinelTop = () => $('tabs-sentinel')?.getBoundingClientRect().top ?? 0;
+function centerActiveSub() {
+  const nav = $('country-tabs');
+  const row = nav.querySelector('.subtabs');
+  const a = row?.querySelector('.tab.active');
+  if (!nav.classList.contains('stuck') || !a) return;
+  row.scrollLeft = a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2;
+}
+function setupStickyTabs() {
+  const nav = $('country-tabs');
+  const sentinel = document.createElement('div');
+  sentinel.id = 'tabs-sentinel';
+  nav.before(sentinel);
+  const measure = () => {
+    const wide = matchMedia('(min-width: 900px)').matches;
+    const pw = $('player-wrap');
+    stickTopPx = wide ? document.querySelector('.topbar').offsetHeight : (parseFloat(getComputedStyle(pw).top) || 0) + pw.offsetHeight;
+    document.documentElement.style.setProperty('--tabs-top', stickTopPx + 'px');
+    document.documentElement.style.setProperty('--tabs-h', (nav.classList.contains('stuck') ? nav.offsetHeight : 84) + 'px');
+    check();
+  };
+  let ticking = false;
+  const check = () => {
+    ticking = false;
+    const stuck = !nav.hidden && sentinelTop() < stickTop() - 1;
+    if (stuck !== nav.classList.contains('stuck')) { nav.classList.toggle('stuck', stuck); centerActiveSub(); }
+    if (stuck) document.documentElement.style.setProperty('--tabs-h', nav.offsetHeight + 'px');
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } }, { passive: true });
+  addEventListener('resize', measure);
+  new ResizeObserver(measure).observe($('player-wrap'));
+  measure();
 }
 
 // Naam van een lijst zonder icoon, bijvoorbeeld voor Favorieten.
@@ -188,8 +246,12 @@ function initials(name) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
 
+let lastListKey = '';
 function renderList() {
   const ul = $('channel-list');
+  // Andere lijst: de rijen komen rustig binnen (niet bij elke update van dezelfde lijst).
+  const listKey = state.view + ':' + state.country;
+  if (listKey !== lastListKey) { lastListKey = listKey; ul.classList.remove('fresh'); void ul.offsetWidth; ul.classList.add('fresh'); }
   ul.hidden = state.view === 'settings';
   $('search').parentElement.hidden = state.view === 'settings';
   $('settings').hidden = state.view !== 'settings';
@@ -629,7 +691,7 @@ function tune(c) {
 
 // ---------- Verras me: een willekeurige zender uit Ontdek, Films en NL regio ----------
 
-const SURPRISE_LISTS = ['free', 'odd', 'chill', 'comedy', 'nature', 'history', 'space', 'food', 'movies', 'nl'];
+const SURPRISE_LISTS = ['free', 'odd', 'chill', 'comedy', 'reality', 'games', 'sport', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'movies', 'nl'];
 const surpriseRecent = [];
 let surpriseRetries = 0; // speelt de gekozen zender niet, dan meteen een andere
 
@@ -739,6 +801,22 @@ function zap(step) {
   if (!list.length) return;
   const i = state.current ? list.findIndex((c) => favKey(c) === favKey(state.current)) : -1;
   tune(list[(i + step + list.length) % list.length]);
+}
+
+// ---------- Wat vind je leuk? ----------
+
+async function runTaste() {
+  const picked = await askTaste({
+    ready: (code) => (state.lineups[code] || []).some((c) => c.urls?.length || c.external?.length),
+    pickChannels: (code, n) => (state.lineups[code] || []).filter((c) => c.urls?.length || c.external?.length).slice(0, n),
+  });
+  store.set('tasteDone', true);
+  if (!picked.length) return;
+  let added = 0;
+  for (const c of picked) if (!state.favorites.has(favKey(c))) { state.favorites.add(favKey(c)); added++; }
+  store.set('favorites', [...state.favorites]);
+  render();
+  toast(L(`${added} zenders bij je favorieten gezet. Je vindt ze onder Favorieten.`, `${added} channels added to your favourites. Find them under Favourites.`));
 }
 
 function toggleFav(c) {
@@ -964,11 +1042,17 @@ async function start() {
   tour = createTour({ isStandalone: install.isStandalone, openInstall: install.open });
   $('btn-tour').onclick = () => tour.start();
   const brand = $('brand');
-  brand.onclick = () => zapLogo(brand.querySelector('.brand-mark'));
+  // Logo: terug naar boven, naar de categorieën (met het tv-aan-effect).
+  brand.onclick = () => {
+    zapLogo(brand.querySelector('.brand-mark'));
+    if (state.view !== 'tv' && state.view !== 'guide') { state.view = 'tv'; render(); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   brand.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); brand.onclick(); } };
   splashDone().then(async () => {
     // Eerste keer: Nederlands of English? Daarna de rondleiding in die taal.
     if (!hasChosen() && !wantsInstall) await askLanguage();
+    if (!wantsInstall && !store.get('tasteDone', false)) await runTaste();
     if (wantsInstall || tour.isDone()) return;
     // Wachten tot de zenderlijst er staat, dan de rondleiding starten.
     for (let i = 0; i < 40 && !document.querySelector('#channel-list .channel'); i++) await new Promise((r) => setTimeout(r, 100));
@@ -977,6 +1061,8 @@ async function start() {
   rebuildTop();
   if (!tabs().some((t) => t.code === state.country)) state.country = 'free';
   render();
+  setupStickyTabs();
+  $('btn-taste').onclick = () => runTaste();
   const epgLoad = reloadEpg();
   // Elke seconde bijwerken; gidsgegevens elke 30 minuten opnieuw ophalen,
   // en direct als de app weer op de voorgrond komt (iOS pauzeert timers op de achtergrond).

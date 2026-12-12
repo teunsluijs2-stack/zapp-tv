@@ -16,8 +16,9 @@ const DEFAULT_SOURCES = {
 };
 const SOURCES = process.env.EPG_SOURCES ? JSON.parse(process.env.EPG_SOURCES) : DEFAULT_SOURCES;
 // Welke bronnen per zenderlijst gebruikt worden.
-const LIST_SOURCES = { top: ['nl'], nl: ['nl'], uk: ['uk'], us: ['us'], free: ['nl', 'uk', 'us'], news: ['uk', 'us'], movies: ['uk', 'us'],
-  comedy: ['uk', 'us'], nature: ['uk', 'us'], history: ['uk', 'us'], space: ['uk', 'us'], food: ['uk', 'us'], music: ['uk', 'us'], chill: ['uk', 'us'], odd: ['uk', 'us'], ca: ['us'] };
+const LIST_SOURCES = { top: ['nl'], nl: ['nl'], uk: ['uk'], us: ['us'], free: ['nl', 'uk', 'us'], news: ['uk', 'us'], movies: ['uk', 'us'], ca: ['us'] };
+// Thema's, films, muziek en nieuws per subcategorie: gids uit de Britse en Amerikaanse bronnen.
+for (const c of Object.keys(snapshot.countries)) if (!LIST_SOURCES[c] && !['in', 'af', 'me'].includes(c)) LIST_SOURCES[c] = ['uk', 'us'];
 const LISTS = Object.keys(LIST_SOURCES);
 
 const PAST = 3 * 3600;          // 3 uur terug

@@ -9,14 +9,15 @@
 // Valt een zender af, dan probeert de selectie een alternatieve URL van dezelfde
 // zender, en anders schuift de volgende kandidaat door.
 import { writeFileSync } from 'node:fs';
-import { COUNTRIES, fetchEntries, selectLineup } from '../js/lineup.js';
+import { buildLineups } from '../js/lineup.js';
 
 const ORIGIN = 'https://teunsluijs2-stack.github.io';
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
 const TIMEOUT = 12000;
 const CONCURRENCY = 24;
 
-const get = async (u) => { const r = await fetch(u, { signal: AbortSignal.timeout(120000) }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); };
+const memo = new Map();
+const get = (u) => { if (!memo.has(u)) memo.set(u, fetch(u, { signal: AbortSignal.timeout(120000) }).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); })); return memo.get(u); };
 
 class Dead extends Error {}
 class Geo extends Error {}
@@ -86,22 +87,19 @@ const health = { dead: new Set(), nocors: new Set() };
 const checked = new Map();
 const report = [];
 
-for (const country of COUNTRIES) {
-  const { code } = country;
-  let entries;
-  try { entries = await fetchEntries(country, get); } catch (e) { console.log(code, 'playlist niet op te halen', e.message); continue; }
-  let lineup = [];
-  for (let round = 0; round < 6; round++) {
-    lineup = selectLineup(code, entries, undefined, health);
-    const todo = [...new Set(lineup.flatMap((c) => c.urls))].filter((u) => !checked.has(u));
-    if (!todo.length) break;
-    const res = await pool(todo, probe);
-    for (const [u, r] of res) {
-      checked.set(u, r);
-      if (r.state === 'dead') health.dead.add(u);
-      else if (r.state === 'ok' && !r.cors) health.nocors.add(u);
-    }
+let all = {};
+for (let round = 0; round < 6; round++) {
+  all = await buildLineups(get, health, undefined, console.log);
+  const todo = [...new Set(Object.values(all).flatMap(({ lineup }) => lineup.flatMap((c) => c.urls)))].filter((u) => !checked.has(u));
+  if (!todo.length) break;
+  const res = await pool(todo, probe);
+  for (const [u, r] of res) {
+    checked.set(u, r);
+    if (r.state === 'dead') health.dead.add(u);
+    else if (r.state === 'ok' && !r.cors) health.nocors.add(u);
   }
+}
+for (const [code, { lineup, entries }] of Object.entries(all)) {
   const names = new Map(entries.map((e) => [e.url, e.title]));
   const gone = [...checked].filter(([u, r]) => r.state === 'dead' && names.has(u));
   console.log(`${code}: ${lineup.length} zenders, ${gone.length} dode streams vervangen of verwijderd`);

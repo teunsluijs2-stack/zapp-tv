@@ -120,8 +120,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       icon: ICON.tv,
       title: L('Kies een categorie', 'Pick a category'),
-      text: L('Bovenin staan de hoofdgroepen: Ontdek, Docu, Films, Muziek, Nieuws en Landen. Daaronder kies je een subcategorie, zoals Comedy, Natuur of Canada. Tik op een zender om te kijken.',
-        'At the top are the main groups: Discover, Docs, Movies, Music, News and Countries. Below them you pick a subcategory, such as Comedy, Nature or Canada. Tap a channel to watch.'),
+      text: L('Kies een groep (Ontdek, Docu, Films, Muziek, Nieuws of Landen) en daaronder een onderwerp. De balk blijft in beeld als je scrolt; tik op het logo om terug naar boven te gaan.',
+        'Pick a group (Discover, Docs, Movies, Music, News or Countries) and a topic below it. The bar stays in view while you scroll; tap the logo to go back to the top.'),
       prep: async () => { clickNav('tv'); clickTab('free'); window.scrollTo({ top: 0 }); await wait(150); },
       target: () => $('country-tabs'),
     },
@@ -203,8 +203,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
       kind: 'card',
       finale: true,
       title: L('Klaar! Veel kijkplezier.', 'All set! Enjoy watching.'),
-      text: L('Met het hartje bewaar je favorieten. De rondleiding en de taal vind je onder Instellingen.',
-        'The heart saves favourites. The tour and the language are under Settings.'),
+      text: L('Met het hartje bewaar je favorieten. Onder Instellingen pas je je smaak, de taal en de rondleiding aan.',
+        'The heart saves favourites. Under Settings you can change your taste, the language and the tour.'),
       next: L('Begin met kijken', 'Start watching'),
     },
   ];

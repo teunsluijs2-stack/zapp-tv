@@ -4,7 +4,7 @@ import LOGOS from './logos.js';
 import { Player, setupCast } from './player.js';
 import { buildTop30 } from './top30.js';
 import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
-import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry } from './vpn.js';
+import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry, connectFor } from './vpn.js';
 import { createTour, zap as zapLogo } from './tour.js';
 import { askTaste } from './taste.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
@@ -288,7 +288,7 @@ function renderList() {
       ['news', 'movies', 'free', 'fav'].includes(state.view === 'fav' ? 'fav' : c.country) ? origin(c) : '',
       c.part247 ? '' : `<span class="warn">${L('niet 24/7', 'not 24/7')}</span>`,
       c.geo ? (vpnWhere() === c.geo ? `<span class="ok">${L('speelt via je VPN', 'plays via your VPN')}</span>`
-        : `<span class="warn">${L('alleen in', 'only in')} ${inCountry(c.geo)}</span>`) : '',
+        : `<span class="warn">🛡️ ${L('alleen in', 'only in')} ${inCountry(c.geo)}</span>`) : '',
       c.radio && state.view === 'fav' ? L('Radio', 'Radio') : '',
       c.external ? (c.external.length ? c.external.map((a) => a.sub).join(' · ') : `<span class="warn">${L('geen gratis stream', 'no free stream')}</span>`) : '',
       c.via === 'own' ? L('Speelt hier via je eigen playlist', 'Plays here via your own playlist') : '',
@@ -610,13 +610,39 @@ function vpnTvSheet(kind) {
   body.querySelector('[data-mirror]')?.addEventListener('click', () => {
     player.setMirrorOnly(true);
     $('cast-sheet').hidden = true;
-    $('btn-full').click();
+    tvMode(true);
   });
   body.querySelector('[data-direct]')?.addEventListener('click', () => {
     $('cast-sheet').hidden = true;
     if (ios) player.airplay(); else startCast();
   });
   $('cast-sheet').hidden = false;
+}
+
+// Ondertiteling tijdens AirPlay: Tony TV stuurt het spoor mee, maar niet elke tv toont het.
+// Spiegelen toont de ondertiteling van de telefoon wel op de tv.
+function ccTvSheet() {
+  sheetHead(L('Ondertiteling op je tv', 'Subtitles on your TV'), 'AirPlay');
+  const body = $('cast-body');
+  body.innerHTML = `<p class="install-lead">${L('Tony TV stuurt de ondertiteling mee, maar niet elke tv toont die via AirPlay (veel Android- en Google TV-toestellen niet). Zie je ze niet op de tv? Spiegel dan je scherm: de ondertiteling van je telefoon staat dan mee in beeld.', 'Tony TV sends the subtitles along, but not every TV shows them over AirPlay (many Android and Google TV sets do not). Not seeing them on the TV? Mirror your screen: the subtitles from your phone are then part of the picture.')}</p>
+    <ol class="install-steps tv-steps">
+      <li><span>${L('Tik hieronder op <b>Spiegelen met ondertiteling</b>.', 'Tap <b>Mirror with subtitles</b> below.')}</span></li>
+      <li><span>${L('Veeg rechtsboven omlaag voor het Bedieningspaneel, tik op <b>Scherm synchroniseren</b> en kies je tv. Draai daarna je telefoon.', 'Swipe down from the top right for Control Center, tap <b>Screen Mirroring</b> and choose your TV. Then turn your phone sideways.')}</span></li>
+    </ol>
+    <button class="pill primary sheet-btn" data-mirror>${L('Spiegelen met ondertiteling', 'Mirror with subtitles')}</button>`;
+  body.querySelector('[data-mirror]').addEventListener('click', () => {
+    player.setMirrorOnly(true);
+    $('cast-sheet').hidden = true;
+    tvMode(true);
+  });
+  $('cast-sheet').hidden = false;
+}
+
+// Tv-modus: het beeld vult het hele scherm, met de ondertiteling van de app. Bedoeld voor
+// spiegelen: in het volledige scherm van iOS zelf zou de stream alsnog naar de tv gaan.
+function tvMode(on) {
+  document.body.classList.toggle('tv-mode', on);
+  if (on) { showOsd(); toast(L('Draai je telefoon voor een beeldvullende tv. Terug met de knop voor volledig scherm.', 'Turn your phone sideways to fill the TV. Go back with the full screen button.')); }
 }
 
 function castSheet(kind) {
@@ -784,6 +810,57 @@ function setupBackground() {
 }
 
 // Radio: een rustige kaart in beeld met het logo of de beginletters van de zender.
+// Zender die alleen in een ander land speelt: een aanwijzing naar het VPN-schildje.
+// Speelt de zender toch, dan verdwijnt de kaart na een paar seconden; het schildje blijft oplichten.
+const needsVpn = (c) => !!(c?.geo && !c.external && c.geo !== homeCountry() && vpnWhere() !== c.geo);
+let hintTimer = 0;
+function showVpnHint(c) {
+  clearTimeout(hintTimer);
+  const box = $('vpn-hint');
+  const on = needsVpn(c);
+  box.hidden = !on;
+  $('btn-vpn').classList.toggle('attn', on);
+  if (!on) return;
+  box.querySelector('.vpn-hint-title').textContent = L(`Alleen in ${flagOf(c.geo)} ${inCountry(c.geo)}`, `Only in ${flagOf(c.geo)} ${inCountry(c.geo)}`);
+  box.querySelector('.vpn-hint-text').textContent = L('Zet je VPN aan met het schildje rechtsboven.', 'Switch on your VPN with the shield at the top right.');
+  $('vpn-hint-go').textContent = L('VPN aanzetten', 'Turn on VPN');
+  $('vpn-hint-go').onclick = () => connectFor(c.geo, toast);
+}
+
+// AirPlay: iOS toont in de speler alleen "wordt afgespeeld op ...". Een tweede speler (zonder
+// geluid, nooit naar de tv) laat dezelfde zender tegelijk op de telefoon zien, met ondertiteling.
+function setupAirplayPreview() {
+  const local = $('video-local');
+  local.disableRemotePlayback = true;
+  local.muted = true;
+  let src = '';
+  const cc = () => {
+    const list = [...local.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
+    const lang = getLang();
+    const pick = player.captionsOn ? (list.find((t) => (t.language || '').toLowerCase().startsWith(lang)) || list.find((t) => (t.language || '').toLowerCase().startsWith('en')) || list[0]) : null;
+    for (const t of list) t.mode = t === pick ? 'showing' : 'disabled';
+  };
+  local.textTracks.addEventListener?.('addtrack', cc);
+  const sync = () => {
+    const c = state.current;
+    const on = !!video.webkitCurrentPlaybackTargetIsWireless && player.mode === 'native' && !!player.url && !c?.radio && !c?.external;
+    if (on) {
+      if (src !== player.url) { src = player.url; local.src = src; }
+      local.hidden = false;
+      if (!video.paused) local.play().catch(() => {});
+      cc();
+    } else if (src) {
+      src = ''; local.hidden = true; local.removeAttribute('src'); local.load();
+    }
+  };
+  video.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => setTimeout(sync, 400));
+  player.addEventListener('mode', () => setTimeout(sync, 300));
+  video.addEventListener('play', () => { if (src) local.play().catch(() => {}); });
+  video.addEventListener('pause', () => { if (src) local.pause(); });
+  return { sync, cc };
+}
+let airplayPreview = null;
+
 function showRadio(c) {
   const card = $('radio-card');
   card.hidden = !c?.radio;
@@ -800,7 +877,7 @@ function tune(c) {
   state.current = c;
   tunedAt = Date.now();
   store.set('last', { country: c.country, key: c.key });
-  if (c.external) { showRadio(null); showExternal(c); renderCast(); renderList(); return; }
+  if (c.external) { showRadio(null); showVpnHint(null); showExternal(c); renderCast(); renderList(); return; }
   $('placeholder').onclick = null;
   $('placeholder').hidden = true;
   $('osd').hidden = false;
@@ -812,6 +889,7 @@ function tune(c) {
   if (castApi?.connected) { castTo(c); video.muted = true; }
   player.play(c);
   showRadio(c);
+  showVpnHint(c);
   renderCast();
   showOsd();
   renderList();
@@ -962,7 +1040,9 @@ function setupCaptions() {
     const on = !player.captionsOn;
     const t = player.setCaptions(on, getLang());
     if (castApi?.connected) castApi.setCaptions?.(on, getLang());
+    airplayPreview?.cc();
     store.set('cc', on);
+    if (on && video.webkitCurrentPlaybackTargetIsWireless) { updateCc(); ccTvSheet(); return; }
     updateCc();
     paint();
     const name = t?.label && !/^(cc\d|captions?|subtitles?)$/i.test(t.label) ? ` (${t.label})` : '';
@@ -1076,6 +1156,7 @@ function bind() {
   });
 
   $('btn-full').onclick = () => {
+    if (document.body.classList.contains('tv-mode')) { tvMode(false); return; }
     if (video.webkitEnterFullscreen && !document.fullscreenEnabled) video.webkitEnterFullscreen();
     else if (document.fullscreenElement) document.exitFullscreen();
     else stage.requestFullscreen?.();
@@ -1104,18 +1185,33 @@ function bind() {
 
   setupCasting();
   setupBackground();
-  setupVpn({ toast, onCountry: () => { renderList(); if (!vpnActive()) player.setMirrorOnly(false); } });
+  airplayPreview = setupAirplayPreview();
+  setupVpn({ toast, onCountry: () => {
+    renderList();
+    if (!vpnActive()) player.setMirrorOnly(false);
+    // VPN net aangezet op het land van deze zender: aanwijzing weg en opnieuw afspelen.
+    const c = state.current;
+    if (c?.geo && !c.external && vpnWhere() === c.geo && !$('vpn-hint').hidden) { showVpnHint(null); player.play(c); }
+    else if (c && !c.external) showVpnHint(c);
+  } });
 
   player.addEventListener('loading', () => { $('spinner').hidden = false; updateCc(); });
   setupCaptions();
-  player.addEventListener('playing', () => ($('spinner').hidden = true));
+  player.addEventListener('playing', () => {
+    $('spinner').hidden = true;
+    if (!$('vpn-hint').hidden) { clearTimeout(hintTimer); hintTimer = setTimeout(() => ($('vpn-hint').hidden = true), 6000); }
+  });
   player.addEventListener('waiting', () => ($('spinner').hidden = false));
   player.addEventListener('pause', () => { $('spinner').hidden = true; showOsd(); });
   for (const ev of ['timeupdate', 'progress', 'pause', 'play', 'loadedmetadata']) player.addEventListener(ev, updateTimeline);
   player.addEventListener('needs-tap', () => { $('spinner').hidden = true; toast(L('Tik op afspelen om te starten.', 'Tap play to start.')); updateTimeline(); });
   player.addEventListener('airplay', (e) => {
     $('btn-airplay').classList.toggle('on', e.detail.wireless);
-    toast(e.detail.wireless ? L('AirPlay: beeld en geluid op je tv.', 'AirPlay: picture and sound on your TV.') : L('AirPlay gestopt.', 'AirPlay stopped.'));
+    toast(e.detail.wireless
+      ? (player.captionsOn
+        ? L('AirPlay: beeld en geluid op je tv. Geen ondertiteling op de tv? Tik op CC.', 'AirPlay: picture and sound on your TV. No subtitles on the TV? Tap CC.')
+        : L('AirPlay: beeld en geluid op je tv. Je ziet de zender hier ook, zonder geluid.', 'AirPlay: picture and sound on your TV. You also see the channel here, without sound.'))
+      : L('AirPlay gestopt.', 'AirPlay stopped.'));
   });
   player.addEventListener('remote', (e) => {
     renderCast();
@@ -1125,11 +1221,7 @@ function bind() {
   player.addEventListener('failed', (e) => {
     $('spinner').hidden = true;
     if (castApi?.connected) return; // de tv speelt; een fout van de telefoon-speler is dan niet relevant
-    const geo = state.current?.geo;
-    if (geo && vpnWhere() !== geo) {
-      toast(L(`Deze zender is alleen te zien in ${inCountry(geo)}. Met het schildje rechtsboven kijk je via een ander land.`, `This channel is only available in ${inCountry(geo)}. Use the shield at the top to watch via another country.`));
-      return;
-    }
+    if (needsVpn(state.current)) { showVpnHint(state.current); return; }
     // Verras me: een zender die niet speelt stilletjes overslaan (maximaal 3 keer).
     if (surprising && e.detail?.code !== 'nohls' && surpriseRetries < 3) { surpriseRetries++; surprise(true); return; }
     toast(e.detail?.code === 'nohls'

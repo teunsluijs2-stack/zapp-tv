@@ -50,6 +50,7 @@
   <section id="player-wrap" class="player-wrap" aria-label="Speler" data-en-label="Player">
     <div id="stage" class="stage">
       <video id="video" playsinline webkit-playsinline x-webkit-airplay="allow" preload="none"></video>
+      <video id="video-local" class="video-local" playsinline webkit-playsinline muted x-webkit-airplay="deny" preload="none" hidden></video>
       <div id="placeholder" class="placeholder">
         <p data-en="Pick a channel to watch">Kies een zender om te kijken</p>
       </div>
@@ -106,6 +107,16 @@
       <button id="cast-pause" class="pill small">Pauze</button>
       <button id="cast-stop" class="pill primary small" data-en="Stop">Stop</button>
       <button id="cast-hide" class="icon-btn small" aria-label="Verbergen" data-en-label="Hide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <!-- Zender die een VPN nodig heeft: een rustige balk onder het beeld met een pijl naar het schildje. -->
+    <div id="vpn-hint" class="vpn-hint" hidden>
+      <span class="vpn-hint-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></svg></span>
+      <div class="vpn-hint-info">
+        <p class="vpn-hint-title"></p>
+        <p class="vpn-hint-text"></p>
+      </div>
+      <button id="vpn-hint-go" class="pill primary small"></button>
+      <svg class="vpn-hint-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
     </div>
     <div id="toast" class="toast" role="status" hidden></div>
   </section>

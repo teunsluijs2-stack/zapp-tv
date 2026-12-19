@@ -11,13 +11,20 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify({ ...read(), ...v })); } catch { /* genegeerd */ } };
 
 // De landen die je wilde. paid: geen gratis VPN biedt dit land aan.
-export const PLACES = () => [
+const EXTRA = { de: ['Duitsland', 'Germany'], es: ['Spanje', 'Spain'], be: ['België', 'Belgium'], fr: ['Frankrijk', 'France'], ca: ['Canada', 'Canada'] };
+export const PLACES = () => withTarget([
   { cc: 'us', flag: '🇺🇸', name: L('de Verenigde Staten', 'the United States'), short: L('VS', 'US') },
   { cc: 'uk', flag: '🇬🇧', name: L('het Verenigd Koninkrijk', 'the United Kingdom'), short: L('VK', 'UK') },
   { cc: 'nl', flag: '🇳🇱', name: L('Nederland', 'the Netherlands'), short: L('Nederland', 'Netherlands') },
   { cc: 'ch', flag: '🇨🇭', name: L('Zwitserland', 'Switzerland'), short: L('Zwitserland', 'Switzerland') },
   { cc: 'al', flag: '🇦🇱', name: L('Albanië', 'Albania'), short: L('Albanië', 'Albania'), paid: true },
-];
+]);
+// Komt het gekozen land uit een zender (bijvoorbeeld Duitsland), dan staat het ook in de lijst.
+function withTarget(list) {
+  const t = read().target;
+  if (t && EXTRA[t] && !list.some((p) => p.cc === t)) list.push({ cc: t, flag: flagOf(t), name: L(...EXTRA[t]), short: L(...EXTRA[t]), maybe: true });
+  return list;
+}
 const FLAGS = { us: '🇺🇸', nl: '🇳🇱', uk: '🇬🇧', al: '🇦🇱', ch: '🇨🇭', de: '🇩🇪', be: '🇧🇪', es: '🇪🇸', fr: '🇫🇷', jp: '🇯🇵', ca: '🇨🇦', ro: '🇷🇴', pl: '🇵🇱', no: '🇳🇴', mx: '🇲🇽', sg: '🇸🇬' };
 export const flagOf = (cc) => FLAGS[cc] || '🌐';
 // Naam van een land in een zin: "alleen in de VS".
@@ -46,9 +53,11 @@ const listeners = new Set();
 export const where = () => current;
 // Thuisland: waar je zonder VPN bent. De eerste meting die niet het gekozen VPN-land is
 // (en een meting na "Tony VPN uit"); zolang onbekend: Nederland.
-export const homeCountry = () => read().home || 'nl';
+export const homeCountry = () => read().homeV || 'nl';
+let fresh = 0; // tijdstip van de laatste geslaagde meting in deze sessie
 /** Staat er nu een VPN aan (je kijkt vanuit een ander land dan thuis)? */
-export const vpnActive = () => enabled() && !!current && current !== homeCountry();
+// Alleen op een verse meting: een oude waarde uit een vorige sessie telt niet.
+export const vpnActive = () => enabled() && !!current && Date.now() - fresh < 15 * 60e3 && current !== homeCountry();
 export const enabled = () => !!read().on;
 export const onChange = (cb) => listeners.add(cb);
 
@@ -73,7 +82,9 @@ export async function refresh() {
   if (!enabled()) return null;
   const cc = await lookup();
   const st = read();
-  if (cc && ((!st.home && cc !== (st.target || 'us')) || (st.ran === SC_OFF && Date.now() - (st.ranAt || st.offAt || 0) < 3 * 60e3))) write({ home: cc });
+  if (cc) fresh = Date.now();
+  // Thuisland alleen vastleggen als er nog nooit een VPN is gebruikt; anders blijft het Nederland.
+  if (cc && !st.homeV && !st.opened && !st.ran && !st.sc) write({ homeV: cc });
   if (cc && cc !== current) {
     const before = current;
     current = cc;
@@ -99,6 +110,15 @@ export function runShortcut(name) {
 const target = () => read().target || 'us';
 // Staat de VPN (volgens de gemeten locatie) op het gekozen land?
 const onTarget = () => !!current && current === target();
+
+/** VPN aanzetten voor een land: met één tik (iPhone-opdracht) of via het VPN-scherm. */
+export function connectFor(cc, toast) {
+  write({ target: cc, on: true });
+  if (oneTap()) {
+    toast?.(L('VPN gaat aan via Opdrachten…', 'Turning the VPN on via Shortcuts…'));
+    runShortcut(SC_ON);
+  } else openVpn();
+}
 
 /** Het VPN-scherm vullen en openen. */
 export function openVpn() {
@@ -138,7 +158,7 @@ export function openVpn() {
       ${sc ? '' : `<ol class="install-steps vpn-steps">
         <li><span>${place?.paid
           ? L(`${pc} zit niet in een gratis VPN. Met Windscribe Pro of Proton VPN Plus (betaald) kies je het in de landenlijst.`, `${pc} is not part of any free VPN. With Windscribe Pro or Proton VPN Plus (paid) you pick it in the country list.`)
-          : L(`Kies ${pc} in de landenlijst en zet de VPN aan. Gratis met een account: 10 GB per maand, genoeg voor een paar uur tv.`, `Choose ${pc} in the country list and switch the VPN on. Free with an account: 10 GB a month, enough for a few hours of TV.`)}</span></li>
+          : L(`Kies ${pc} in de landenlijst${place?.maybe ? ' (niet elk gratis plan heeft dit land)' : ''} en zet de VPN aan. Gratis met een account: 10 GB per maand, genoeg voor een paar uur tv.`, `Choose ${pc} in the country list${place?.maybe ? ' (not every free plan has this country)' : ''} and switch the VPN on. Free with an account: 10 GB a month, enough for a few hours of TV.`)}</span></li>
         <li><span>${L('Kom terug naar Tony TV. Bij het schildje rechtsboven zie je de vlag van het land waarvan je nu kijkt.', 'Come back to Tony TV. The flag next to the shield at the top shows the country you are watching from.')}</span></li>
       </ol>`}
       <p class="vpn-alt">${L(`Liever onbeperkt? <a data-open href="${protonLink()}" target="_blank" rel="noopener">Proton VPN</a> is ook gratis, maar kiest zelf het land (onder meer VS, Nederland of Zwitserland).`, `Prefer unlimited? <a data-open href="${protonLink()}" target="_blank" rel="noopener">Proton VPN</a> is free too, but picks the country itself (including the US, the Netherlands or Switzerland).`)}</p>
@@ -190,7 +210,7 @@ export function setupVpn({ toast, onCountry }) {
     refresh();
     const { ran, ranAt } = read();
     if (!ranAt || Date.now() - ranAt > 3 * 60e3) return;
-    write({ ranAt: 0, offAt: ran === SC_OFF ? Date.now() : 0 });
+    write({ ranAt: 0 });
     clearTimeout(checkTimer);
     checkTimer = setTimeout(async () => {
       await refresh();
@@ -201,5 +221,6 @@ export function setupVpn({ toast, onCountry }) {
     }, 4000);
   });
   addEventListener('online', () => refresh());
+  setInterval(() => { if (!document.hidden && enabled()) refresh(); }, 3 * 60e3);
   refresh();
 }

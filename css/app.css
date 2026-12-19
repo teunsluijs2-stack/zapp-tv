@@ -34,7 +34,7 @@ svg text { fill: currentColor; stroke: none; font-size: 7px; font-weight: 700; }
   padding: calc(var(--safe-top) + 8px) 16px 8px;
   background: rgba(11, 13, 18, .92); backdrop-filter: blur(12px);
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .2px; cursor: pointer; user-select: none; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .2px; cursor: pointer; user-select: none; white-space: nowrap; }
 /* Logo: donker glazen tv-scherm met een warme neonrand, gelijk aan het app-icoon */
 .brand-mark { position: relative; flex: none; display: inline-block; width: 30px; height: 30px; font-size: 17px; }
 .brand-mark .scr { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; overflow: hidden; border-radius: 30%;
@@ -613,3 +613,19 @@ body:has(#install-banner:not([hidden])) { padding-bottom: calc(140px + var(--saf
 @media (max-height: 740px), (max-width: 360px) { .ext-logo { height: 24px; } }
 .vpn-alt { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 .vpn-alt a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+/* Eén tik VPN (iPhone, Opdrachten) */
+.vpn-sc { margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--panel-2); }
+.vpn-sc-title, .vpn-sc summary { margin: 0 0 4px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.vpn-sc summary { margin: 0; }
+.vpn-sc p { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.vpn-sc .install-steps { margin: 6px 0 4px; }
+.vpn-sc .install-steps li { font-size: 13px; }
+.vpn-sc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vpn-link { display: block; margin: 10px auto 0; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.vpn-sc .pill:not(.primary) { background: var(--panel); border: 1px solid var(--line); }
+/* Kopbalk op één regel: met de vlag bij het schildje toont de installeerknop alleen het icoon. */
+.install-pill { white-space: nowrap; }
+@media (max-width: 430px) {
+  .topbar:has(.vpn-flag:not(:empty)) .install-pill span { display: none; }
+  .topbar:has(.vpn-flag:not(:empty)) .install-pill { padding: 8px 10px; }
+}

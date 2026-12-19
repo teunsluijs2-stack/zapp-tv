@@ -24,6 +24,8 @@ export const flagOf = (cc) => FLAGS[cc] || '🌐';
 export const inCountry = (cc) => ({
   us: L('de VS', 'the US'), uk: L('het VK', 'the UK'), de: L('Duitsland', 'Germany'), es: L('Spanje', 'Spain'),
   be: L('België', 'Belgium'), nl: L('Nederland', 'the Netherlands'), fr: L('Frankrijk', 'France'),
+  ch: L('Zwitserland', 'Switzerland'), al: L('Albanië', 'Albania'), ca: 'Canada', jp: 'Japan', ro: L('Roemenië', 'Romania'),
+  pl: L('Polen', 'Poland'), no: L('Noorwegen', 'Norway'), hk: 'Hongkong', mx: 'Mexico', sg: 'Singapore',
 }[cc] || L('één land', 'one country'));
 
 const ua = navigator.userAgent;
@@ -74,32 +76,73 @@ export async function refresh() {
   return current;
 }
 
+// ---------- Eén tik VPN op de iPhone (app Opdrachten) ----------
+// Je maakt één keer een opdracht "Tony VPN" met de taak "Stel VPN in" (Verbind, Windscribe of Proton).
+// Daarna start het schildje die opdracht met één tik. Optioneel: "Tony VPN uit" om te verbreken.
+export const SC_ON = 'Tony VPN';
+export const SC_OFF = 'Tony VPN uit';
+export const canShortcut = () => isIOS;
+export const oneTap = () => isIOS && !!read().sc;
+let toastFn = null;
+let checkTimer = 0;
+export function runShortcut(name) {
+  write({ ran: name, ranAt: Date.now() });
+  location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+}
+const target = () => read().target || 'us';
+// Staat de VPN (volgens de gemeten locatie) op het gekozen land?
+const onTarget = () => !!current && current === target();
+
 /** Het VPN-scherm vullen en openen. */
 export function openVpn() {
   write({ on: true });
   const sheet = document.getElementById('vpn-sheet');
   const body = document.getElementById('vpn-body');
   const draw = () => {
-    const target = read().target || 'us';
-    const place = PLACES().find((p) => p.cc === target);
+    const place = PLACES().find((p) => p.cc === target());
     const now = current ? `${flagOf(current)} ${L('Je kijkt nu vanuit', 'You are watching from')} <strong>${inCountry(current)}</strong>` : L('Even kijken vanuit welk land je kijkt…', 'Checking which country you are watching from…');
-    const match = current && current === target;
+    const match = onTarget();
     const pc = `${place?.flag} <strong>${place?.short}</strong>`;
+    const sc = oneTap();
+    const main = sc
+      ? (match
+        ? `<button class="pill sheet-btn" data-sc-off>${L('Zet VPN uit', 'Turn VPN off')}</button>`
+        : `<button class="pill primary sheet-btn" data-sc-on>${L('Zet VPN aan', 'Turn VPN on')}</button>`)
+      : `<a class="pill primary sheet-btn" data-open href="${windscribeLink()}" target="_blank" rel="noopener">${L('Verbind via Windscribe', 'Connect with Windscribe')}</a>`;
+    const scBlock = !canShortcut() ? '' : sc
+      ? `<details class="vpn-sc"><summary>${L('Eén tik VPN staat aan', 'One-tap VPN is on')}</summary>
+          <p>${L(`Het schildje start de opdracht <strong>${SC_ON}</strong>. Windscribe verbindt met het land dat je daar het laatst koos; kies dus één keer ${pc} in Windscribe. Uitzetten met één tik: maak ook een opdracht <strong>${SC_OFF}</strong> met de taak op Verbreek verbinding.`, `The shield runs the shortcut <strong>${SC_ON}</strong>. Windscribe connects to the country you last picked there, so pick ${pc} in Windscribe once. To turn it off with one tap, also make a shortcut <strong>${SC_OFF}</strong> with the action set to Disconnect.`)}</p>
+          <a class="pill sheet-btn" data-open href="${windscribeLink()}" target="_blank" rel="noopener">${L('Open Windscribe', 'Open Windscribe')}</a>
+          <button class="vpn-link" data-sc-reset>${L('Eén tik VPN uitzetten', 'Turn off one-tap VPN')}</button></details>`
+      : `<div class="vpn-sc"><p class="vpn-sc-title">${L('Eén tik VPN met Opdrachten', 'One-tap VPN with Shortcuts')}</p>
+          <ol class="install-steps">
+            <li><span>${L('Installeer Windscribe (knop hierboven) en kies daar één keer het land.', 'Install Windscribe (button above) and pick the country there once.')}</span></li>
+            <li><span>${L('Tik op <strong>Maak opdracht</strong>. Tik op <strong>Voeg taak toe</strong>, zoek op <strong>VPN</strong> en kies <strong>Stel VPN in</strong>. Kies bij VPN <strong>Windscribe</strong> en laat <strong>Verbind</strong> staan.', 'Tap <strong>Make shortcut</strong>. Tap <strong>Add Action</strong>, search for <strong>VPN</strong> and pick <strong>Set VPN</strong>. Choose <strong>Windscribe</strong> as the VPN and keep <strong>Connect</strong>.')}</span></li>
+            <li><span>${L(`Tik bovenaan op de naam, noem hem precies <strong>${SC_ON}</strong> en tik op Gereed.`, `Tap the name at the top, call it exactly <strong>${SC_ON}</strong> and tap Done.`)}</span></li>
+            <li><span>${L('Kom terug en tik op <strong>Test</strong>. Werkt het, dan zet je de VPN voortaan met één tik op het schildje aan.', 'Come back and tap <strong>Test</strong>. If it works, one tap on the shield turns the VPN on from now on.')}</span></li>
+          </ol>
+          <div class="vpn-sc-btns"><a class="pill sheet-btn" href="shortcuts://create-shortcut">${L('Maak opdracht', 'Make shortcut')}</a>
+          <button class="pill primary sheet-btn" data-sc-test>${L('Test', 'Test')}</button></div></div>`;
     body.innerHTML = `
       <p class="vpn-now${match ? ' ok' : ''}">${now}${match ? ` <span class="vpn-ok">${L('Klaar', 'Ready')}</span>` : ''}</p>
       <p class="vpn-q">${L('Via welk land wil je kijken?', 'Which country do you want to watch from?')}</p>
-      <div class="vpn-places">${PLACES().map((p) => `<button class="vpn-place${p.cc === target ? ' active' : ''}" data-cc="${p.cc}"><span>${p.flag}</span>${p.short}${p.paid ? `<small>${L('betaald', 'paid')}</small>` : ''}</button>`).join('')}</div>
-      <a class="pill primary sheet-btn" data-open href="${windscribeLink()}" target="_blank" rel="noopener">${L('Verbind via Windscribe', 'Connect with Windscribe')}</a>
-      <ol class="install-steps vpn-steps">
+      <div class="vpn-places">${PLACES().map((p) => `<button class="vpn-place${p.cc === target() ? ' active' : ''}" data-cc="${p.cc}"><span>${p.flag}</span>${p.short}${p.paid ? `<small>${L('betaald', 'paid')}</small>` : ''}</button>`).join('')}</div>
+      ${main}
+      ${sc ? '' : `<ol class="install-steps vpn-steps">
         <li><span>${place?.paid
           ? L(`${pc} zit niet in een gratis VPN. Met Windscribe Pro of Proton VPN Plus (betaald) kies je het in de landenlijst.`, `${pc} is not part of any free VPN. With Windscribe Pro or Proton VPN Plus (paid) you pick it in the country list.`)
           : L(`Kies ${pc} in de landenlijst en zet de VPN aan. Gratis met een account: 10 GB per maand, genoeg voor een paar uur tv.`, `Choose ${pc} in the country list and switch the VPN on. Free with an account: 10 GB a month, enough for a few hours of TV.`)}</span></li>
         <li><span>${L('Kom terug naar Tony TV. Bij het schildje rechtsboven zie je de vlag van het land waarvan je nu kijkt.', 'Come back to Tony TV. The flag next to the shield at the top shows the country you are watching from.')}</span></li>
-      </ol>
+      </ol>`}
       <p class="vpn-alt">${L(`Liever onbeperkt? <a data-open href="${protonLink()}" target="_blank" rel="noopener">Proton VPN</a> is ook gratis, maar kiest zelf het land (onder meer VS, Nederland of Zwitserland).`, `Prefer unlimited? <a data-open href="${protonLink()}" target="_blank" rel="noopener">Proton VPN</a> is free too, but picks the country itself (including the US, the Netherlands or Switzerland).`)}</p>
-      <p class="install-note">${L('Niet elke omroep staat kijken via een ander land toe; zenders met "alleen in …" spelen alleen vanuit dat land.', 'Not every broadcaster allows watching from another country; channels marked "only in …" only play from that country.')}</p>`;
+      <p class="install-note">${L('Niet elke omroep staat kijken via een ander land toe; zenders met "alleen in …" spelen alleen vanuit dat land.', 'Not every broadcaster allows watching from another country; channels marked "only in …" only play from that country.')}</p>
+      ${scBlock}`;
     body.querySelectorAll('[data-cc]').forEach((b) => { b.onclick = () => { write({ target: b.dataset.cc }); draw(); }; });
     body.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', () => write({ opened: Date.now() })));
+    body.querySelector('[data-sc-on]')?.addEventListener('click', () => { sheet.hidden = true; runShortcut(SC_ON); });
+    body.querySelector('[data-sc-off]')?.addEventListener('click', () => { sheet.hidden = true; runShortcut(SC_OFF); });
+    body.querySelector('[data-sc-test]')?.addEventListener('click', () => { write({ sc: true }); sheet.hidden = true; runShortcut(SC_ON); });
+    body.querySelector('[data-sc-reset]')?.addEventListener('click', () => { write({ sc: false }); draw(); });
   };
   draw();
   sheet.hidden = false;
@@ -115,7 +158,14 @@ export function setupVpn({ toast, onCountry }) {
     flag.textContent = enabled() && current ? flagOf(current) : '';
     btn.classList.toggle('on', enabled() && !!current && current !== 'nl');
   };
-  btn.onclick = openVpn;
+  toastFn = toast;
+  // Eén tik: staat de VPN nog niet op het gekozen land, dan de opdracht starten; anders het scherm (met Zet VPN uit).
+  btn.onclick = () => {
+    if (!oneTap() || onTarget()) { openVpn(); return; }
+    write({ on: true });
+    toast?.(L('VPN gaat aan via Opdrachten…', 'Turning the VPN on via Shortcuts…'));
+    runShortcut(SC_ON);
+  };
   document.getElementById('vpn-close').onclick = () => { sheet.hidden = true; };
   sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.hidden = true; });
   onChange((cc, before) => {
@@ -124,8 +174,24 @@ export function setupVpn({ toast, onCountry }) {
     if (before) toast?.(L(`Je kijkt nu via ${flagOf(cc)} ${inCountry(cc)}.`, `You are now watching via ${flagOf(cc)} ${inCountry(cc)}.`));
   });
   paint();
-  // Na het schakelen in de VPN-app kom je terug in de app: dan opnieuw kijken.
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+  // Na het schakelen in de VPN-app kom je terug in de app: dan opnieuw kijken. Na de opdracht
+  // nog een keer na een paar seconden (de verbinding kan nog opstarten), en klopt het land
+  // dan nog niet, dan het VPN-scherm met uitleg.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    refresh();
+    const { ran, ranAt } = read();
+    if (!ranAt || Date.now() - ranAt > 3 * 60e3) return;
+    write({ ranAt: 0 });
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(async () => {
+      await refresh();
+      if (ran === SC_ON && current && !onTarget()) {
+        const p = PLACES().find((x) => x.cc === target());
+        toastFn?.(L(`De VPN verbindt nu via ${flagOf(current)} ${inCountry(current)}. Kies ${p?.flag} ${p?.short} in Windscribe.`, `The VPN now connects via ${flagOf(current)} ${inCountry(current)}. Pick ${p?.flag} ${p?.short} in Windscribe.`));
+      }
+    }, 4000);
+  });
   addEventListener('online', () => refresh());
   refresh();
 }

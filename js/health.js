@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-19T19:25:16.336Z",
+ "checkedAt": "2026-12-19T19:48:23.773Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://123tv-mx1.flex-cdn.net/index.m3u8",
@@ -58,6 +58,7 @@ export default {
   "https://live.streaming.a2d.tv/asset/20025962.isml/.m3u8",
   "https://livestream.tweedekamer.nl/live/plenaire_zaal/index.m3u8?hd=1&sourcetimestamps=1&subtitles=live",
   "https://mahimai.iptelevision.live/mahimaitv/video.m3u8",
+  "https://mathrubhumicdn.vidgyor.com/mathrubhumi-origin/liveabr/playlist.m3u8",
   "https://mvg-mv-xumo.otteravision.com/mvg/mv/mv.m3u8",
   "https://online.godstands.tv:5443/WebRTCApp/streams/KidsArabic.m3u8",
   "https://online.godstands.tv:5443/WebRTCApp/streams/KidsChinese.m3u8",
@@ -82,6 +83,7 @@ export default {
   "https://verginanews.gr:8443/hls_live/stream1.m3u8",
   "https://xumo-xumoent-vc-113-at8kn.fast.nbcuni.com/live/master.m3u8",
   "https://xumo-xumoent-vc-118-jed5p.fast.nbcuni.com/live/master.m3u8",
+  "https://zenga.hk.harekrsnatv.com/harekrsna/tv/playlist.m3u8",
   "https://zfmzoetermeer.nl/live/master.m3u8"
  ],
  "nocors": [

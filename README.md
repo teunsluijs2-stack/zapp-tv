@@ -117,6 +117,7 @@ js/player.js                    Speler: terugspoel-buffer, AirPlay, Chromecast
 js/radio.js                     Officiële radiozenders (stream-URL's)
 js/vpn.js                       VPN-schildje: huidig land, Windscribe of Proton VPN openen
 worker/ondertitels.js           Ondertitelserver voor AirPlay (Cloudflare Worker, optioneel)
+worker/ondertitels.min.js       Zelfde server, compact (dit kopieert de knop in Instellingen)
 js/lineup.js                    Playlists inlezen en zenders filteren
 js/top30.js                     Top 30 NL en gratis kijkroutes
 js/epg.js                       Gidsgegevens lezen in de app

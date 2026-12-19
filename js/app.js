@@ -1334,16 +1334,18 @@ function bind() {
   };
   $('btn-copy-worker').onclick = async () => {
     // Safari wil het kopiëren direct bij de tik; het bestand komt daarna binnen.
-    const code = fetch('worker/ondertitels.js', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(); return r.text(); });
+    // De compacte versie: half zo groot, zodat plakken in de editor van Cloudflare in één keer lukt.
+    const code = fetch('worker/ondertitels.min.js', { cache: 'no-store' }).then((r) => r.text())
+      .then((t) => { if (!t.trim().endsWith('// EINDE')) throw new Error('onvolledig'); return t; });
     try {
       if (window.ClipboardItem && navigator.clipboard?.write) {
         await navigator.clipboard.write([new ClipboardItem({ 'text/plain': code.then((t) => new Blob([t], { type: 'text/plain' })) })]);
       } else {
         await navigator.clipboard.writeText(await code);
       }
-      toast(L('Code gekopieerd. Plak hem in Cloudflare bij Edit code en tik op Deploy.', 'Code copied. Paste it in Cloudflare at Edit code and tap Deploy.'));
+      toast(L('Code gekopieerd. Plak hem in Cloudflare bij Edit code; de laatste regel is // EINDE. Tik dan op Deploy.', 'Code copied. Paste it in Cloudflare at Edit code; the last line is // EINDE. Then tap Deploy.'));
     } catch {
-      window.open('worker/ondertitels.js', '_blank');
+      window.open('worker/ondertitels.min.js', '_blank');
     }
   };
 

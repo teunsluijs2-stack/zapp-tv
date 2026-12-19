@@ -609,3 +609,5 @@ function layout(lines) {
   for (let i = 0; i < all.length; i++) if (all[i] === ' ' && (cut < 0 || Math.abs(i - mid) < Math.abs(cut - mid))) cut = i;
   return cut < 0 ? all : `${all.slice(0, cut)}\n${all.slice(cut + 1)}`;
 }
+
+// EINDE

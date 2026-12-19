@@ -11,6 +11,21 @@ const Hls = window.Hls;
 const BACK_BUFFER_SECONDS = 60 * 60;
 const LIVE_THRESHOLD = 5; // seconden achter het live-nulpunt die nog als "live" gelden
 
+/** Ondertiteling zoals normaal: elke regel één keer, zonder opmaak, hoogstens de laatste twee regels. */
+export function tidyCaptions(texts) {
+  const lines = [];
+  for (const text of texts) {
+    for (const raw of String(text || '').replace(/<[^>]+>/g, '').split('\n')) {
+      const line = raw.replace(/\s+/g, ' ').trim();
+      if (!line) continue;
+      const i = lines.indexOf(line);
+      if (i !== -1) lines.splice(i, 1);
+      lines.push(line);
+    }
+  }
+  return lines.slice(-2).join('\n');
+}
+
 export class Player extends EventTarget {
   constructor(video) {
     super();
@@ -37,8 +52,11 @@ export class Player extends EventTarget {
       if (wireless && this.mode === 'buffer' && this.channel) {
         this.#teardown();
         this.#loadNative(this.url);
-      }
+      } else if (this.mode === 'native') { this.#ccApply(); this.#emit('captions'); }
     });
+    // Volledig scherm van iOS zelf: daar is de tekst van de app niet te zien, dus Safari laat tekenen.
+    video.addEventListener('webkitbeginfullscreen', () => { this.#fs = true; if (this.mode === 'native') this.#ccApply(); });
+    video.addEventListener('webkitendfullscreen', () => { this.#fs = false; if (this.mode === 'native') this.#ccApply(); });
     video.addEventListener('playing', () => {
       if (!this.needBaseline) return;
       // Even wachten tot de positie stabiel is, dan het nulpunt vastleggen.
@@ -219,6 +237,7 @@ export class Player extends EventTarget {
   // Buffer-stand: sporen en tekst komen van hls.js, de app tekent ze (zie captionText).
   // Systeemspeler (Safari): de sporen van de video zelf; Safari tekent ze.
   #cc = { on: false, prefer: 'nl', tracks: [] };
+  #fs = false;
 
   #nativeTracks() {
     return [...this.video.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
@@ -240,8 +259,11 @@ export class Player extends EventTarget {
     return this.#ccApply();
   }
 
-  #pick(list, langOf) {
+  #pick(all, langOf) {
     const p = this.#cc.prefer;
+    // Echte ondertitels (WebVTT, netjes gecentreerd) gaan voor bijschriften (CEA-608, staan
+    // waar de omroep ze neerzet en rollen vaak over drie regels).
+    const list = [...all].sort((a, b) => (a.kind === 'subtitles' ? 0 : 1) - (b.kind === 'subtitles' ? 0 : 1));
     return list.find((t) => langOf(t).startsWith(p)) || list.find((t) => langOf(t).startsWith('en'))
       || list.find((t) => !langOf(t)) || list[0] || null;
   }
@@ -250,7 +272,7 @@ export class Player extends EventTarget {
   get captionLang() {
     if (!this.#cc.on) return null;
     if (this.mode === 'native') {
-      const t = this.#nativeTracks().find((x) => x.mode === 'showing');
+      const t = this.#nativeTracks().find((x) => x.mode === 'showing' || x.mode === 'hidden');
       return t ? (t.language || '').toLowerCase() : null;
     }
     const t = this.#cc.tracks.find((x) => x.id === this.#cc.active);
@@ -262,7 +284,11 @@ export class Player extends EventTarget {
     if (this.mode === 'native') {
       const list = this.#nativeTracks();
       const chosen = on ? this.#pick(list, (t) => (t.language || '').toLowerCase()) : null;
-      for (const t of list) t.mode = t === chosen ? 'showing' : 'disabled';
+      // Normaal tekent de app de tekst (midden onderin, 1 of 2 regels): het spoor staat dan op
+      // 'hidden'. Bij AirPlay en in het volledige scherm van iOS op 'showing': dan gaat het spoor
+      // mee naar de tv of tekent Safari het zelf.
+      const show = !!this.video.webkitCurrentPlaybackTargetIsWireless || this.#fs;
+      for (const t of list) t.mode = t === chosen ? (show ? 'showing' : 'hidden') : 'disabled';
       return chosen ? { label: chosen.label, lang: chosen.language } : null;
     }
     const chosen = on ? this.#pick(this.#cc.tracks, (t) => t.lang) : null;
@@ -280,20 +306,16 @@ export class Player extends EventTarget {
 
   /** De tekst die nu in beeld hoort (buffer-stand), of ''. */
   captionText() {
-    if (!this.#cc.on || this.mode !== 'buffer') return '';
+    if (!this.#cc.on) return '';
+    if (this.mode === 'native') {
+      const t = this.#nativeTracks().find((x) => x.mode === 'hidden');
+      return t ? tidyCaptions([...(t.activeCues || [])].sort((a, b) => a.startTime - b.startTime).map((c) => c.text)) : '';
+    }
+    if (this.mode !== 'buffer') return '';
     const t = this.#cc.tracks.find((x) => x.id === this.#cc.active);
     if (!t) return '';
     const now = this.video.currentTime;
-    // Rustig en leesbaar: elke regel één keer, hoogstens de laatste twee regels.
-    const lines = [];
-    for (const c of t.cues.filter((x) => x.start <= now && now < x.end).sort((a, b) => a.start - b.start)) {
-      for (const line of c.text.split('\n').map((l) => l.trim()).filter(Boolean)) {
-        const i = lines.indexOf(line);
-        if (i !== -1) lines.splice(i, 1);
-        lines.push(line);
-      }
-    }
-    return lines.slice(-2).join('\n');
+    return tidyCaptions(t.cues.filter((x) => x.start <= now && now < x.end).sort((a, b) => a.start - b.start).map((c) => c.text));
   }
 
   #onNativeError() {

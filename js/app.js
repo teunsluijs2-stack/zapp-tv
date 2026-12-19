@@ -1,7 +1,7 @@
 import { COUNTRIES, fetchEntries, parseM3U, selectLineup } from './lineup.js';
 import snapshot from './snapshot.js';
 import LOGOS from './logos.js';
-import { Player, setupCast } from './player.js';
+import { Player, setupCast, tidyCaptions } from './player.js';
 import { buildTop30 } from './top30.js';
 import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
 import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry, connectFor } from './vpn.js';
@@ -818,10 +818,12 @@ function setupAirplayPreview() {
   const cc = () => {
     const list = [...local.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
     const lang = ccLang();
+    list.sort((a, b) => (a.kind === 'subtitles' ? 0 : 1) - (b.kind === 'subtitles' ? 0 : 1));
     const pick = player.captionsOn ? (list.find((t) => (t.language || '').toLowerCase().startsWith(lang)) || list.find((t) => (t.language || '').toLowerCase().startsWith('en')) || list[0]) : null;
-    for (const t of list) t.mode = t === pick ? 'showing' : 'disabled';
+    for (const t of list) t.mode = t === pick ? 'hidden' : 'disabled';
   };
   local.textTracks.addEventListener?.('addtrack', cc);
+  local.addEventListener('timeupdate', () => paintCc());
   const sync = () => {
     const c = state.current;
     const on = !!video.webkitCurrentPlaybackTargetIsWireless && player.mode === 'native' && !!player.url && !c?.radio && !c?.external;
@@ -838,7 +840,11 @@ function setupAirplayPreview() {
   player.addEventListener('mode', () => setTimeout(sync, 300));
   video.addEventListener('play', () => { if (src) local.play().catch(() => {}); });
   video.addEventListener('pause', () => { if (src) local.pause(); });
-  return { sync, cc };
+  const text = () => {
+    const t = [...local.textTracks].find((x) => x.mode === 'hidden');
+    return t ? tidyCaptions([...(t.activeCues || [])].sort((a, b) => a.startTime - b.startTime).map((c) => c.text)) : '';
+  };
+  return { sync, cc, text, active: () => !!src };
 }
 let airplayPreview = null;
 
@@ -999,22 +1005,25 @@ function updateCc() {
   btn.hidden = !has;
   btn.classList.toggle('on', has && player.captionsOn);
   btn.setAttribute('aria-pressed', String(has && player.captionsOn));
-  $('cc-layer').hidden = !player.captionsOn || player.mode !== 'buffer';
+  $('cc-layer').hidden = !player.captionsOn || player.mode === 'idle';
   if ($('cc-layer').hidden) $('cc-layer').firstElementChild.textContent = '';
 }
 
 // Gekozen ondertiteltaal: eigen keuze in het CC-menu, anders de taal van de app.
 const ccLang = () => store.get('ccLang', '') || getLang();
+let paintCc = () => {};
 
 function setupCaptions() {
   // Eenmaal aangezet blijft ondertiteling aan, ook bij andere zenders; taal volgt de app.
   player.setCaptions(store.get('cc', false), ccLang());
   const layer = $('cc-layer').firstElementChild;
+  // Tijdens AirPlay toont de telefoon de tweede speler; de tekst komt dan uit die speler.
   const paint = () => {
     if ($('cc-layer').hidden) return;
-    const text = player.captionText().replace(/<[^>]+>/g, '');
+    const text = airplayPreview?.active() ? airplayPreview.text() : player.captionText();
     if (layer.textContent !== text) layer.textContent = text;
   };
+  paintCc = paint;
   video.addEventListener('timeupdate', paint);
   video.addEventListener('seeked', paint);
   player.addEventListener('captions', updateCc);

@@ -152,6 +152,28 @@
         <input id="opt-timeshift" type="checkbox" checked>
       </label>
       <div class="row column">
+        <strong data-en="Subtitles on the TV (AirPlay)">Ondertiteling op de tv (AirPlay)</strong>
+        <small data-en="With your own free subtitle server your TV gets exactly the language you choose, at the bottom on 1 or 2 lines, also for American channels with closed captions. Picture and sound do not go through it. Set it up in 5 minutes:">Met een eigen, gratis ondertitelserver krijgt je tv precies de taal die je kiest, onderin beeld op 1 of 2 regels, ook bij Amerikaanse zenders met bijschriften. Beeld en geluid gaan er niet doorheen. In 5 minuten klaar:</small>
+        <ol class="set-steps">
+          <li data-en="Make a free account at dash.cloudflare.com.">Maak een gratis account op dash.cloudflare.com.</li>
+          <li data-en="Go to Workers &amp; Pages, tap Create, choose Start with Hello World and tap Deploy.">Ga naar Workers &amp; Pages, tik op Create, kies Start with Hello World en tik op Deploy.</li>
+          <li data-en="Tap Edit code, delete everything, paste the code (button below) and tap Deploy.">Tik op Edit code, wis alles, plak de code (knop hieronder) en tik op Deploy.</li>
+          <li data-en="Copy the address (ending in workers.dev), paste it here and tap Save.">Kopieer het adres (eindigt op workers.dev), plak het hier en tik op Opslaan.</li>
+        </ol>
+        <button id="btn-copy-worker" class="pill" data-en="Copy server code">Kopieer servercode</button>
+        <div class="inline">
+          <input id="opt-ccserver" type="url" placeholder="https://tony.jouwnaam.workers.dev" data-en-ph="https://tony.yourname.workers.dev" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button id="btn-save-ccserver" class="pill" data-en="Save">Opslaan</button>
+        </div>
+      </div>
+      <label class="row">
+        <span>
+          <strong data-en="TV with its own VPN">Tv met eigen VPN</strong>
+          <small data-en="Does your TV have its own VPN, such as Windscribe on Google TV? Then AirPlay and casting go straight to the TV, also when your phone has a VPN on.">Heeft je tv zelf een VPN, zoals Windscribe op Google TV? Dan gaan AirPlay en casten direct naar de tv, ook als je telefoon een VPN aan heeft.</small>
+        </span>
+        <input id="opt-tvvpn" type="checkbox">
+      </label>
+      <div class="row column">
         <strong data-en="Own playlist (M3U)">Eigen playlist (M3U)</strong>
         <small data-en="Do you have your own legal IPTV subscription with an M3U link? Add it here; the channels appear under &quot;Own&quot;.">Heb je een eigen, legaal IPTV-abonnement met een M3U-link? Voeg die toe; de zenders verschijnen onder "Eigen".</small>
         <div class="inline">

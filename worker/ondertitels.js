@@ -1,0 +1,611 @@
+// Tony TV ondertitels: een kleine, gratis Cloudflare Worker.
+//
+// Waarom: via AirPlay haalt de tv de zender zelf op en tekent hij de ondertiteling zelf. Veel
+// gratis zenders sturen alleen ouderwetse bijschriften (CEA-608) mee: die staan waar de omroep
+// ze neerzet en rollen over drie regels. Ook kiest de tv soms zelf een taal. Deze worker:
+//   1. herschrijft alleen de hoofdplaylist (de lijst met kwaliteiten): de tv krijgt precies één
+//      ondertitelspoor, in de taal die je in Tony TV kiest, en geen bijschriften meer;
+//   2. zet CEA-608-bijschriften om naar gewone ondertitels (WebVTT): midden onderin, 1 of 2 regels;
+//   3. zet bestaande ondertitels (WebVTT) iets lager in beeld.
+// Beeld en geluid gaan niet via de worker: de tv haalt die rechtstreeks bij de omroep op.
+//
+// Installeren (gratis, eigen Cloudflare-account): Workers & Pages > Create > Start with Hello World
+// > Deploy > Edit code > alles vervangen door dit bestand > Deploy. Het adres (https://....workers.dev)
+// vul je in bij Tony TV > Instellingen > Ondertiteling op de tv.
+//
+// Adressen:
+//   /                    werkt de worker? (voor de test in de app)
+//   /m3u8?u=URL&l=nl     hoofdplaylist met één ondertitelspoor in taal l
+//   /sub.m3u8?u=URL      ondertitel-playlist (WebVTT) van de omroep, segmenten via /sub.vtt
+//   /sub.vtt?u=URL       WebVTT-segment, iets lager gezet
+//   /cc.m3u8?u=URL&c=1   ondertitel-playlist die hoort bij een videokwaliteit, segmenten via /cc.vtt
+//   /cc.vtt?u=SEG&b=VORIG&d=DUUR&c=1   bijschriften (CC1 t/m CC4) uit een TS-segment als WebVTT
+
+const VERSION = 1;
+const LOW = 95; // onderkant van de tekst op 95% van de beeldhoogte (standaard ligt hij hoger)
+const MAX_CUE = 8; // langer dan 8 seconden blijft een regel niet staan
+const SCAN = 3000; // zoveel bytes per beeldje doorzoeken; de bijschriften staan vooraan
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+  'access-control-allow-headers': '*',
+};
+
+export default {
+  async fetch(req) {
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    const url = new URL(req.url);
+    const route = ROUTES[url.pathname];
+    if (url.pathname === '/') return reply(`Tony TV ondertitels werkt (versie ${VERSION}).`, 'text/plain; charset=utf-8');
+    if (!route) return reply('Niet gevonden', 'text/plain; charset=utf-8', 404);
+    const src = url.searchParams.get('u') || '';
+    if (!/^https?:\/\//i.test(src)) return reply('Geen geldig adres', 'text/plain; charset=utf-8', 400);
+    try {
+      return await route(url, req, src);
+    } catch (e) {
+      // Hoofdplaylist en ondertitel-playlist: liever de tv rechtstreeks laten kijken dan niets.
+      // Ondertitels: een leeg bestand. De omgezette bijschriften-playlist: even later opnieuw.
+      if (url.pathname.endsWith('.vtt')) return vtt(emptyVtt());
+      if (url.pathname === '/cc.m3u8') return reply('Even niet bereikbaar', 'text/plain; charset=utf-8', 503, { 'cache-control': 'no-store', 'retry-after': '2' });
+      return Response.redirect(src, 302);
+    }
+  },
+};
+
+const ROUTES = {
+  '/m3u8': master,
+  '/sub.m3u8': subList,
+  '/sub.vtt': subVtt,
+  '/cc.m3u8': ccList,
+  '/cc.vtt': ccVtt,
+};
+
+// ---------- Hulpjes ----------
+
+function reply(body, type, status = 200, extra = {}) {
+  return new Response(body, { status, headers: { ...CORS, 'content-type': type, ...extra } });
+}
+const playlist = (text) => reply(text, 'application/vnd.apple.mpegurl', 200, { 'cache-control': 'no-store' });
+const vtt = (text) => reply(text, 'text/vtt; charset=utf-8', 200, { 'cache-control': 'public, max-age=120' });
+const emptyVtt = () => 'WEBVTT\n\n';
+
+async function get(src, req, cache = 0) {
+  const res = await fetch(src, {
+    headers: { 'user-agent': req.headers.get('user-agent') || 'AppleCoreMedia/1.0', accept: '*/*' },
+    redirect: 'follow',
+    ...(cache ? { cf: { cacheTtl: cache, cacheEverything: true } } : {}),
+  });
+  if (!res.ok) throw new Error(`bron gaf ${res.status}`);
+  return res;
+}
+
+async function getText(src, req) {
+  const res = await get(src, req);
+  return { text: (await res.text()).replace(/^\uFEFF/, ''), base: res.url || src };
+}
+
+const abs = (u, base) => { try { return new URL(u, base).href; } catch { return u; } };
+const absUris = (line, base) => line.replace(/URI="([^"]*)"/g, (_, u) => `URI="${abs(u, base)}"`);
+
+function attrs(line) {
+  const out = {};
+  const re = /([A-Z0-9-]+)=("[^"]*"|[^,]*)/g;
+  const s = line.slice(line.indexOf(':') + 1);
+  let m;
+  while ((m = re.exec(s))) out[m[1]] = m[2].replace(/^"|"$/g, '');
+  return out;
+}
+
+function setAttr(line, key, value) {
+  const re = new RegExp(`([:,])${key}=("[^"]*"|[^,]*)`);
+  return re.test(line) ? line.replace(re, `$1${key}=${value}`) : `${line},${key}=${value}`;
+}
+
+const THREE = { dut: 'nl', nld: 'nl', eng: 'en', spa: 'es', ger: 'de', deu: 'de', fre: 'fr', fra: 'fr', ita: 'it', por: 'pt' };
+const langOf = (a) => { const l = (a.LANGUAGE || '').toLowerCase(); return THREE[l.slice(0, 3)] || l.slice(0, 2); };
+const NAMES = { nl: 'Nederlands', en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français' };
+const pos = (url) => Math.min(98, Math.max(60, parseInt(url.searchParams.get('p'), 10) || LOW));
+const settings = (p) => `line:${p}%,end align:center`;
+
+function link(url, path, params) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== '' && v != null) q.set(k, String(v));
+  return `${url.origin}${path}?${q}`;
+}
+
+// ---------- Hoofdplaylist ----------
+
+async function master(url, req, src) {
+  const lang = (url.searchParams.get('l') || 'en').toLowerCase().slice(0, 2);
+  const p = pos(url);
+  const { text, base } = await getText(src, req);
+  if (!text.startsWith('#EXTM3U')) return Response.redirect(src, 302);
+  const lines = text.split(/\r?\n/);
+
+  // Een losse mediaplaylist (één kwaliteit): verpak hem in een hoofdplaylist met ons spoor.
+  if (!lines.some((l) => l.startsWith('#EXT-X-STREAM-INF'))) {
+    return playlist([
+      '#EXTM3U',
+      mediaLine('tony', 'en', link(url, '/cc.m3u8', { u: base, c: 1, p })),
+      '#EXT-X-STREAM-INF:BANDWIDTH=2000000,SUBTITLES="tony",CLOSED-CAPTIONS=NONE',
+      base,
+      '',
+    ].join('\n'));
+  }
+
+  const subs = [];
+  const ccs = [];
+  const variants = [];
+  lines.forEach((l, i) => {
+    if (l.startsWith('#EXT-X-MEDIA:')) {
+      const a = attrs(l);
+      if (a.TYPE === 'SUBTITLES') subs.push({ i, a });
+      else if (a.TYPE === 'CLOSED-CAPTIONS') ccs.push({ i, a });
+    } else if (l.startsWith('#EXT-X-STREAM-INF')) {
+      const uri = lines.slice(i + 1).find((x) => x && !x.startsWith('#'));
+      if (uri) variants.push({ a: attrs(l), uri: abs(uri, base) });
+    }
+  });
+
+  // Welk spoor krijgt de tv? 1) ondertitels in de gekozen taal, 2) bijschriften in die taal,
+  // 3) Engelse ondertitels, 4) bijschriften (CC1), 5) de eerste ondertitels die er zijn.
+  const usable = subs.filter((s) => s.a.FORCED !== 'YES' && s.a.URI);
+  const byLang = (l) => usable.filter((s) => langOf(s.a) === l);
+  const ccIn = (l) => ccs.find((c) => langOf(c.a) === l);
+  let keep = null; // per groep het gekozen ondertitelspoor
+  let cc = null; // of: bijschriften omzetten, met dit kanaal en deze taal
+  if (byLang(lang).length) keep = lang;
+  else if (ccIn(lang)) cc = ccIn(lang);
+  else if (byLang('en').length) keep = 'en';
+  else if (ccs.length || !usable.length) cc = ccs.find((c) => c.a['INSTREAM-ID'] === 'CC1') || ccs[0] || { a: { LANGUAGE: 'en', 'INSTREAM-ID': 'CC1' } };
+  else keep = langOf(usable[0].a);
+
+  const chosen = new Set();
+  if (keep) {
+    const groups = new Map();
+    for (const s of usable) {
+      const g = s.a['GROUP-ID'];
+      const best = groups.get(g);
+      if (langOf(s.a) === keep && (!best || langOf(best.a) !== keep)) groups.set(g, s);
+      else if (!best) groups.set(g, s);
+    }
+    for (const s of groups.values()) chosen.add(s.i);
+  }
+
+  // Bijschriften omzetten: de laagste kwaliteit met beeld is genoeg (zelfde bijschriften, minder bytes).
+  let ccTrack = '';
+  if (cc) {
+    const video = variants.filter((v) => !v.a.CODECS || /avc|hvc|hev|vp0|av01/i.test(v.a.CODECS));
+    const pool = video.length ? video : variants;
+    const lowest = pool.reduce((a, b) => (+(b.a.BANDWIDTH || 0) < +(a.a.BANDWIDTH || 0) ? b : a), pool[0]);
+    const n = Math.max(1, Math.min(4, parseInt(String(cc.a['INSTREAM-ID'] || 'CC1').replace(/\D/g, ''), 10) || 1));
+    // Kan de worker deze kwaliteit niet ophalen (bijvoorbeeld alleen in de VS te zien)? Dan ook de
+    // beeldjes niet: de tv krijgt dan gewoon de originele playlist.
+    try { await get(lowest.uri, req); } catch { return Response.redirect(src, 302); }
+    if (lowest) ccTrack = mediaLine('tony', langOf(cc.a) || 'en', link(url, '/cc.m3u8', { u: lowest.uri, c: n, p }));
+  }
+
+  const out = [];
+  let added = false;
+  lines.forEach((l, i) => {
+    if (!l) return;
+    if (l.startsWith('#EXT-X-MEDIA:')) {
+      const a = attrs(l);
+      if (a.TYPE === 'CLOSED-CAPTIONS') return; // geen bijschriften meer naar de tv
+      if (a.TYPE === 'SUBTITLES') {
+        if (!chosen.has(i)) return;
+        let line = setAttr(setAttr(l, 'DEFAULT', 'YES'), 'AUTOSELECT', 'YES');
+        line = line.replace(/URI="([^"]*)"/, (_, u) => `URI="${link(url, '/sub.m3u8', { u: abs(u, base), p })}"`);
+        out.push(line);
+        return;
+      }
+      out.push(absUris(l, base));
+      return;
+    }
+    if (l.startsWith('#EXT-X-STREAM-INF')) {
+      if (ccTrack && !added) { out.push(ccTrack); added = true; }
+      let line = setAttr(l, 'CLOSED-CAPTIONS', 'NONE');
+      if (ccTrack) line = setAttr(line, 'SUBTITLES', '"tony"');
+      else if (!keep) line = line.replace(/,SUBTITLES="[^"]*"/, '');
+      out.push(line);
+      return;
+    }
+    if (l.startsWith('#')) { out.push(absUris(l, base)); return; }
+    out.push(abs(l, base));
+  });
+  // Het nieuwe spoor moet vóór de kwaliteiten staan die ernaar verwijzen.
+  return playlist(out.join('\n') + '\n');
+}
+
+function mediaLine(group, lang, uri) {
+  return `#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="${group}",NAME="${NAMES[lang] || lang}",LANGUAGE="${lang}",DEFAULT=YES,AUTOSELECT=YES,FORCED=NO,URI="${uri}"`;
+}
+
+// ---------- Bestaande ondertitels (WebVTT) iets lager ----------
+
+async function subList(url, req, src) {
+  const p = pos(url);
+  const { text, base } = await getText(src, req);
+  if (!text.startsWith('#EXTM3U')) return Response.redirect(src, 302);
+  const mp4 = /#EXT-X-MAP/.test(text); // ondertitels in mp4: laten zoals ze zijn
+  const out = text.split(/\r?\n/).map((l) => {
+    if (!l || l.startsWith('#')) return absUris(l, base);
+    return mp4 ? abs(l, base) : link(url, '/sub.vtt', { u: abs(l, base), p });
+  });
+  return playlist(out.join('\n'));
+}
+
+async function subVtt(url, req, src) {
+  const p = pos(url);
+  const res = await get(src, req, 60);
+  const text = (await res.text()).replace(/^\uFEFF/, '');
+  if (!text.startsWith('WEBVTT')) return vtt(text);
+  // De tijdregel van elke cue krijgt onze plaats; eigen plaatsing van de omroep vervalt.
+  const out = text.replace(/^((?:\d+:)?\d{2}:\d{2}[.,]\d{3}[ \t]+-->[ \t]+(?:\d+:)?\d{2}:\d{2}[.,]\d{3})[^\r\n]*$/gm, (_, t) => `${t} ${settings(p)}`);
+  return vtt(out);
+}
+
+// ---------- Bijschriften (CEA-608) omzetten ----------
+
+async function ccList(url, req, src) {
+  const p = pos(url);
+  const c = url.searchParams.get('c') || '1';
+  const { text, base } = await getText(src, req);
+  if (!text.startsWith('#EXTM3U')) throw new Error('geen playlist');
+  const lines = text.split(/\r?\n/);
+  const out = ['#EXTM3U', '#EXT-X-VERSION:3'];
+  const fmp4 = lines.some((l) => l.startsWith('#EXT-X-MAP'));
+  let dur = 0;
+  let prev = '';
+  let seq = 0;
+  let key = null;
+  for (const l of lines) {
+    if (l.startsWith('#EXT-X-MEDIA-SEQUENCE:')) { seq = parseInt(l.slice(22), 10) || 0; out.push(l); }
+    else if (/^#EXT-X-(TARGETDURATION|DISCONTINUITY-SEQUENCE|PLAYLIST-TYPE|PROGRAM-DATE-TIME)/.test(l) || l === '#EXT-X-ENDLIST') out.push(l);
+    else if (l === '#EXT-X-DISCONTINUITY') { out.push(l); prev = ''; }
+    else if (l.startsWith('#EXT-X-KEY')) {
+      const a = attrs(l);
+      key = a.METHOD === 'NONE' ? null : a.METHOD === 'AES-128' ? { uri: abs(a.URI, base), iv: a.IV || '' } : { bad: true };
+    } else if (l.startsWith('#EXTINF:')) { dur = parseFloat(l.slice(8)) || 0; out.push(`#EXTINF:${dur.toFixed(3)},`); }
+    else if (l && !l.startsWith('#')) {
+      const seg = abs(l, base);
+      const skip = fmp4 || key?.bad;
+      out.push(link(url, '/cc.vtt', skip ? { u: seg, x: 1 } : {
+        u: seg, b: prev, d: dur.toFixed(3), c, p,
+        k: key?.uri, iv: key ? (key.iv || '0x' + seq.toString(16).padStart(32, '0')) : '',
+        bk: key?.uri, biv: key && prev ? (key.iv || '0x' + (seq - 1).toString(16).padStart(32, '0')) : '',
+      }));
+      prev = seg;
+      seq++;
+    }
+  }
+  return playlist(out.join('\n') + '\n');
+}
+
+async function segment(src, req, key, iv) {
+  const res = await get(src, req, 60);
+  let buf = await res.arrayBuffer();
+  if (key) {
+    const raw = await (await get(key, req, 300)).arrayBuffer();
+    const k = await crypto.subtle.importKey('raw', raw, 'AES-CBC', false, ['decrypt']);
+    const hex = iv.replace(/^0x/i, '').padStart(32, '0');
+    const ivb = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) ivb[i] = parseInt(hex.substr(i * 2, 2), 16);
+    buf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv: ivb }, k, buf);
+  }
+  return new Uint8Array(buf);
+}
+
+async function ccVtt(url, req, src) {
+  if (url.searchParams.get('x')) return vtt(emptyVtt());
+  const q = url.searchParams;
+  const p = pos(url);
+  const n = Math.max(1, Math.min(4, parseInt(q.get('c'), 10) || 1));
+  const field = n <= 2 ? 0 : 1;
+  const chan = (n - 1) % 2;
+  const [cur, before] = await Promise.all([
+    segment(src, req, q.get('k'), q.get('iv') || ''),
+    q.get('b') ? segment(q.get('b'), req, q.get('bk'), q.get('biv') || '').catch(() => null) : null,
+  ]);
+  const now = extract(cur, field);
+  if (now.min == null) return vtt(emptyVtt());
+  const prev = before ? extract(before, field) : { pairs: [] };
+  const base = now.min;
+  const rel = (pts) => {
+    let d = pts - base;
+    if (d > 4294967296) d -= 8589934592;
+    else if (d < -4294967296) d += 8589934592;
+    return d / 90000;
+  };
+  // Einde van dit segment: liever een paar milliseconden te vroeg dan overlap met het volgende.
+  const end = Math.min(parseFloat(q.get('d')) || Infinity, rel(now.max) + now.frame);
+  // Alle paren op volgorde van weergave (B-beelden staan in de stream in een andere volgorde).
+  const events = [];
+  for (const list of [prev.pairs, now.pairs]) {
+    for (let i = 0; i < list.length; i += 3) events.push([rel(list[i]), list[i + 1], list[i + 2], events.length]);
+  }
+  events.sort((a, b) => a[0] - b[0] || a[3] - b[3]);
+  const changes = decode608(events, chan);
+
+  let body = `WEBVTT\nX-TIMESTAMP-MAP=MPEGTS:${base},LOCAL:00:00:00.000\n\n`;
+  for (let i = 0; i < changes.length; i++) {
+    const { t, text } = changes[i];
+    if (!text) continue;
+    let to = Math.min(i + 1 < changes.length ? changes[i + 1].t : Infinity, t + MAX_CUE, end);
+    const from = Math.max(t, 0);
+    if (to - from < 0.05) continue;
+    body += `${stamp(from)} --> ${stamp(to)} ${settings(p)}\n${escape(text)}\n\n`;
+  }
+  return vtt(body);
+}
+
+const stamp = (s) => {
+  const ms = Math.round(s * 1000);
+  const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`;
+};
+const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ---------- MPEG-TS: de bijschriften uit de video halen ----------
+// Bijschriften zitten in de SEI van elk beeldje (ATSC A/53: 'GA94', cc_data). We lezen alleen het
+// begin van elk beeldje, tot het eerste stukje echte beelddata.
+
+function extract(buf, field) {
+  const pairs = [];
+  const frames = [];
+  let min = null, max = null;
+  let off = 0;
+  while (off < 188 && off + 188 < buf.length && !(buf[off] === 0x47 && buf[off + 188] === 0x47)) off++;
+  let pmt = -1, vid = -1, hevc = false;
+  const data = new Uint8Array(SCAN);
+  let len = 0, pts = null, active = false;
+  const flush = () => {
+    if (active && pts != null) {
+      if (min == null || pts < min) min = pts;
+      if (max == null || pts > max) max = pts;
+      frames.push(pts);
+      nals(data, len, hevc, pts, field, pairs);
+    }
+    active = false; len = 0; pts = null;
+  };
+  for (let i = off; i + 188 <= buf.length; i += 188) {
+    if (buf[i] !== 0x47) continue;
+    const pusi = buf[i + 1] & 0x40;
+    const pid = ((buf[i + 1] & 0x1f) << 8) | buf[i + 2];
+    const afc = (buf[i + 3] >> 4) & 3;
+    if (!(afc & 1)) continue;
+    let p = i + 4;
+    if (afc === 3) p += 1 + buf[i + 4];
+    if (p >= i + 188) continue;
+    if (pid === 0 || (pid === pmt && vid < 0)) {
+      if (!pusi) continue;
+      p += 1 + buf[p];
+      const secLen = ((buf[p + 1] & 0x0f) << 8) | buf[p + 2];
+      const stop = Math.min(p + 3 + secLen - 4, i + 188);
+      if (pid === 0) {
+        for (let q = p + 8; q + 4 <= stop; q += 4) {
+          if (((buf[q] << 8) | buf[q + 1]) !== 0) { pmt = ((buf[q + 2] & 0x1f) << 8) | buf[q + 3]; break; }
+        }
+      } else {
+        const info = ((buf[p + 10] & 0x0f) << 8) | buf[p + 11];
+        for (let q = p + 12 + info; q + 5 <= stop;) {
+          const type = buf[q];
+          if (type === 0x1b || type === 0x24) { vid = ((buf[q + 1] & 0x1f) << 8) | buf[q + 2]; hevc = type === 0x24; break; }
+          q += 5 + (((buf[q + 3] & 0x0f) << 8) | buf[q + 4]);
+        }
+      }
+      continue;
+    }
+    if (pid !== vid) continue;
+    if (pusi) {
+      flush();
+      if (buf[p] !== 0 || buf[p + 1] !== 0 || buf[p + 2] !== 1) continue;
+      const hdr = buf[p + 8];
+      if (buf[p + 7] & 0x80) {
+        pts = (buf[p + 9] & 0x0e) * 536870912 + buf[p + 10] * 4194304 + (buf[p + 11] & 0xfe) * 16384 + buf[p + 12] * 128 + (buf[p + 13] >> 1);
+      }
+      active = true;
+      p += 9 + hdr;
+    }
+    if (!active || len >= SCAN) continue;
+    const n = Math.min(i + 188 - p, SCAN - len);
+    if (n > 0) { data.set(buf.subarray(p, p + n), len); len += n; }
+  }
+  flush();
+  frames.sort((a, b) => a - b);
+  const gaps = [];
+  for (let i = 1; i < frames.length; i++) if (frames[i] > frames[i - 1]) gaps.push(frames[i] - frames[i - 1]);
+  gaps.sort((a, b) => a - b);
+  const frame = gaps.length ? Math.min(0.1, gaps[gaps.length >> 1] / 90000) : 0.04;
+  return { pairs, min, max, frame };
+}
+
+function nals(d, len, hevc, pts, field, out) {
+  let start = -1;
+  for (let i = 0; i + 2 < len; i++) {
+    if (d[i] !== 0 || d[i + 1] !== 0 || d[i + 2] !== 1) continue;
+    if (start >= 0 && handle(d, start, i, hevc, pts, field, out)) return;
+    start = i + 3;
+    i += 2;
+  }
+  if (start >= 0) handle(d, start, len, hevc, pts, field, out);
+}
+
+// Geeft true terug zodra de beelddata begint (dan zijn we klaar met dit beeldje).
+function handle(d, s, e, hevc, pts, field, out) {
+  if (s >= e) return false;
+  const type = hevc ? (d[s] >> 1) & 0x3f : d[s] & 0x1f;
+  if (hevc ? type === 39 : type === 6) sei(unescape(d.subarray(s + (hevc ? 2 : 1), e)), pts, field, out);
+  return hevc ? type < 32 : type >= 1 && type <= 5;
+}
+
+function unescape(src) {
+  const o = new Uint8Array(src.length);
+  let n = 0, z = 0;
+  for (let i = 0; i < src.length; i++) {
+    const b = src[i];
+    if (z >= 2 && b === 3) { z = 0; continue; }
+    o[n++] = b;
+    z = b === 0 ? z + 1 : 0;
+  }
+  return o.subarray(0, n);
+}
+
+function sei(d, pts, field, out) {
+  let i = 0;
+  while (i + 1 < d.length) {
+    let type = 0, size = 0;
+    while (i < d.length && d[i] === 0xff) { type += 255; i++; }
+    if (i >= d.length) return;
+    type += d[i++];
+    while (i < d.length && d[i] === 0xff) { size += 255; i++; }
+    if (i >= d.length) return;
+    size += d[i++];
+    if (type === 4) t35(d.subarray(i, Math.min(d.length, i + size)), pts, field, out);
+    i += size;
+    if (d[i] === 0x80) return;
+  }
+}
+
+const ODD = new Uint8Array(256).map((_, b) => { let n = 0; for (let x = b; x; x >>= 1) n += x & 1; return n & 1; });
+
+function t35(d, pts, field, out) {
+  // country 0xB5 (VS), provider 0x0031 (ATSC), 'GA94', type 3 (cc_data)
+  if (d.length < 10 || d[0] !== 0xb5 || d[1] !== 0x00 || d[2] !== 0x31) return;
+  if (d[3] !== 0x47 || d[4] !== 0x41 || d[5] !== 0x39 || d[6] !== 0x34 || d[7] !== 0x03) return;
+  if (!(d[8] & 0x40)) return;
+  const count = d[8] & 0x1f;
+  for (let k = 0, j = 10; k < count && j + 3 <= d.length; k++, j += 3) {
+    if (!(d[j] & 4) || (d[j] & 3) !== field) continue;
+    const a = d[j + 1], b = d[j + 2];
+    if (!ODD[a] || !ODD[b]) continue;
+    if ((a & 0x7f) === 0 && (b & 0x7f) === 0) continue;
+    out.push(pts, a & 0x7f, b & 0x7f);
+  }
+}
+
+// ---------- CEA-608: van codes naar tekst ----------
+
+const BASIC = (() => {
+  const t = [];
+  for (let c = 0x20; c < 0x80; c++) t[c] = String.fromCharCode(c);
+  Object.assign(t, { 0x2a: 'á', 0x5c: 'é', 0x5e: 'í', 0x5f: 'ó', 0x60: 'ú', 0x7b: 'ç', 0x7c: '÷', 0x7d: 'Ñ', 0x7e: 'ñ', 0x7f: '█' });
+  return t;
+})();
+const SPECIAL = ['®', '°', '½', '¿', '™', '¢', '£', '♪', 'à', ' ', 'è', 'â', 'ê', 'î', 'ô', 'û'];
+const EXT_A = ['Á', 'É', 'Ó', 'Ú', 'Ü', 'ü', '‘', '¡', '*', '\'', '-', '©', '℠', '•', '“', '”', 'À', 'Â', 'Ç', 'È', 'Ê', 'Ë', 'ë', 'Î', 'Ï', 'ï', 'Ô', 'Ù', 'ù', 'Û', '«', '»'];
+const EXT_B = ['Ã', 'ã', 'Í', 'Ì', 'ì', 'Ò', 'ò', 'Õ', 'õ', '{', '}', '\\', '^', '_', '|', '~', 'Ä', 'ä', 'Ö', 'ö', 'ß', '¥', '¤', '|', 'Å', 'å', 'Ø', 'ø', '+', '+', '+', '+'];
+const ROWS = { 1: [1, 2], 2: [3, 4], 5: [5, 6], 6: [7, 8], 7: [9, 10], 0: [11, 11], 3: [12, 13], 4: [14, 15] };
+
+const blank = () => Array.from({ length: 16 }, () => new Array(32).fill(''));
+
+/** events: [[tijd, b1, b2], ...] op volgorde. Geeft [{ t, text }] terug: wat er vanaf t in beeld staat. */
+function decode608(events, want) {
+  let shown = blank(), hidden = blank();
+  let mode = 'pop', rollRows = 2, row = 15, col = 0, chan = -1, textMode = false;
+  let lastCtl = -1;
+  let rollDone = [], rollLine = new Array(32).fill('');
+  let last = '';
+  const changes = [];
+  const emit = (t, text) => { if (text !== last) { last = text; changes.push({ t, text }); } };
+  const target = () => (mode === 'pop' ? hidden : shown);
+  const put = (ch) => {
+    if (mode === 'roll') { if (col < 32) rollLine[col++] = ch; return; }
+    if (col < 32) target()[row][col++] = ch;
+  };
+  const back = () => {
+    if (col <= 0) return;
+    col--;
+    if (mode === 'roll') rollLine[col] = ''; else target()[row][col] = '';
+  };
+  const lineText = (cells) => cells.map((c) => c || ' ').join('').replace(/\s+/g, ' ').trim();
+  const snapshot = (mem) => layout(mem.map(lineText).filter(Boolean));
+  const rollText = () => rollDone.slice(-Math.min(2, rollRows)).join('\n');
+
+  for (const [t, b1, b2] of events) {
+    if (b1 >= 0x10 && b1 <= 0x1f) {
+      const code = (b1 << 8) | b2;
+      if (code === lastCtl) { lastCtl = -1; continue; } // codes komen dubbel
+      lastCtl = code;
+      chan = (b1 & 0x08) ? 1 : 0;
+      if (chan !== want) continue;
+      const base = b1 & 0xf7; // kanaalbit weg
+      if ((base === 0x14 || base === 0x15) && b2 >= 0x20 && b2 <= 0x2f) {
+        switch (b2) {
+          case 0x20: mode = 'pop'; textMode = false; break; // RCL
+          case 0x21: back(); break; // BS
+          case 0x24: // DER
+            if (mode === 'roll') rollLine.fill('', col); else target()[row].fill('', col);
+            break;
+          case 0x25: case 0x26: case 0x27: // RU2-4
+            if (mode !== 'roll') { shown = blank(); hidden = blank(); emit(t, ''); rollDone = []; rollLine = new Array(32).fill(''); }
+            mode = 'roll'; rollRows = b2 - 0x23; textMode = false; col = 0;
+            break;
+          case 0x29: mode = 'paint'; textMode = false; break; // RDC
+          case 0x2a: case 0x2b: textMode = true; break; // TR, RTD: teksttaken, geen bijschrift
+          case 0x2c: // EDM
+            shown = blank();
+            if (mode === 'roll') rollDone = [];
+            emit(t, '');
+            break;
+          case 0x2d: // CR
+            if (mode === 'roll') {
+              const line = lineText(rollLine);
+              if (line) rollDone.push(line);
+              if (rollDone.length > 4) rollDone.shift();
+              rollLine = new Array(32).fill('');
+              col = 0;
+              emit(t, rollText());
+            } else if (row < 15) { row++; col = 0; }
+            break;
+          case 0x2e: hidden = blank(); break; // ENM
+          case 0x2f: // EOC
+            [shown, hidden] = [hidden, shown];
+            mode = 'pop';
+            emit(t, snapshot(shown));
+            break;
+          default: break;
+        }
+        if (mode === 'paint' && b2 !== 0x2f) emit(t, snapshot(shown));
+        continue;
+      }
+      if (textMode) continue;
+      if (base === 0x17 && b2 >= 0x21 && b2 <= 0x23) { col = Math.min(31, col + (b2 - 0x20)); continue; } // tab
+      if (b2 >= 0x40) { // PAC: nieuwe regel en inspringing
+        if (mode === 'paint') emit(t, snapshot(shown));
+        const r = ROWS[b1 & 0x07][(b2 & 0x20) ? 1 : 0];
+        // Bij oprollende bijschriften telt alleen de inspringing; de regels houden we zelf bij.
+        if (mode !== 'roll') row = r;
+        col = (b2 & 0x10) ? ((b2 & 0x0e) >> 1) * 4 : 0;
+        continue;
+      }
+      if (base === 0x11 && b2 >= 0x20 && b2 <= 0x2f) { put(' '); continue; } // midden-regel: spatie
+      if (base === 0x11 && b2 >= 0x30 && b2 <= 0x3f) { put(SPECIAL[b2 - 0x30]); continue; }
+      if ((base === 0x12 || base === 0x13) && b2 >= 0x20 && b2 <= 0x3f) {
+        back();
+        put((base === 0x12 ? EXT_A : EXT_B)[b2 - 0x20]);
+        continue;
+      }
+      continue;
+    }
+    lastCtl = -1;
+    if (b1 < 0x10) continue; // XDS en opvulling
+    if (chan !== want || textMode) continue;
+    put(BASIC[b1] || '');
+    if (b2 >= 0x20) put(BASIC[b2] || '');
+  }
+  return changes;
+}
+
+// Hooguit twee regels, netjes verdeeld. Twee korte regels van de omroep blijven zoals ze zijn.
+function layout(lines) {
+  if (!lines.length) return '';
+  if (lines.length <= 2 && lines.every((l) => l.length <= 42)) return lines.join('\n');
+  const all = lines.join(' ').replace(/\s+/g, ' ').trim();
+  if (all.length <= 42) return all;
+  const mid = all.length / 2;
+  let cut = -1;
+  for (let i = 0; i < all.length; i++) if (all[i] === ' ' && (cut < 0 || Math.abs(i - mid) < Math.abs(cut - mid))) cut = i;
+  return cut < 0 ? all : `${all.slice(0, cut)}\n${all.slice(cut + 1)}`;
+}

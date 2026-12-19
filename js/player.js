@@ -51,7 +51,10 @@ export class Player extends EventTarget {
       this.#emit('airplay', { wireless });
       if (wireless && this.mode === 'buffer' && this.channel) {
         this.#teardown();
-        this.#loadNative(this.url);
+        this.#loadNative(this.#tvSrc(this.url));
+      } else if (wireless && this.mode === 'native' && this.channel && this.#tvSrc(this.url) !== this.#src) {
+        // Ondertitelserver: de tv krijgt de playlist met alleen de gekozen taal, onderin beeld.
+        this.#loadNative(this.#tvSrc(this.url));
       } else if (this.mode === 'native') { this.#ccApply(); this.#emit('captions'); }
     });
     // Volledig scherm van iOS zelf: daar is de tekst van de app niet te zien, dus Safari laat tekenen.
@@ -142,7 +145,7 @@ export class Player extends EventTarget {
     const useBuffer = !forceNative && !airplaying && this.preferBuffer && this.canBuffer;
     this.#emit('loading', { url });
     if (useBuffer) this.#loadHls(url);
-    else if (this.canNative) this.#loadNative(url);
+    else if (this.canNative) this.#loadNative(airplaying ? this.#tvSrc(url) : url);
     else if (this.canBuffer) this.#loadHls(url);
     else this.#emit('failed', { code: 'nohls' });
   }
@@ -150,6 +153,7 @@ export class Player extends EventTarget {
   #loadNative(url, startAt) {
     this.mode = 'native';
     const v = this.video;
+    this.#src = url;
     v.src = url;
     if (startAt != null) {
       v.addEventListener('loadedmetadata', () => { try { v.currentTime = startAt; } catch {} }, { once: true });
@@ -238,6 +242,7 @@ export class Player extends EventTarget {
   // Systeemspeler (Safari): de sporen van de video zelf; Safari tekent ze.
   #cc = { on: false, prefer: 'nl', tracks: [] };
   #fs = false;
+  #shown = null;
 
   #nativeTracks() {
     return [...this.video.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
@@ -256,6 +261,11 @@ export class Player extends EventTarget {
   setCaptions(on, prefer = this.#cc.prefer) {
     this.#cc.on = on;
     this.#cc.prefer = prefer;
+    // Tijdens AirPlay met ondertitelserver: een andere taal betekent een andere playlist voor de tv.
+    if (on && this.mode === 'native' && this.video.webkitCurrentPlaybackTargetIsWireless && this.channel) {
+      const want = this.#tvSrc(this.url);
+      if (want !== this.#src) { this.#loadNative(want); return { reload: true, lang: prefer }; }
+    }
     return this.#ccApply();
   }
 
@@ -287,8 +297,16 @@ export class Player extends EventTarget {
       // Normaal tekent de app de tekst (midden onderin, 1 of 2 regels): het spoor staat dan op
       // 'hidden'. Bij AirPlay en in het volledige scherm van iOS op 'showing': dan gaat het spoor
       // mee naar de tv of tekent Safari het zelf.
-      const show = !!this.video.webkitCurrentPlaybackTargetIsWireless || this.#fs;
-      for (const t of list) t.mode = t === chosen ? (show ? 'showing' : 'hidden') : 'disabled';
+      const wireless = !!this.video.webkitCurrentPlaybackTargetIsWireless;
+      const show = wireless || this.#fs;
+      if (wireless && chosen && chosen !== this.#shown) {
+        // Andere taal tijdens AirPlay: eerst alles uit en dan de nieuwe aan, zodat de tv de wissel ziet.
+        for (const t of list) t.mode = 'disabled';
+        setTimeout(() => { if (this.#cc.on && chosen.mode === 'disabled') chosen.mode = 'showing'; }, 120);
+      } else {
+        for (const t of list) t.mode = t === chosen ? (show ? 'showing' : 'hidden') : 'disabled';
+      }
+      this.#shown = wireless ? chosen : null;
       return chosen ? { label: chosen.label, lang: chosen.language } : null;
     }
     const chosen = on ? this.#pick(this.#cc.tracks, (t) => t.lang) : null;
@@ -319,8 +337,32 @@ export class Player extends EventTarget {
   }
 
   #onNativeError() {
-    if (this.mode === 'native') this.#next();
+    if (this.mode !== 'native') return;
+    // Lukt het niet via de ondertitelserver? Dan de zender rechtstreeks, zonder die server.
+    if (this.ccServer && this.#src && this.#src !== this.url && this.#src.startsWith(this.ccServer)) {
+      this.#tvFailed = this.url;
+      this.#loadNative(this.url);
+      return;
+    }
+    this.#next();
   }
+
+  // ---------- Ondertitelserver (eigen Cloudflare Worker, zie worker/ondertitels.js) ----------
+  // Bij AirPlay tekent de tv de ondertiteling zelf. Via de server krijgt de tv één spoor in de
+  // gekozen taal, onderin beeld; CEA-608-bijschriften worden daar gewone ondertitels.
+  ccServer = '';
+  #src = '';
+  #tvFailed = '';
+
+  #tvSrc(url) {
+    const s = (this.ccServer || '').replace(/\/+$/, '');
+    if (!s || !url || !this.#cc.on || this.channel?.radio || this.#tvFailed === url) return url;
+    if (!/^https?:\/\//i.test(url) || /\.(mp3|aac|m4a|ogg)(\?|$)/i.test(url)) return url;
+    return `${s}/m3u8?l=${encodeURIComponent((this.#cc.prefer || 'en').slice(0, 2))}&u=${encodeURIComponent(url)}`;
+  }
+
+  /** Gaat de tv nu via de ondertitelserver? */
+  get viaCcServer() { return !!this.ccServer && this.#src.startsWith(this.ccServer.replace(/\/+$/, '')); }
 
 
   #next() {
@@ -336,6 +378,7 @@ export class Player extends EventTarget {
   #teardown() {
     if (this.hls) { this.hls.destroy(); this.hls = null; }
     this.#cc.tracks = []; this.#cc.active = null;
+    this.#src = ''; this.#shown = null;
     const v = this.video;
     // hls.js zet op iOS (ManagedMediaSource) <source>-elementen en
     // disableRemotePlayback; ruim dat op zodat AirPlay weer kan.

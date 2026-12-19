@@ -33,6 +33,13 @@ const state = {
 const video = $('video');
 const player = new Player(video);
 player.preferBuffer = store.get('timeshift', true);
+// Ondertitelserver voor AirPlay: een eigen, gratis Cloudflare Worker (worker/ondertitels.js).
+// Vul hier een vast adres in om hem voor iedereen aan te zetten; anders via Instellingen.
+const CC_SERVER = '';
+const ccServer = () => (store.get('ccServer', '') || CC_SERVER).trim().replace(/\/+$/, '');
+player.ccServer = ccServer();
+// De tv kijkt zelf via een VPN (bijvoorbeeld Windscribe op Google TV): AirPlay en casten dan direct.
+const tvHasVpn = () => store.get('tvVpn', false);
 let castApi = null;
 
 // ---------- Zenderdata ----------
@@ -498,6 +505,8 @@ function renderGuide(c) {
 function renderSettings() {
   $('opt-timeshift').checked = player.preferBuffer;
   $('opt-m3u').value = store.get('m3u', '');
+  $('opt-ccserver').value = store.get('ccServer', '') || CC_SERVER;
+  $('opt-tvvpn').checked = tvHasVpn();
   document.querySelectorAll('#opt-lang [data-lang]').forEach((b) => {
     b.classList.toggle('primary', b.dataset.lang === getLang());
     b.setAttribute('aria-pressed', String(b.dataset.lang === getLang()));
@@ -589,6 +598,7 @@ function vpnTvSheet(kind) {
   const ios = kind === 'ios';
   const via = `${flagOf(vpnWhere())} ${inCountry(vpnWhere())}`;
   const needs = !!(c?.geo && c.geo !== homeCountry());
+  const land = inCountry(c?.geo && c.geo !== homeCountry() ? c.geo : vpnWhere());
   const mirror = ios
     ? L('Veeg rechtsboven omlaag voor het Bedieningspaneel, tik op <b>Scherm synchroniseren</b> en kies je tv.', 'Swipe down from the top right for Control Center, tap <b>Screen Mirroring</b> and choose your TV.')
     : SAMSUNG_PHONE
@@ -596,26 +606,38 @@ function vpnTvSheet(kind) {
       : L('Veeg vanaf de bovenkant omlaag, tik op <b>Scherm casten</b> en kies je tv.', 'Swipe down from the top, tap <b>Screen cast</b> and choose your TV.');
   sheetHead(L('Op tv kijken met VPN', 'Watch on TV with VPN'), L(`Je VPN staat aan: ${via}`, `Your VPN is on: ${via}`));
   const body = $('cast-body');
-  body.innerHTML = `<p class="install-lead">${L('Je tv haalt een zender zelf op en kijkt dan niet via je VPN. Spiegel daarom je scherm: je telefoon speelt de zender via de VPN en de tv toont het beeld.', 'Your TV fetches a channel by itself and then does not use your VPN. So mirror your screen: your phone plays the channel through the VPN and the TV shows the picture.')}</p>
+  body.innerHTML = `<p class="install-lead">${ios
+    ? L('Met AirPlay haalt je tv de zender zelf op, buiten de VPN van je telefoon om. Geef je tv daarom zelf een VPN; dan werkt AirPlay gewoon, in volle kwaliteit.', 'With AirPlay your TV fetches the channel itself, outside your phone\'s VPN. So give your TV its own VPN; then AirPlay just works, in full quality.')
+    : L('Bij casten haalt je tv de zender zelf op, buiten de VPN van je telefoon om. Geef je tv daarom zelf een VPN; dan werkt casten gewoon, in volle kwaliteit.', 'When casting, your TV fetches the channel itself, outside your phone\'s VPN. So give your TV its own VPN; then casting just works, in full quality.')}</p>
+    <h3 class="tv-h">${L('1. VPN op je tv (beste beeld)', '1. VPN on your TV (best picture)')}</h3>
     <ol class="install-steps tv-steps">
-      ${ios ? '' : `<li><span>${L('Eenmalig: zet in Windscribe bij Voorkeuren <b>LAN-verkeer toestaan</b> (Allow LAN traffic) aan, anders vindt je telefoon de tv niet.', 'Once: in Windscribe preferences, switch on <b>Allow LAN traffic</b>, otherwise your phone cannot find the TV.')}</span></li>`}
+      <li><span>${L('Op de tv: open <b>Google Play</b>, zoek <b>Windscribe</b> en installeer de app (gratis).', 'On the TV: open <b>Google Play</b>, search for <b>Windscribe</b> and install the app (free).')}</span></li>
+      <li><span>${L('Open Windscribe op de tv en log in met je gratis account; de tv toont een code die je met je telefoon invult.', 'Open Windscribe on the TV and log in with your free account; the TV shows a code you enter with your phone.')}</span></li>
+      <li><span>${L(`Kies <b>${land}</b> en verbind. Zet bij Preferences <b>Allow LAN traffic</b> aan, zodat je telefoon de tv blijft vinden.`, `Choose <b>${land}</b> and connect. In Preferences switch on <b>Allow LAN traffic</b>, so your phone keeps finding the TV.`)}</span></li>
+    </ol>
+    ${c && !c.external ? `<button class="pill primary sheet-btn" data-tvvpn>${ios ? L('Mijn tv heeft VPN: AirPlay', 'My TV has VPN: AirPlay') : L('Mijn tv heeft VPN: casten', 'My TV has VPN: cast')}</button>` : ''}
+    <p class="install-note">${L('Werkt op Google TV en Android TV, zoals Sony en Philips. Tony TV onthoudt het; daarna gaat het meteen. Gratis is 10 GB per maand: een paar uur tv in HD.', 'Works on Google TV and Android TV, such as Sony and Philips. Tony TV remembers this; after that it goes straight away. Free is 10 GB a month: a few hours of TV in HD.')}</p>
+    <h3 class="tv-h">${L('2. Of spiegel je scherm', '2. Or mirror your screen')}</h3>
+    <ol class="install-steps tv-steps">
+      ${ios ? '' : `<li><span>${L('Eenmalig: zet in Windscribe op je telefoon bij Voorkeuren <b>LAN-verkeer toestaan</b> (Allow LAN traffic) aan.', 'Once: in Windscribe on your phone, switch on <b>Allow LAN traffic</b> in preferences.')}</span></li>`}
       <li><span>${mirror}</span></li>
       <li><span>${L('Tik hieronder op <b>Volledig scherm</b> en draai je telefoon.', 'Tap <b>Full screen</b> below and turn your phone sideways.')}</span></li>
     </ol>
-    ${c && !c.external ? `<button class="pill primary sheet-btn" data-mirror>${L('Volledig scherm', 'Full screen')}</button>` : ''}
-    <p class="install-note">${needs
-      ? L(`${esc(c.name)} speelt alleen via de VPN, dus hier werkt alleen spiegelen.`, `${esc(c.name)} only plays through the VPN, so only mirroring works here.`)
-      : L('Speelt de zender ook zonder VPN? Dan kan de tv hem zelf ophalen, in betere kwaliteit.', 'Does the channel also play without VPN? Then the TV can fetch it itself, in better quality.')}</p>
-    ${needs ? '' : `<button class="pill sheet-btn" data-direct>${ios ? L('AirPlay zonder VPN', 'AirPlay without VPN') : L('Casten zonder VPN', 'Cast without VPN')}</button>`}`;
+    ${c && !c.external ? `<button class="pill sheet-btn" data-mirror>${L('Volledig scherm', 'Full screen')}</button>` : ''}
+    ${needs ? '' : `<p class="install-note">${L('Speelt de zender ook zonder VPN? Dan kan de tv hem ook zonder VPN ophalen.', 'Does the channel also play without VPN? Then the TV can also fetch it without VPN.')}</p>
+    <button class="pill sheet-btn" data-direct>${ios ? L('AirPlay zonder VPN', 'AirPlay without VPN') : L('Casten zonder VPN', 'Cast without VPN')}</button>`}`;
+  const direct = () => { $('cast-sheet').hidden = true; if (ios) player.airplay(); else startCast(); };
+  body.querySelector('[data-tvvpn]')?.addEventListener('click', () => {
+    store.set('tvVpn', true);
+    toast(L('Onthouden: je tv kijkt via zijn eigen VPN. Uitzetten kan bij Instellingen.', 'Remembered: your TV uses its own VPN. Switch off in Settings.'));
+    direct();
+  });
   body.querySelector('[data-mirror]')?.addEventListener('click', () => {
     player.setMirrorOnly(true);
     $('cast-sheet').hidden = true;
     tvMode(true);
   });
-  body.querySelector('[data-direct]')?.addEventListener('click', () => {
-    $('cast-sheet').hidden = true;
-    if (ios) player.airplay(); else startCast();
-  });
+  body.querySelector('[data-direct]')?.addEventListener('click', direct);
   $('cast-sheet').hidden = false;
 }
 
@@ -736,7 +758,7 @@ function setupCasting() {
     // Tijdens casten: de castbalk (weer) tonen, met Pauze en Stop.
     if (castApi.connected || player.remoteConnected) { castBarHidden = false; renderCast(); return; }
     // VPN aan op de telefoon: de tv kijkt niet via de VPN, dus eerst de keuze spiegelen of direct.
-    if (ANDROID && vpnActive()) { vpnTvSheet('android'); return; }
+    if (ANDROID && vpnActive() && !tvHasVpn()) { vpnTvSheet('android'); return; }
     startCast();
   };
   startCast = async () => {
@@ -844,7 +866,9 @@ function setupAirplayPreview() {
     const t = [...local.textTracks].find((x) => x.mode === 'hidden');
     return t ? tidyCaptions([...(t.activeCues || [])].sort((a, b) => a.startTime - b.startTime).map((c) => c.text)) : '';
   };
-  return { sync, cc, text, active: () => !!src };
+  const tracks = () => [...local.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles')
+    .map((t) => ({ label: t.label, lang: (t.language || '').toLowerCase() }));
+  return { sync, cc, text, tracks, active: () => !!src };
 }
 let airplayPreview = null;
 
@@ -1042,25 +1066,32 @@ function setupCaptions() {
     store.set('cc', on);
     updateCc();
     paint();
-    const got = player.captionLang;
+    const got = t?.reload ? lang : player.captionLang;
     const name = NAMES[got] || (t?.label && !/^(cc\d|captions?|subtitles?|unknown)$/i.test(t.label) ? t.label : '');
     let msg = on ? L(`Ondertiteling aan${name ? ` (${name})` : ''}`, `Subtitles on${name ? ` (${name})` : ''}`) : L('Ondertiteling uit', 'Subtitles off');
     if (on && got && !got.startsWith(lang)) msg = L(`Deze zender heeft geen ${NAMES[lang] || lang}; je ziet ${name || 'de beschikbare taal'}.`, `This channel has no ${NAMES[lang] || lang}; showing ${name || 'the available language'}.`);
-    if (on && video.webkitCurrentPlaybackTargetIsWireless) msg += L('. Gaat mee naar je tv via AirPlay.', '. Sent to your TV over AirPlay.');
+    if (on && t?.reload) msg += L('. Je tv laadt de zender even opnieuw met deze taal.', '. Your TV briefly reloads the channel with this language.');
+    else if (on && video.webkitCurrentPlaybackTargetIsWireless) msg += L('. Gaat mee naar je tv via AirPlay.', '. Sent to your TV over AirPlay.');
     toast(msg);
     showOsd();
   };
   $('btn-cc').onclick = (e) => {
     e.stopPropagation();
     if (!menu.hidden) { menu.hidden = true; return; }
-    const have = new Set(player.captionTracks().map((t) => (t.lang || '').slice(0, 2)));
+    // Tijdens AirPlay speelt de tweede speler de originele stream: die kent alle talen.
+    const tracks = airplayPreview?.active() ? airplayPreview.tracks() : player.captionTracks();
+    const have = new Set(tracks.map((t) => (t.lang || '').slice(0, 2)));
     const cur = player.captionLang;
     const langs = ['nl', 'en', ...[...have].filter((l) => l && l !== 'nl' && l !== 'en')];
     const opt = (val, label, sub, ok = true) => `<button class="cc-opt${(val === 'off' ? cur === null : cur !== null && (cur || '').startsWith(val)) ? ' on' : ''}" data-cc="${val}"${ok ? '' : ' disabled'}>${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
     menu.innerHTML = opt('off', L('Uit', 'Off'))
       + langs.map((l) => opt(l, NAMES[l] || l, have.has(l) ? '' : L('niet bij deze zender', 'not on this channel'), have.has(l))).join('')
       + (have.has('') && !langs.some((l) => have.has(l)) ? opt('und', L('Ondertiteling', 'Subtitles'), L('taal onbekend', 'language unknown')) : '');
-    if (video.webkitCurrentPlaybackTargetIsWireless) menu.innerHTML += `<p class="cc-tip">${L('Gaat mee via AirPlay. Niet te zien op je tv? Zet op de tv bij de AirPlay-instellingen <b>Ondertiteling en bijschriften</b> aan.', 'Sent over AirPlay. Not visible on your TV? On the TV, switch on <b>Subtitles and Captioning</b> in the AirPlay settings.')}</p>`;
+    if (video.webkitCurrentPlaybackTargetIsWireless) {
+      menu.innerHTML += `<p class="cc-tip">${player.ccServer
+        ? L('Je tv krijgt alleen de gekozen taal, onderin beeld. Niet te zien? Zet op de tv bij de AirPlay-instellingen <b>Ondertiteling en bijschriften</b> aan.', 'Your TV only gets the chosen language, at the bottom. Not visible? On the TV, switch on <b>Subtitles and Captioning</b> in the AirPlay settings.')
+        : L('Kiest je tv toch een andere taal of staat de tekst te hoog? Zet bij Instellingen de <b>ondertitelserver</b> aan.', 'Does your TV pick another language or show the text too high? Switch on the <b>subtitle server</b> in Settings.')}</p>`;
+    }
     menu.querySelectorAll('[data-cc]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); choose(b.dataset.cc); }));
     menu.hidden = false;
     showOsd();
@@ -1195,7 +1226,7 @@ function bind() {
     $('btn-airplay').hidden = false;
     $('btn-airplay').onclick = () => {
       // VPN aan: de tv haalt de zender zelf op, buiten de VPN om. Dan eerst de keuze spiegelen of direct.
-      if (vpnActive() && !video.webkitCurrentPlaybackTargetIsWireless) { vpnTvSheet('ios'); return; }
+      if (vpnActive() && !tvHasVpn() && !video.webkitCurrentPlaybackTargetIsWireless) { vpnTvSheet('ios'); return; }
       player.airplay();
     };
   }
@@ -1265,6 +1296,42 @@ function bind() {
   };
 
   document.querySelectorAll('#opt-lang [data-lang]').forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+
+  $('opt-tvvpn').onchange = (e) => {
+    store.set('tvVpn', e.target.checked);
+    toast(e.target.checked
+      ? L('AirPlay en casten gaan nu direct: je tv kijkt via zijn eigen VPN.', 'AirPlay and casting now go straight: your TV uses its own VPN.')
+      : L('Uit: met VPN op je telefoon vraagt Tony TV weer hoe je op tv wilt kijken.', 'Off: with VPN on your phone, Tony TV asks again how to watch on TV.'));
+  };
+  $('btn-save-ccserver').onclick = async () => {
+    let v = $('opt-ccserver').value.trim().replace(/\/+$/, '');
+    if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
+    if (v && !/^https:\/\//i.test(v)) { toast(L('Gebruik een https-adres.', 'Use an https address.')); return; }
+    if (v) {
+      const ok = await fetch(v + '/', { cache: 'no-store' }).then((r) => r.text()).then((t) => /Tony TV/.test(t)).catch(() => false);
+      if (!ok) { toast(L('Dit adres antwoordt niet als ondertitelserver. Controleer het adres en of je op Deploy hebt getikt.', 'This address does not answer as a subtitle server. Check the address and that you tapped Deploy.')); return; }
+    }
+    store.set('ccServer', v);
+    player.ccServer = ccServer();
+    $('opt-ccserver').value = v || CC_SERVER;
+    toast(player.ccServer
+      ? L('Ondertitelserver werkt. Bij AirPlay krijgt je tv nu de gekozen taal, onderin beeld.', 'Subtitle server works. With AirPlay your TV now gets the chosen language, at the bottom.')
+      : L('Ondertitelserver uit.', 'Subtitle server off.'));
+  };
+  $('btn-copy-worker').onclick = async () => {
+    // Safari wil het kopiëren direct bij de tik; het bestand komt daarna binnen.
+    const code = fetch('worker/ondertitels.js', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(); return r.text(); });
+    try {
+      if (window.ClipboardItem && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': code.then((t) => new Blob([t], { type: 'text/plain' })) })]);
+      } else {
+        await navigator.clipboard.writeText(await code);
+      }
+      toast(L('Code gekopieerd. Plak hem in Cloudflare bij Edit code en tik op Deploy.', 'Code copied. Paste it in Cloudflare at Edit code and tap Deploy.'));
+    } catch {
+      window.open('worker/ondertitels.js', '_blank');
+    }
+  };
 
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;

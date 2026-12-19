@@ -664,3 +664,9 @@ body.tv-mode .cc-layer span { font-size: clamp(18px, 3.4vw, 38px); }
 /* VPN-scherm: verkeerd land na de opdracht */
 .vpn-fix { margin: 0 0 14px; padding: 12px; border-radius: 12px; background: rgba(255,159,28,.1); border: 1px solid rgba(255,159,28,.35); }
 .vpn-fix p { margin: 0 0 4px; font-size: 13px; line-height: 1.45; }
+
+/* Instellingen: stappen voor de ondertitelserver; koppen in het VPN-tv-blad */
+.set-steps { margin: 4px 0 2px; padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.set-steps li { margin: 2px 0; }
+#btn-copy-worker { align-self: flex-start; }
+.tv-h { font-size: 14px; margin: 14px 0 6px; }

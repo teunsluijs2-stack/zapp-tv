@@ -39,14 +39,14 @@ let castApi = null;
 
 // Lijsten in rustige hoofdgroepen; een groep met meer lijsten toont daaronder subcategorieën.
 const GROUPS = () => [
-  { id: 'discover', icon: '✨', label: L('Ontdek', 'Discover'), lists: ['free', 'odd', 'chill', 'comedy', 'adultswim', 'reality', 'games'] },
+  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'odd', 'chill', 'comedy', 'adultswim', 'reality', 'games'] },
   { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['blue', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home'] },
   { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies', 'oneshow', 'series', 'm_action', 'm_romance', 'm_classic', 'm_family'] },
   { id: 'kids', icon: '🧸', label: 'Kids', lists: ['kids', 'k_small', 'k_toons', 'k_anime'] },
   { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sport', 'sp_foot', 'sp_fight', 'sp_action', 'sp_odd'] },
   { id: 'music', icon: '🎵', label: L('Muziek', 'Music'), lists: ['music', 'mu_live', 'mu_radio', 'mu_pop', 'mu_dance', 'mu_retro', 'mu_urban', 'mu_rock', 'mu_jazz', 'mu_calm', 'mu_latin'] },
   { id: 'news', icon: '📰', label: L('Nieuws', 'News'), lists: ['news', 'nw_eu', 'nw_am', 'nw_asia', 'nw_mea', 'nw_biz', 'nw_weather'] },
-  { id: 'world', icon: '🌍', label: L('Landen', 'Countries'), lists: ['top', 'nl', 'de', 'be', 'es', 'uk', 'us', 'ca', 'in', 'af', 'me'] },
+  { id: 'world', icon: '🌍', label: L('Landen', 'World'), lists: ['top', 'nl', 'de', 'be', 'es', 'uk', 'us', 'ca', 'in', 'af', 'me'] },
   ...(state.lineups.own?.length ? [{ id: 'own', icon: '★', label: L('Eigen', 'Own'), lists: ['own'] }] : []),
 ].map((g) => ({ ...g, lists: g.lists.filter(listReady) }));
 
@@ -185,7 +185,7 @@ function renderTabs() {
     ? `<div class="subtabs">${tabs().filter((t) => t.group === current.id).map((t) => `<button class="tab${t.code === state.country ? ' active' : ''}" data-code="${t.code}" role="tab" aria-selected="${t.code === state.country}">${t.label}</button>`).join('')}</div>`
     : '';
   const n = GROUPS().length;
-  nav.innerHTML = `<div class="groups${n > 6 ? ' two-rows' : ''}" style="--n:${n};--cols:${Math.ceil(n / 2)}">${groups}</div>${subs}`;
+  nav.innerHTML = `<div class="groups" style="--n:${n}">${groups}</div>${subs}`;
   nav.querySelectorAll('.group').forEach((b) => (b.onclick = () => {
     const g = GROUPS().find((x) => x.id === b.dataset.group);
     if (g.id === current.id && g.lists.length > 1) return;

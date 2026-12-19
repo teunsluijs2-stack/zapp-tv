@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-19T20:18:53.817Z",
+ "checkedAt": "2026-12-19T20:32:56.398Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://123tv-mx1.flex-cdn.net/index.m3u8",
@@ -21,7 +21,6 @@ export default {
   "https://bel-live-hls.akamaized.net/hls/live/2038650/BEL-Live-HLS/master.m3u8",
   "https://cafetradehls.wns.live/hls/stream.m3u8",
   "https://chardikalagurbanitv.gigabitcdn.net/in-chardikala/chardikala-timetv/playlist.m3u8",
-  "https://chardikalatimestv.gigabitcdn.net/in-chardikala/chardikala-gurbani-tv/playlist.m3u8",
   "https://contact-live-hls.akamaized.net/hls/live/2038650/CONTACT-Live-HLS/master.m3u8",
   "https://d1a8aq6t30gkqj.cloudfront.net/v1/amc_overtime_1/samsungheadend_us/latest/main/hls/playlist_hd.m3u8",
   "https://d28efmnqar6ea8.cloudfront.net/playlist.m3u8",
@@ -30,6 +29,7 @@ export default {
   "https://dai.google.com/linear/hls/pa/event/jeTDC610T-OSPdiWhcl0Pg/stream/67b84198-17c3-4469-9294-92447e1ef8bf:CHS/variant/8abba06fc58700dc51d38101ab44d8fd/bandwidth/2121077.m3u8",
   "https://df1aa472ff5b4780a8d91fe319778b4d.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenTVShows-1/playlist.m3u8",
   "https://dgwfm675921lp.cloudfront.net/playlist.m3u8",
+  "https://di-yx2saj20.vo.lswcdn.net/sportitalia/smil:sisolocalcio.smil/playlist.m3u8",
   "https://docurama-plex-ingest.cinedigm.com/playlist.m3u8",
   "https://dpg-eventstreams.akamaized.net/hlnlivesrt-xmr/streamx/hlnlivesrt_720p.m3u8",
   "https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8",
@@ -105,7 +105,6 @@ export default {
   "https://lds-timeline-plex.amagi.tv/playlist.m3u8",
   "https://lds-timeline-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-wonder-rakuten.amagi.tv/playlist.m3u8",
-  "https://lightning-now80s-samsungnz.amagi.tv/playlist720p.m3u8",
   "https://lightningnow70-samsungau.amagi.tv/playlist.m3u8",
   "https://live-gbnews-ssai-test.simplestreamcdn.com/v1/master/82267e84b9e5053b3fd0ade12cb1a146df74169a/gbnews-live-TEST/index.m3u8",
   "https://live-gbnews.simplestreamcdn.com/live5/gbnews/bitrate1.isml/manifest.m3u8",

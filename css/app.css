@@ -670,3 +670,7 @@ body.tv-mode .cc-layer span { font-size: clamp(18px, 3.4vw, 38px); }
 .set-steps li { margin: 2px 0; }
 #btn-copy-worker { align-self: flex-start; }
 .tv-h { font-size: 14px; margin: 14px 0 6px; }
+
+/* CC-menu: zweeft over de pagina (niet afgesneden door de speler), past op elk scherm */
+.cc-menu.float { position: fixed; z-index: 60; max-width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; }
+.cc-opt { line-height: 1.3; }

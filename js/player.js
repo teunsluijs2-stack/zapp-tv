@@ -363,6 +363,7 @@ export class Player extends EventTarget {
   // Bij AirPlay tekent de tv de ondertiteling zelf. Via de server krijgt de tv één spoor in de
   // gekozen taal, onderin beeld; CEA-608-bijschriften worden daar gewone ondertitels.
   ccServer = '';
+  tvChoice = null;
   #src = '';
   #tvFailed = '';
 
@@ -370,9 +371,9 @@ export class Player extends EventTarget {
     const s = (this.ccServer || '').replace(/\/+$/, '');
     if (!s || !url || !this.#cc.on || this.channel?.radio || this.#tvFailed === url) return url;
     if (!/^https?:\/\//i.test(url) || /\.(mp3|aac|m4a|ogg)(\?|$)/i.test(url)) return url;
-    const l = (this.#cc.prefer || 'en').slice(0, 2);
-    // Nederlands: heeft de zender het niet, dan vertaalt de server de Engelse ondertiteling.
-    return `${s}/m3u8?l=${encodeURIComponent(l)}${l === 'nl' ? '&t=1' : ''}&u=${encodeURIComponent(url)}`;
+    // tvChoice (van de app): taal en of de server vertaalt (t=1 altijd, t=a als de zender de taal niet heeft).
+    const c = this.tvChoice || { lang: (this.#cc.prefer || 'en').slice(0, 2), t: '' };
+    return `${s}/m3u8?l=${encodeURIComponent(c.lang)}${c.t ? `&t=${c.t}` : ''}&u=${encodeURIComponent(url)}`;
   }
 
   /** Gaat de tv nu via de ondertitelserver? */

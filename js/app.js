@@ -852,7 +852,7 @@ function setupAirplayPreview() {
   let src = '';
   const cc = () => {
     const list = [...local.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
-    const lang = ccLang();
+    const lang = ccSource();
     list.sort((a, b) => (a.kind === 'subtitles' ? 0 : 1) - (b.kind === 'subtitles' ? 0 : 1));
     const pick = player.captionsOn ? (list.find((t) => (t.language || '').toLowerCase().startsWith(lang)) || list.find((t) => (t.language || '').toLowerCase().startsWith('en')) || list[0]) : null;
     for (const t of list) t.mode = t === pick ? 'hidden' : 'disabled';
@@ -1053,43 +1053,87 @@ function updateCc() {
   if ($('cc-layer').hidden) $('cc-layer').firstElementChild.textContent = '';
 }
 
-// Gekozen ondertiteltaal: eigen keuze in het CC-menu, anders de taal van de app.
-const ccLang = () => store.get('ccLang', '') || getLang();
+// ---------- Ondertiteling: keuze ----------
+// Keuze in het CC-menu: 'en' of 'nl' (geleverd door de zender), 'en-t' of 'nl-t' (automatisch
+// vertaald door Tony TV), of een andere taal van de zender. Zonder keuze: de taal van de app.
+// 'nl' en 'en' vallen terug op de vertaling als de zender die taal niet heeft.
+const ccPref = () => store.get('ccLang', '') || getLang();
+const ccLang = () => ccPref().slice(0, 2);
+const CC_NAMES = { nl: 'Nederlands', en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français' };
 let paintCc = () => {};
 
-// ---------- Vertalen naar het Nederlands (via de ondertitelserver) ----------
-// Heeft een zender geen Nederlandse ondertiteling, dan vertaalt de server de Engelse. Op de tv
-// gebeurt dat in de playlist (AirPlay); op de telefoon vertaalt de app de regels hier, alvast
-// een halve minuut vooruit, zodat de vertaling klaarstaat als de regel in beeld komt.
+// Sporen van de zender zoals die zelf ze levert (tijdens AirPlay: de tweede speler, met de originele stream).
+const ccTracks = () => (airplayPreview?.active() ? airplayPreview.tracks() : player.captionTracks());
+const haveLangs = () => new Set(ccTracks().map((t) => (t.lang || '').slice(0, 2)));
+// Vertalen naar taal l kan als de server werkt en er een spoor in een andere taal is.
+const canTr = (l) => !!player.ccServer && ccTracks().some((t) => !(t.lang || '').startsWith(l));
+function ccChoice() {
+  const pref = ccPref();
+  const lang = pref.slice(0, 2);
+  const wantTr = pref.endsWith('-t');
+  if (wantTr && canTr(lang)) return { lang, tr: true };
+  if (haveLangs().has(lang)) return { lang, tr: false };
+  if ((lang === 'nl' || lang === 'en') && canTr(lang)) return { lang, tr: true };
+  return { lang, tr: false };
+}
+// Welk spoor van de zender toont de telefoon? Bij vertalen: de bron (voor Nederlands bij voorkeur Engels).
+function ccSource() {
+  const c = ccChoice();
+  if (!c.tr) return c.lang;
+  const have = haveLangs();
+  return [c.lang === 'en' ? 'nl' : 'en'].find((l) => have.has(l)) || [...have].find((l) => l && l !== c.lang) || 'en';
+}
+function applyCc() {
+  const pref = ccPref();
+  const lang = pref.slice(0, 2);
+  // Voor de tv (AirPlay via de ondertitelserver): t=1 altijd vertalen, t=a alleen als de zender de taal niet heeft.
+  player.tvChoice = { lang, t: lang === 'nl' || lang === 'en' ? (pref.endsWith('-t') ? '1' : 'a') : '' };
+  const r = player.setCaptions(store.get('cc', false), ccSource());
+  airplayPreview?.cc();
+  return r;
+}
+
+// ---------- Vertalen (via de ondertitelserver) ----------
+// Op de tv gebeurt dat in de playlist (AirPlay); op de telefoon vertaalt de app de regels hier,
+// alvast een halve minuut vooruit, zodat de vertaling klaarstaat als de regel in beeld komt.
 const cleanCue = (t) => String(t || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-const tr = { done: new Map(), queue: new Set(), busy: false, until: 0, warned: false };
+const tr = { done: new Map(), queue: new Map(), busy: false, until: 0, warned: false };
 // Welke taal heeft de tekst die de telefoon nu toont? (tijdens AirPlay: de tweede speler)
 const shownLang = () => (airplayPreview?.active() ? airplayPreview.lang() : player.captionLang);
 function translating() {
+  const c = ccChoice();
   const l = shownLang();
-  return player.captionsOn && ccLang() === 'nl' && !!player.ccServer && l != null && !l.startsWith('nl');
+  return player.captionsOn && c.tr && !!player.ccServer && l != null && !l.startsWith(c.lang);
+}
+const trKey = (to, k) => `${to}|${k}`;
+function trWant(k) {
+  const to = ccChoice().lang;
+  const from = (shownLang() || 'en').slice(0, 2) || 'en';
+  if (!tr.done.has(trKey(to, k))) tr.queue.set(trKey(to, k), { k, to, from });
 }
 function trText(t) {
   const k = cleanCue(t);
   if (!k) return t;
-  const v = tr.done.get(k);
+  const v = tr.done.get(trKey(ccChoice().lang, k));
   if (v != null) return v;
-  if (Date.now() >= tr.until) { tr.queue.add(k); trFlush(); }
+  if (Date.now() >= tr.until) { trWant(k); trFlush(); }
   return t;
 }
 async function trFlush() {
   if (tr.busy || !tr.queue.size || !player.ccServer) return;
   tr.busy = true;
-  const q = [...tr.queue].slice(0, 30);
-  q.forEach((k) => tr.queue.delete(k));
+  const first = tr.queue.values().next().value;
+  const batch = [...tr.queue.entries()].filter(([, x]) => x.to === first.to && x.from === first.from).slice(0, 30);
+  batch.forEach(([key]) => tr.queue.delete(key));
+  const q = batch.map(([, x]) => x.k);
   try {
-    const r = await fetch(`${player.ccServer}/vertaal`, { method: 'POST', body: JSON.stringify({ q, s: (shownLang() || 'en').slice(0, 2) || 'en' }), headers: { 'content-type': 'text/plain' } });
+    const r = await fetch(`${player.ccServer}/vertaal`, { method: 'POST', body: JSON.stringify({ q, s: first.from, d: first.to }), headers: { 'content-type': 'text/plain' } });
     const { t = [], ok } = await r.json();
-    q.forEach((k, i) => { if (t[i] && t[i] !== k) tr.done.set(k, t[i]); });
-    if (tr.done.size > 3000) tr.done.delete(tr.done.keys().next().value);
-    if (!ok && !q.some((k) => tr.done.has(k))) {
+    q.forEach((k, i) => { if (t[i] && t[i] !== k) tr.done.set(trKey(first.to, k), t[i]); });
+    while (tr.done.size > 3000) tr.done.delete(tr.done.keys().next().value);
+    if (!ok && !q.some((k) => tr.done.has(trKey(first.to, k)))) {
       tr.until = Date.now() + 10 * 60e3;
-      if (!tr.warned) { tr.warned = true; toast(L('Vertalen lukt nu niet (de gratis hoeveelheid van vandaag is misschien op). Je ziet de Engelse ondertiteling.', 'Translating is not possible now (today\'s free amount may be used up). You see the English subtitles.')); }
+      if (!tr.warned) { tr.warned = true; toast(L('Vertalen lukt nu niet (de gratis hoeveelheid van vandaag is misschien op). Je ziet de ondertiteling van de zender.', 'Translating is not possible now (today\'s free amount may be used up). You see the channel\'s subtitles.')); }
     }
   } catch {
     tr.until = Date.now() + 60e3;
@@ -1102,13 +1146,13 @@ async function trFlush() {
 setInterval(() => {
   if (!translating() || Date.now() < tr.until || document.hidden) return;
   const next = airplayPreview?.active() ? airplayPreview.upcoming() : player.upcomingCaptions(30);
-  for (const t of next) { const k = cleanCue(t); if (k && !tr.done.has(k)) tr.queue.add(k); }
+  for (const t of next) { const k = cleanCue(t); if (k) trWant(k); }
   trFlush();
 }, 2000);
 
 function setupCaptions() {
-  // Eenmaal aangezet blijft ondertiteling aan, ook bij andere zenders; taal volgt de app.
-  player.setCaptions(store.get('cc', false), ccLang());
+  // Eenmaal aangezet blijft ondertiteling aan, ook bij andere zenders, met dezelfde keuze.
+  applyCc();
   const layer = $('cc-layer').firstElementChild;
   // Tijdens AirPlay toont de telefoon de tweede speler; de tekst komt dan uit die speler.
   const paint = () => {
@@ -1120,58 +1164,80 @@ function setupCaptions() {
   paintCc = paint;
   video.addEventListener('timeupdate', paint);
   video.addEventListener('seeked', paint);
-  player.addEventListener('captions', updateCc);
+  // Nieuwe sporen (andere zender, of de stream meldt ze later): de keuze opnieuw toepassen.
+  player.addEventListener('captions', () => { applyCc(); updateCc(); });
   player.addEventListener('mode', updateCc);
-  onLangChange(() => { if (!store.get('ccLang', '')) player.setCaptions(player.captionsOn, ccLang()); updateCc(); });
-  // CC: een klein menu met Uit, Nederlands en English (en andere talen die de zender meestuurt).
+  onLangChange(() => { if (!store.get('ccLang', '')) applyCc(); updateCc(); });
+  // CC: een menu met per taal de ondertiteling van de zender en de vertaling van Tony TV.
   const menu = $('cc-menu');
-  const NAMES = { nl: 'Nederlands', en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français' };
-  const choose = (lang) => {
+  const zender = () => state.current?.name || L('de zender', 'the channel');
+  const current = () => {
+    if (!player.captionsOn) return 'off';
+    const c = ccChoice();
+    if (c.tr && translating()) return `${c.lang}-t`;
+    return (shownLang() || '').slice(0, 2) || 'und';
+  };
+  const choose = (val) => {
     menu.hidden = true;
-    const on = lang !== 'off';
-    if (on) store.set('ccLang', lang);
-    const t = player.setCaptions(on, on ? lang : ccLang());
-    if (castApi?.connected) castApi.setCaptions?.(on, ccLang());
-    airplayPreview?.cc();
+    const on = val !== 'off';
+    if (on && val !== 'und') store.set('ccLang', val);
     store.set('cc', on);
+    const t = applyCc();
+    if (castApi?.connected) castApi.setCaptions?.(on, ccLang());
     updateCc();
     paint();
-    const got = t?.reload ? lang : player.captionLang;
-    const name = NAMES[got] || (t?.label && !/^(cc\d|captions?|subtitles?|unknown)$/i.test(t.label) ? t.label : '');
-    let msg = on ? L(`Ondertiteling aan${name ? ` (${name})` : ''}`, `Subtitles on${name ? ` (${name})` : ''}`) : L('Ondertiteling uit', 'Subtitles off');
-    if (on && lang === 'nl' && translating()) msg = L('Ondertiteling aan: Nederlands, automatisch vertaald', 'Subtitles on: Dutch, machine translated');
-    else if (on && got && !got.startsWith(lang)) msg = L(`Deze zender heeft geen ${NAMES[lang] || lang}; je ziet ${name || 'de beschikbare taal'}.`, `This channel has no ${NAMES[lang] || lang}; showing ${name || 'the available language'}.`);
-    if (on && t?.reload) msg += L('. Je tv laadt de zender even opnieuw met deze taal.', '. Your TV briefly reloads the channel with this language.');
-    else if (on && video.webkitCurrentPlaybackTargetIsWireless) msg += L('. Gaat mee naar je tv via AirPlay.', '. Sent to your TV over AirPlay.');
+    let msg = L('Ondertiteling uit', 'Subtitles off');
+    if (on) {
+      const c = ccChoice();
+      const shown = (shownLang() || '').slice(0, 2);
+      const name = CC_NAMES[c.tr ? c.lang : shown] || (t?.label && !/^(cc\d|captions?|subtitles?|unknown)$/i.test(t.label) ? t.label : L('ondertiteling', 'subtitles'));
+      msg = c.tr
+        ? L(`Ondertiteling: ${name}, automatisch vertaald door Tony TV`, `Subtitles: ${name}, automatically translated by Tony TV`)
+        : L(`Ondertiteling: ${name}, geleverd door ${zender()}`, `Subtitles: ${name}, provided by ${zender()}`);
+      if (t?.reload) msg += L('. Je tv laadt de zender even opnieuw.', '. Your TV briefly reloads the channel.');
+      else if (video.webkitCurrentPlaybackTargetIsWireless) msg += L('. Gaat mee naar je tv via AirPlay.', '. Sent to your TV over AirPlay.');
+    }
     toast(msg);
     showOsd();
   };
   $('btn-cc').onclick = (e) => {
     e.stopPropagation();
     if (!menu.hidden) { menu.hidden = true; return; }
-    // Tijdens AirPlay speelt de tweede speler de originele stream: die kent alle talen.
-    const tracks = airplayPreview?.active() ? airplayPreview.tracks() : player.captionTracks();
-    const have = new Set(tracks.map((t) => (t.lang || '').slice(0, 2)));
-    const cur = translating() ? 'nl' : player.captionLang;
-    const langs = ['nl', 'en', ...[...have].filter((l) => l && l !== 'nl' && l !== 'en')];
-    const opt = (val, label, sub, ok = true) => `<button class="cc-opt${(val === 'off' ? cur === null : cur !== null && (cur || '').startsWith(val)) ? ' on' : ''}" data-cc="${val}"${ok ? '' : ' disabled'}>${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
-    // Nederlands zonder Nederlandse ondertiteling: automatisch vertaald via de ondertitelserver.
-    const canTranslate = !!player.ccServer && tracks.length > 0;
-    const sub = (l) => (have.has(l) ? '' : l === 'nl' && canTranslate ? L('automatisch vertaald', 'machine translated') : L('niet bij deze zender', 'not on this channel'));
-    const ok = (l) => have.has(l) || (l === 'nl' && canTranslate);
-    menu.innerHTML = opt('off', L('Uit', 'Off'))
-      + langs.map((l) => opt(l, NAMES[l] || l, sub(l), ok(l))).join('')
-      + (have.has('') && !langs.some((l) => have.has(l)) ? opt('und', L('Ondertiteling', 'Subtitles'), L('taal onbekend', 'language unknown')) : '');
+    const have = haveLangs();
+    const z = esc(zender());
+    const cur = current();
+    const noTr = player.ccServer ? L('geen ondertiteling om te vertalen', 'no subtitles to translate') : L('ondertitelserver nodig (Instellingen)', 'needs the subtitle server (Settings)');
+    const items = [
+      { v: 'en', label: `English - provided by ${z}`, ok: have.has('en'), why: L('niet bij deze zender', 'not on this channel') },
+      { v: 'en-t', label: 'English - automatically translated by Tony TV', ok: canTr('en'), why: noTr },
+      { v: 'nl', label: `Nederlands - geleverd door ${z}`, ok: have.has('nl'), why: L('niet bij deze zender', 'not on this channel') },
+      { v: 'nl-t', label: 'Nederlands - automatisch vertaald door Tony TV', ok: canTr('nl'), why: noTr },
+      ...[...have].filter((l) => l && l !== 'nl' && l !== 'en').map((l) => ({ v: l, label: `${CC_NAMES[l] || l} - ${L('geleverd door', 'provided by')} ${z}`, ok: true })),
+    ];
+    if (have.has('') && ![...have].some((l) => l)) items.push({ v: 'und', label: `${L('Ondertiteling', 'Subtitles')} - ${L('geleverd door', 'provided by')} ${z}`, ok: true });
+    const opt = (v, label, sub, ok = true) => `<button class="cc-opt${cur === v ? ' on' : ''}" data-cc="${v}"${ok ? '' : ' disabled'}>${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
+    menu.innerHTML = opt('off', L('Uit', 'Off')) + items.map((i) => opt(i.v, i.label, i.ok ? '' : i.why, i.ok)).join('');
     if (video.webkitCurrentPlaybackTargetIsWireless) {
       menu.innerHTML += `<p class="cc-tip">${player.ccServer
-        ? L('Je tv krijgt alleen de gekozen taal, onderin beeld. Niet te zien? Zet op de tv bij de AirPlay-instellingen <b>Ondertiteling en bijschriften</b> aan.', 'Your TV only gets the chosen language, at the bottom. Not visible? On the TV, switch on <b>Subtitles and Captioning</b> in the AirPlay settings.')
+        ? L('Je tv krijgt alleen de gekozen ondertiteling, onderin beeld. Niet te zien? Zet op de tv bij de AirPlay-instellingen <b>Ondertiteling en bijschriften</b> aan.', 'Your TV only gets the chosen subtitles, at the bottom. Not visible? On the TV, switch on <b>Subtitles and Captioning</b> in the AirPlay settings.')
         : L('Kiest je tv toch een andere taal of staat de tekst te hoog? Zet bij Instellingen de <b>ondertitelserver</b> aan.', 'Does your TV pick another language or show the text too high? Switch on the <b>subtitle server</b> in Settings.')}</p>`;
     }
     menu.querySelectorAll('[data-cc]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); choose(b.dataset.cc); }));
+    // Onder de CC-knop, over de pagina heen; past het er niet onder, dan erboven.
+    menu.classList.add('float');
+    menu.style.top = '0px'; menu.style.left = '0px'; menu.style.right = 'auto';
     menu.hidden = false;
+    const btn = $('btn-cc').getBoundingClientRect();
+    const box = menu.getBoundingClientRect();
+    const left = Math.max(8, Math.min(btn.right - box.width, innerWidth - box.width - 8));
+    let top = btn.bottom + 6;
+    if (top + box.height > innerHeight - 8) top = Math.max(8, btn.top - box.height - 6);
+    menu.style.left = `${left}px`; menu.style.top = `${top}px`;
     showOsd();
   };
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true; });
+  // Het menu zweeft op een vaste plek: bij scrollen of draaien dicht.
+  for (const ev of ['scroll', 'resize']) addEventListener(ev, () => { if (!menu.hidden) menu.hidden = true; }, { passive: true });
 }
 
 // ---------- Wat vind je leuk? ----------

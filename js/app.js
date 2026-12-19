@@ -4,7 +4,7 @@ import LOGOS from './logos.js';
 import { Player, setupCast } from './player.js';
 import { buildTop30 } from './top30.js';
 import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
-import { setupVpn, where as vpnWhere, inCountry } from './vpn.js';
+import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry } from './vpn.js';
 import { createTour, zap as zapLogo } from './tour.js';
 import { askTaste } from './taste.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
@@ -576,9 +576,53 @@ function tvWays() {
       <a class="pill sheet-btn" data-app href="${app}">${L('Open in cast-app', 'Open in cast app')}</a>` : ''}`;
 }
 
+const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+function sheetHead(title, sub) {
+  $('cast-title').textContent = title;
+  $('cast-title').nextElementSibling.textContent = sub;
+}
+
+// Tv-modus met VPN: een tv (AirPlay, Chromecast) haalt een zender zelf op en kijkt dus niet
+// via de VPN van je telefoon. Spiegelen laat de telefoon de zender via de VPN spelen.
+function vpnTvSheet(kind) {
+  const c = state.current;
+  const ios = kind === 'ios';
+  const via = `${flagOf(vpnWhere())} ${inCountry(vpnWhere())}`;
+  const needs = !!(c?.geo && c.geo !== homeCountry());
+  const mirror = ios
+    ? L('Veeg rechtsboven omlaag voor het Bedieningspaneel, tik op <b>Scherm synchroniseren</b> en kies je tv.', 'Swipe down from the top right for Control Center, tap <b>Screen Mirroring</b> and choose your TV.')
+    : SAMSUNG_PHONE
+      ? L('Veeg met twee vingers vanaf de bovenkant omlaag, tik op <b>Smart View</b> en kies je tv.', 'Swipe down from the top with two fingers, tap <b>Smart View</b> and choose your TV.')
+      : L('Veeg vanaf de bovenkant omlaag, tik op <b>Scherm casten</b> en kies je tv.', 'Swipe down from the top, tap <b>Screen cast</b> and choose your TV.');
+  sheetHead(L('Op tv kijken met VPN', 'Watch on TV with VPN'), L(`Je VPN staat aan: ${via}`, `Your VPN is on: ${via}`));
+  const body = $('cast-body');
+  body.innerHTML = `<p class="install-lead">${L('Je tv haalt een zender zelf op en kijkt dan niet via je VPN. Spiegel daarom je scherm: je telefoon speelt de zender via de VPN en de tv toont het beeld.', 'Your TV fetches a channel by itself and then does not use your VPN. So mirror your screen: your phone plays the channel through the VPN and the TV shows the picture.')}</p>
+    <ol class="install-steps tv-steps">
+      ${ios ? '' : `<li><span>${L('Eenmalig: zet in Windscribe bij Voorkeuren <b>LAN-verkeer toestaan</b> (Allow LAN traffic) aan, anders vindt je telefoon de tv niet.', 'Once: in Windscribe preferences, switch on <b>Allow LAN traffic</b>, otherwise your phone cannot find the TV.')}</span></li>`}
+      <li><span>${mirror}</span></li>
+      <li><span>${L('Tik hieronder op <b>Volledig scherm</b> en draai je telefoon.', 'Tap <b>Full screen</b> below and turn your phone sideways.')}</span></li>
+    </ol>
+    ${c && !c.external ? `<button class="pill primary sheet-btn" data-mirror>${L('Volledig scherm', 'Full screen')}</button>` : ''}
+    <p class="install-note">${needs
+      ? L(`${esc(c.name)} speelt alleen via de VPN, dus hier werkt alleen spiegelen.`, `${esc(c.name)} only plays through the VPN, so only mirroring works here.`)
+      : L('Speelt de zender ook zonder VPN? Dan kan de tv hem zelf ophalen, in betere kwaliteit.', 'Does the channel also play without VPN? Then the TV can fetch it itself, in better quality.')}</p>
+    ${needs ? '' : `<button class="pill sheet-btn" data-direct>${ios ? L('AirPlay zonder VPN', 'AirPlay without VPN') : L('Casten zonder VPN', 'Cast without VPN')}</button>`}`;
+  body.querySelector('[data-mirror]')?.addEventListener('click', () => {
+    player.setMirrorOnly(true);
+    $('cast-sheet').hidden = true;
+    $('btn-full').click();
+  });
+  body.querySelector('[data-direct]')?.addEventListener('click', () => {
+    $('cast-sheet').hidden = true;
+    if (ios) player.airplay(); else startCast();
+  });
+  $('cast-sheet').hidden = false;
+}
+
 function castSheet(kind) {
   const android = /Android/.test(navigator.userAgent);
   const body = $('cast-body');
+  sheetHead(L('Naar je tv casten', 'Cast to your TV'), L('De Android-versie van AirPlay', 'The Android version of AirPlay'));
   if (kind === 'tv') {
     body.innerHTML = tvWays();
     body.querySelector('[data-full]')?.addEventListener('click', () => { $('cast-sheet').hidden = true; $('btn-full').click(); });
@@ -618,6 +662,7 @@ function castTo(c) {
 const castName = () => castApi?.deviceName || L('je tv', 'your TV');
 
 let castBarHidden = false;
+let startCast = () => {};
 let mutedBeforeCast = false;
 function renderCast() {
   if (!castApi) return;
@@ -680,9 +725,14 @@ function setupCasting() {
     wasConnected = castApi.connected;
     renderCast();
   });
-  $('btn-cast').onclick = async () => {
+  $('btn-cast').onclick = () => {
     // Tijdens casten: de castbalk (weer) tonen, met Pauze en Stop.
     if (castApi.connected || player.remoteConnected) { castBarHidden = false; renderCast(); return; }
+    // VPN aan op de telefoon: de tv kijkt niet via de VPN, dus eerst de keuze spiegelen of direct.
+    if (ANDROID && vpnActive()) { vpnTvSheet('android'); return; }
+    startCast();
+  };
+  startCast = async () => {
     // Samsung Internet en andere Android-browsers: eerst de weg via Chrome (Chromecast, Google TV).
     if (isAndroidOther() && !player.remoteConnected) { castSheet('tv'); return; }
     // Geen Google Cast-bibliotheek (Samsung Internet e.d.): het cast-menu van de browser zelf.
@@ -1045,12 +1095,16 @@ function bind() {
   // apparaten (hls.js schakelt remote playback uit), terwijl ze er wel zijn.
   if (window.WebKitPlaybackTargetAvailabilityEvent && video.webkitShowPlaybackTargetPicker) {
     $('btn-airplay').hidden = false;
-    $('btn-airplay').onclick = () => player.airplay();
+    $('btn-airplay').onclick = () => {
+      // VPN aan: de tv haalt de zender zelf op, buiten de VPN om. Dan eerst de keuze spiegelen of direct.
+      if (vpnActive() && !video.webkitCurrentPlaybackTargetIsWireless) { vpnTvSheet('ios'); return; }
+      player.airplay();
+    };
   }
 
   setupCasting();
   setupBackground();
-  setupVpn({ toast, onCountry: () => renderList() });
+  setupVpn({ toast, onCountry: () => { renderList(); if (!vpnActive()) player.setMirrorOnly(false); } });
 
   player.addEventListener('loading', () => { $('spinner').hidden = false; updateCc(); });
   setupCaptions();

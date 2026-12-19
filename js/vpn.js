@@ -44,6 +44,11 @@ export const protonLink = () => appLink('ch.protonvpn.android', '1437005085', 'h
 let current = read().where || null; // laatst gemeten land (kleine letters, gb = uk)
 const listeners = new Set();
 export const where = () => current;
+// Thuisland: waar je zonder VPN bent. De eerste meting die niet het gekozen VPN-land is
+// (en een meting na "Tony VPN uit"); zolang onbekend: Nederland.
+export const homeCountry = () => read().home || 'nl';
+/** Staat er nu een VPN aan (je kijkt vanuit een ander land dan thuis)? */
+export const vpnActive = () => enabled() && !!current && current !== homeCountry();
 export const enabled = () => !!read().on;
 export const onChange = (cb) => listeners.add(cb);
 
@@ -67,6 +72,8 @@ async function lookup() {
 export async function refresh() {
   if (!enabled()) return null;
   const cc = await lookup();
+  const st = read();
+  if (cc && ((!st.home && cc !== (st.target || 'us')) || (st.ran === SC_OFF && Date.now() - (st.ranAt || st.offAt || 0) < 3 * 60e3))) write({ home: cc });
   if (cc && cc !== current) {
     const before = current;
     current = cc;
@@ -135,6 +142,7 @@ export function openVpn() {
         <li><span>${L('Kom terug naar Tony TV. Bij het schildje rechtsboven zie je de vlag van het land waarvan je nu kijkt.', 'Come back to Tony TV. The flag next to the shield at the top shows the country you are watching from.')}</span></li>
       </ol>`}
       <p class="vpn-alt">${L(`Liever onbeperkt? <a data-open href="${protonLink()}" target="_blank" rel="noopener">Proton VPN</a> is ook gratis, maar kiest zelf het land (onder meer VS, Nederland of Zwitserland).`, `Prefer unlimited? <a data-open href="${protonLink()}" target="_blank" rel="noopener">Proton VPN</a> is free too, but picks the country itself (including the US, the Netherlands or Switzerland).`)}</p>
+      <p class="install-note">${L('Op tv kijken met de VPN aan? Tik op het AirPlay- of cast-icoon. Tony TV laat je dan je scherm spiegelen, zodat ook de tv via de VPN kijkt.', 'Watching on TV with the VPN on? Tap the AirPlay or cast icon. Tony TV then lets you mirror your screen, so the TV also watches through the VPN.')}</p>
       <p class="install-note">${L('Niet elke omroep staat kijken via een ander land toe; zenders met "alleen in …" spelen alleen vanuit dat land.', 'Not every broadcaster allows watching from another country; channels marked "only in …" only play from that country.')}</p>
       ${scBlock}`;
     body.querySelectorAll('[data-cc]').forEach((b) => { b.onclick = () => { write({ target: b.dataset.cc }); draw(); }; });
@@ -182,7 +190,7 @@ export function setupVpn({ toast, onCountry }) {
     refresh();
     const { ran, ranAt } = read();
     if (!ranAt || Date.now() - ranAt > 3 * 60e3) return;
-    write({ ranAt: 0 });
+    write({ ranAt: 0, offAt: ran === SC_OFF ? Date.now() : 0 });
     clearTimeout(checkTimer);
     checkTimer = setTimeout(async () => {
       await refresh();

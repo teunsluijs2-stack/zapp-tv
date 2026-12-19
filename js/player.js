@@ -75,7 +75,7 @@ export class Player extends EventTarget {
       this.#teardown();
       this.#loadNative(url);
     }
-    v.disableRemotePlayback = false;
+    this.setMirrorOnly(false);
     return v.remote.prompt();
   }
 
@@ -87,10 +87,19 @@ export class Player extends EventTarget {
     if (!v.remote || v.remote.state === 'disconnected') return;
     v.disableRemotePlayback = true;
     setTimeout(() => {
-      v.disableRemotePlayback = false;
+      v.disableRemotePlayback = !!this.mirrorOnly;
       if (v.remote.state !== 'disconnected') { v.remote.prompt().catch(() => {}); return; }
       v.play().catch(() => {});
     }, 400);
+  }
+
+  // Spiegelstand (VPN aan): de tv mag de stream niet zelf ophalen, want de tv kijkt niet
+  // via de VPN van je telefoon. Zo blijft iOS bij scherm synchroniseren het beeld van de
+  // telefoon tonen, ook op volledig scherm, in plaats van de stream aan de tv door te geven.
+  setMirrorOnly(on) {
+    this.mirrorOnly = !!on;
+    this.video.disableRemotePlayback = !!on;
+    this.video.setAttribute('x-webkit-airplay', on ? 'deny' : 'allow');
   }
 
   get remoteConnected() { return this.video.remote?.state === 'connected'; }
@@ -168,7 +177,7 @@ export class Player extends EventTarget {
         alt.type = 'application/x-mpegURL';
         alt.src = url;
         v.appendChild(alt);
-        v.disableRemotePlayback = false;
+        v.disableRemotePlayback = !!this.mirrorOnly;
       }
     });
     hls.on(Hls.Events.NON_NATIVE_TEXT_TRACKS_FOUND, (_, { tracks }) => {
@@ -278,7 +287,7 @@ export class Player extends EventTarget {
     // hls.js zet op iOS (ManagedMediaSource) <source>-elementen en
     // disableRemotePlayback; ruim dat op zodat AirPlay weer kan.
     v.querySelectorAll('source').forEach((s) => s.remove());
-    v.disableRemotePlayback = false;
+    v.disableRemotePlayback = !!this.mirrorOnly;
     v.removeAttribute('src');
     v.load();
     this.mode = 'idle';
@@ -361,7 +370,7 @@ export class Player extends EventTarget {
   airplay() {
     const v = this.video;
     if (!v.webkitShowPlaybackTargetPicker) return false;
-    v.disableRemotePlayback = false;
+    this.setMirrorOnly(false);
     v.webkitShowPlaybackTargetPicker();
     return true;
   }

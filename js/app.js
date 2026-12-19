@@ -35,9 +35,22 @@ const player = new Player(video);
 player.preferBuffer = store.get('timeshift', true);
 // Ondertitelserver voor AirPlay: een eigen, gratis Cloudflare Worker (worker/ondertitels.js).
 // Vul hier een vast adres in om hem voor iedereen aan te zetten; anders via Instellingen.
-const CC_SERVER = '';
-const ccServer = () => (store.get('ccServer', '') || CC_SERVER).trim().replace(/\/+$/, '');
-player.ccServer = ccServer();
+const CC_SERVER = 'https://rapid-grass-7291.teun-380.workers.dev';
+const ccServer = () => {
+  const own = store.get('ccServer', '');
+  return own === 'off' ? '' : (own || CC_SERVER).trim().replace(/\/+$/, '');
+};
+// Pas gebruiken als de server echt antwoordt als Tony TV-ondertitelserver; anders gaat AirPlay
+// gewoon rechtstreeks. Lukt de controle niet (bijvoorbeeld offline), dan later opnieuw.
+function checkCcServer() {
+  const s = ccServer();
+  if (!s || player.ccServer === s) { if (!s) player.ccServer = ''; return; }
+  fetch(s + '/', { cache: 'no-store' }).then((r) => r.text())
+    .then((t) => { if (/Tony TV/.test(t) && ccServer() === s) player.ccServer = s; })
+    .catch(() => {});
+}
+checkCcServer();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkCcServer(); });
 // De tv kijkt zelf via een VPN (bijvoorbeeld Windscribe op Google TV): AirPlay en casten dan direct.
 const tvHasVpn = () => store.get('tvVpn', false);
 let castApi = null;
@@ -505,7 +518,7 @@ function renderGuide(c) {
 function renderSettings() {
   $('opt-timeshift').checked = player.preferBuffer;
   $('opt-m3u').value = store.get('m3u', '');
-  $('opt-ccserver').value = store.get('ccServer', '') || CC_SERVER;
+  $('opt-ccserver').value = ccServer();
   $('opt-tvvpn').checked = tvHasVpn();
   document.querySelectorAll('#opt-lang [data-lang]').forEach((b) => {
     b.classList.toggle('primary', b.dataset.lang === getLang());
@@ -1311,9 +1324,10 @@ function bind() {
       const ok = await fetch(v + '/', { cache: 'no-store' }).then((r) => r.text()).then((t) => /Tony TV/.test(t)).catch(() => false);
       if (!ok) { toast(L('Dit adres antwoordt niet als ondertitelserver. Controleer het adres en of je op Deploy hebt getikt.', 'This address does not answer as a subtitle server. Check the address and that you tapped Deploy.')); return; }
     }
-    store.set('ccServer', v);
+    // Leeg opslaan zet de server uit, ook de ingebouwde.
+    store.set('ccServer', v || 'off');
     player.ccServer = ccServer();
-    $('opt-ccserver').value = v || CC_SERVER;
+    $('opt-ccserver').value = v;
     toast(player.ccServer
       ? L('Ondertitelserver werkt. Bij AirPlay krijgt je tv nu de gekozen taal, onderin beeld.', 'Subtitle server works. With AirPlay your TV now gets the chosen language, at the bottom.')
       : L('Ondertitelserver uit.', 'Subtitle server off.'));

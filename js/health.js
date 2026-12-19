@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-19T21:51:14.204Z",
+ "checkedAt": "2026-12-19T22:05:57.769Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://123tv-mx1.flex-cdn.net/index.m3u8",
@@ -14,7 +14,6 @@ export default {
   "https://amg00426-littledotstudio-thechatshow-samsungnz-uqmtt.amagi.tv/playlist/amg00426-littledotstudio-thechatshow-samsungnz/playlist.m3u8",
   "https://amg01329-otterainc-toongoggles-samsungau-ad-4c.amagi.tv/playlist/amg01329-otterainc-toongoggles-samsungau/playlist.m3u8",
   "https://amg13231-actve-amg13231c4-samsung-au-2990.playouts.now.amagi.tv/playlist/amg13231-actvefast-surfer-samsungau/playlist.m3u8",
-  "https://app.tvufop.com.br/hls/tvufop.m3u8",
   "https://as-hls-ww-live.akamaized.net/pool_904/live/ww/bbc_6music/bbc_6music.isml/bbc_6music-audio%3d96000.norewind.m3u8",
   "https://as-hls-ww-live.akamaized.net/pool_904/live/ww/bbc_radio_one/bbc_radio_one.isml/bbc_radio_one-audio%3d96000.norewind.m3u8",
   "https://as-hls-ww-live.akamaized.net/pool_904/live/ww/bbc_radio_two/bbc_radio_two.isml/bbc_radio_two-audio%3d96000.norewind.m3u8",
@@ -30,7 +29,6 @@ export default {
   "https://dai.google.com/linear/hls/pa/event/jeTDC610T-OSPdiWhcl0Pg/stream/67b84198-17c3-4469-9294-92447e1ef8bf:CHS/variant/8abba06fc58700dc51d38101ab44d8fd/bandwidth/2121077.m3u8",
   "https://df1aa472ff5b4780a8d91fe319778b4d.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenTVShows-1/playlist.m3u8",
   "https://dgwfm675921lp.cloudfront.net/playlist.m3u8",
-  "https://di-yx2saj20.vo.lswcdn.net/sportitalia/smil:sisolocalcio.smil/playlist.m3u8",
   "https://docurama-plex-ingest.cinedigm.com/playlist.m3u8",
   "https://dpg-eventstreams.akamaized.net/hlnlivesrt-xmr/streamx/hlnlivesrt_720p.m3u8",
   "https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8",
@@ -126,7 +124,6 @@ export default {
   "https://outsidetv-firetv.amagi.tv/playlist.m3u8",
   "https://petclub-samsungaus.amagi.tv/playlist.m3u8",
   "https://ryanandfriends-samsungau.amagi.tv/playlist.m3u8",
-  "https://sportsgrid-plex.amagi.tv/playlist.m3u8",
   "https://sportsgrid-tribal.amagi.tv/playlist.m3u8",
   "https://stream.7info.net/live/7info/index.m3u8",
   "https://stream.beninwebtv.bj/2/live/stream.m3u8",

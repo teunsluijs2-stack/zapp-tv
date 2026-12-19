@@ -109,6 +109,8 @@ export class Player extends EventTarget {
     this.#teardown();
     const url = this.url;
     if (!url) { this.#emit('failed'); return; }
+    // Radio (mp3/aac): direct als audio afspelen; hls.js is alleen voor HLS.
+    if (this.channel?.radio && !/\.m3u8(\?|$)/i.test(url)) { this.#emit('loading', { url }); this.#loadNative(url); return; }
     const airplaying = !!this.video.webkitCurrentPlaybackTargetIsWireless || this.remoteConnected;
     const useBuffer = !forceNative && !airplaying && this.preferBuffer && this.canBuffer;
     this.#emit('loading', { url });
@@ -418,11 +420,23 @@ export function setupCast() {
       request: () => ctx.requestSession(),
       stop: () => ctx.endCurrentSession(true),
       togglePause: () => controller.playOrPause(),
+      // Ondertiteling op de tv: de tekstsporen die de ontvanger in de stream vindt.
+      setCaptions(on, lang = 'nl') {
+        const media = ctx.getCurrentSession()?.getMediaSession?.();
+        const tracks = (media?.media?.tracks || []).filter((t) => t.type === chrome.cast.media.TrackType.TEXT);
+        if (!media || !tracks.length) return false;
+        const pick = tracks.find((t) => (t.language || '').toLowerCase().startsWith(lang))
+          || tracks.find((t) => (t.language || '').toLowerCase().startsWith('en')) || tracks[0];
+        media.editTracksInfo(new chrome.cast.media.EditTracksInfoRequest(on ? [pick.trackId] : []), () => {}, () => {});
+        return true;
+      },
       isPaused: () => player.isPaused,
       cast(channel) {
         const session = ctx.getCurrentSession();
         if (!session || !channel?.urls?.length) return Promise.resolve(false);
-        const info = new chrome.cast.media.MediaInfo(channel.urls[0], 'application/x-mpegURL');
+        const url = channel.urls[0];
+        const type = /\.m3u8(\?|$)/i.test(url) || !channel.radio ? 'application/x-mpegURL' : /aac/i.test(url) ? 'audio/aac' : 'audio/mpeg';
+        const info = new chrome.cast.media.MediaInfo(url, type);
         info.streamType = chrome.cast.media.StreamType.LIVE;
         info.metadata = new chrome.cast.media.GenericMediaMetadata();
         info.metadata.title = channel.name;

@@ -45,6 +45,14 @@ const firstUri = (text, after) => {
 async function probeOnce(url) {
   let r = await fetchStep(url);
   const cors = !!r.headers.get('access-control-allow-origin');
+  // Radio (mp3/aac): een audiostream die direct geluid levert is goed genoeg.
+  if (/^audio\/|mpeg|aacp?$|ogg/i.test(r.headers.get('content-type') || '')) {
+    const reader = r.body?.getReader();
+    const first = reader ? await reader.read() : { value: null };
+    await reader?.cancel();
+    if (!first.value?.length) throw new Dead('lege audiostream');
+    return { state: 'ok', cors };
+  }
   let text = await r.text();
   if (!text.includes('#EXTM3U')) throw new Dead('geen HLS-playlist');
   let base = r.url;

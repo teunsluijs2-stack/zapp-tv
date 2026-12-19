@@ -38,6 +38,9 @@
       <button id="btn-install" class="pill install-pill" hidden>
         <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-en="Install app">Installeer app</span>
       </button>
+      <button id="btn-vpn" class="vpn-btn" aria-label="VPN" title="VPN">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></svg><span id="vpn-flag" class="vpn-flag"></span>
+      </button>
       <button id="btn-refresh" class="icon-btn" aria-label="Zenderlijst verversen" title="Zenderlijst verversen" data-en-label="Refresh channel list" data-en-title="Refresh channel list">
         <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>
       </button>
@@ -51,14 +54,10 @@
         <p data-en="Pick a channel to watch">Kies een zender om te kijken</p>
       </div>
       <div id="spinner" class="spinner" hidden></div>
-      <div id="cast-overlay" class="cast-overlay" hidden>
-        <div class="cast-ico"><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></div>
-        <p class="cast-to" data-en="Playing on ">Speelt op <strong id="cast-device">je tv</strong></p>
-        <p id="cast-channel" class="cast-channel"></p>
-        <div class="cast-actions">
-          <button id="cast-pause" class="pill">Pauze</button>
-          <button id="cast-stop" class="pill primary" data-en="Stop casting">Stoppen met casten</button>
-        </div>
+      <div id="radio-card" class="radio-card" hidden aria-hidden="true">
+        <div class="radio-logo"></div>
+        <div class="radio-name"></div>
+        <div class="radio-sub"><span class="eq"><i></i><i></i><i></i><i></i></span><span data-en="Radio · live">Radio · live</span></div>
       </div>
       <div id="osd" class="osd" hidden>
         <div class="osd-top">
@@ -96,6 +95,17 @@
         </div>
       </div>
       <div id="cc-layer" class="cc-layer" aria-live="off" hidden><span></span></div>
+    </div>
+    <!-- Casten: een rustige balk onder het beeld; het beeld en de knoppen blijven zichtbaar. -->
+    <div id="cast-overlay" class="cast-bar" hidden>
+      <span class="cast-ico"><svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg></span>
+      <div class="cast-info">
+        <p class="cast-to"><span data-en="Playing on">Speelt op</span> <strong id="cast-device">je tv</strong></p>
+        <p id="cast-channel" class="cast-channel"></p>
+      </div>
+      <button id="cast-pause" class="pill small">Pauze</button>
+      <button id="cast-stop" class="pill primary small" data-en="Stop">Stop</button>
+      <button id="cast-hide" class="icon-btn small" aria-label="Verbergen" data-en-label="Hide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="toast" class="toast" role="status" hidden></div>
   </section>
@@ -190,6 +200,16 @@
       </div>
       <div id="cast-body"></div>
       <button id="cast-close" class="pill sheet-close" data-en="Close">Sluiten</button>
+    </div>
+  </div>
+  <div id="vpn-sheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vpn-title">
+      <div class="sheet-head">
+        <span class="tour-icon cast-head"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></svg></span>
+        <div><h2 id="vpn-title">VPN</h2><small data-en="Watch via another country with Proton VPN">Kijk via een ander land met Proton VPN</small></div>
+      </div>
+      <div id="vpn-body"></div>
+      <button id="vpn-close" class="pill sheet-close" data-en="Close">Sluiten</button>
     </div>
   </div>
   <div id="install-pointer" class="install-pointer" hidden aria-hidden="true">

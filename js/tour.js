@@ -120,8 +120,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       icon: ICON.tv,
       title: L('Kies een categorie', 'Pick a category'),
-      text: L('Kies een groep (Ontdek, Docu, Films, Muziek, Nieuws of Landen) en daaronder een onderwerp. De balk blijft in beeld als je scrolt; tik op het logo om terug naar boven te gaan.',
-        'Pick a group (Discover, Docs, Movies, Music, News or Countries) and a topic below it. The bar stays in view while you scroll; tap the logo to go back to the top.'),
+      text: L('Kies een groep (zoals Ontdek, Films, Kids, Sport of Muziek) en daaronder een onderwerp. De balk blijft in beeld als je scrolt; tik op het logo om terug naar boven te gaan.',
+        'Pick a group (such as Discover, Movies, Kids, Sport or Music) and a topic below it. The bar stays in view while you scroll; tap the logo to go back to the top.'),
       prep: async () => { clickNav('tv'); clickTab('free'); window.scrollTo({ top: 0 }); await wait(150); },
       target: () => $('country-tabs'),
     },
@@ -203,8 +203,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
       kind: 'card',
       finale: true,
       title: L('Klaar! Veel kijkplezier.', 'All set! Enjoy watching.'),
-      text: L('Met het hartje bewaar je favorieten, en met CC zet je ondertiteling aan bij zenders die het meesturen. Onder Instellingen pas je je smaak, de taal en de rondleiding aan.',
-        'The heart saves favourites, and CC turns on subtitles on channels that provide them. Under Settings you can change your taste, the language and the tour.'),
+      text: L('Met het hartje bewaar je favorieten, met CC zet je ondertiteling aan en met het schildje rechtsboven kijk je via een VPN. Onder Instellingen pas je je smaak, de taal en de rondleiding aan.',
+        'The heart saves favourites, CC turns on subtitles and the shield at the top lets you watch via a VPN. Under Settings you can change your taste, the language and the tour.'),
       next: L('Begin met kijken', 'Start watching'),
     },
   ];

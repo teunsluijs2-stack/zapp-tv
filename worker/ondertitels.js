@@ -20,8 +20,13 @@
 //   /sub.vtt?u=URL       WebVTT-segment, iets lager gezet
 //   /cc.m3u8?u=URL&c=1   ondertitel-playlist die hoort bij een videokwaliteit, segmenten via /cc.vtt
 //   /cc.vtt?u=SEG&b=VORIG&d=DUUR&c=1   bijschriften (CC1 t/m CC4) uit een TS-segment als WebVTT
+//   /vertaal (POST)      ondertitelregels naar het Nederlands, voor de telefoon
+//   t=nl&s=en            bij /m3u8: heeft de zender geen Nederlands, dan Engels automatisch vertaald
+//
+// Vertalen gebruikt Workers AI (model m2m100) via de binding AI. Gratis: 10.000 neurons per dag;
+// is dat op, dan blijft de tekst die dag Engels.
 
-const VERSION = 1;
+const VERSION = 2;
 const LOW = 95; // onderkant van de tekst op 95% van de beeldhoogte (standaard ligt hij hoger)
 const MAX_CUE = 8; // langer dan 8 seconden blijft een regel niet staan
 const SCAN = 3000; // zoveel bytes per beeldje doorzoeken; de bijschriften staan vooraan
@@ -33,22 +38,23 @@ const CORS = {
 };
 
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(req.url);
     const route = ROUTES[url.pathname];
-    if (url.pathname === '/') return reply(`Tony TV ondertitels werkt (versie ${VERSION}).`, 'text/plain; charset=utf-8');
+    if (url.pathname === '/') return reply(`Tony TV ondertitels werkt (versie ${VERSION}${env?.AI ? ', met vertalen' : ''}).`, 'text/plain; charset=utf-8');
+    if (url.pathname === '/vertaal') return vertaal(req, env);
     if (!route) return reply('Niet gevonden', 'text/plain; charset=utf-8', 404);
     const src = url.searchParams.get('u') || '';
     if (!/^https?:\/\//i.test(src)) return reply('Geen geldig adres', 'text/plain; charset=utf-8', 400);
     try {
-      return await route(url, req, src);
+      return await route(url, req, src, env);
     } catch (e) {
       // Hoofdplaylist en ondertitel-playlist: liever de tv rechtstreeks laten kijken dan niets.
       // Ondertitels: een leeg bestand. De omgezette bijschriften-playlist: even later opnieuw.
       if (url.pathname.endsWith('.vtt')) return vtt(emptyVtt());
       if (url.pathname === '/cc.m3u8') return reply('Even niet bereikbaar', 'text/plain; charset=utf-8', 503, { 'cache-control': 'no-store', 'retry-after': '2' });
-      return Response.redirect(src, 302);
+      return go(src);
     }
   },
 };
@@ -95,6 +101,8 @@ async function hasCaptions({ text, base }, req) {
 function reply(body, type, status = 200, extra = {}) {
   return new Response(body, { status, headers: { ...CORS, 'content-type': type, ...extra } });
 }
+// Doorsturen naar de originele stream. Met CORS, anders volgt een browser (hls.js) het niet.
+const go = (to) => new Response(null, { status: 302, headers: { ...CORS, location: to, 'cache-control': 'no-store' } });
 const playlist = (text) => reply(text, 'application/vnd.apple.mpegurl', 200, { 'cache-control': 'no-store' });
 const vtt = (text) => reply(text, 'text/vtt; charset=utf-8', 200, { 'cache-control': 'public, max-age=120' });
 const emptyVtt = () => 'WEBVTT\n\n';
@@ -143,21 +151,88 @@ function link(url, path, params) {
   return `${url.origin}${path}?${q}`;
 }
 
+// ---------- Vertalen (Workers AI) ----------
+
+const MODEL = '@cf/meta/m2m100-1.2b';
+const memo = new Map(); // blijft bewaard zolang deze worker warm is: dezelfde regel niet twee keer vertalen
+let pausedUntil = 0;
+
+const plain = (t) => String(t || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+
+// Bijschriften staan vaak in hoofdletters; vertalen gaat beter (en leest prettiger) in gewone zinnen.
+function sentenceCase(t) {
+  if (/[a-z]/.test(t) || !/[A-Z]{2}/.test(t)) return t;
+  return t.toLowerCase()
+    .replace(/(^|[.!?]\s+|>>\s*|-\s+)([a-z])/g, (_, a, b) => a + b.toUpperCase())
+    .replace(/\bi\b/g, 'I').replace(/\bi'(m|ll|ve|d)\b/g, "I'$1");
+}
+
+async function translate(env, texts, from = 'en', to = 'nl') {
+  const out = texts.map(plain);
+  if (!env?.AI || Date.now() < pausedUntil) return { out, ok: false };
+  const todo = [...new Set(out.filter((t) => t && !memo.has(`${from}>${to}:${t}`)))].slice(0, 40);
+  const one = async (t, retry = true) => {
+    try {
+      const r = await env.AI.run(MODEL, { text: sentenceCase(t), source_lang: from, target_lang: to });
+      // Na een punt, vraag- of uitroepteken een hoofdletter.
+      const v = plain(r?.translated_text).replace(/([.!?]\s+)(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
+      if (v) {
+        memo.set(`${from}>${to}:${t}`, v);
+        if (memo.size > 4000) memo.delete(memo.keys().next().value);
+      }
+    } catch (e) {
+      // De gratis hoeveelheid van vandaag is op: tot de volgende ochtend (00:00 UTC) niet meer proberen.
+      if (/4006|daily|allocation|neuron|quota/i.test(String(e?.message || e))) {
+        const d = new Date();
+        pausedUntil = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+      } else if (retry) {
+        await one(t, false);
+      }
+    }
+  };
+  await Promise.all(todo.map((t) => one(t)));
+  let ok = true;
+  const res = out.map((t) => {
+    if (!t) return t;
+    const v = memo.get(`${from}>${to}:${t}`);
+    if (v == null) ok = false;
+    return v ?? t;
+  });
+  return { out: res, ok };
+}
+
+// Voor de telefoon: POST {"q": ["regel", ...], "s": "en"} geeft {"t": ["vertaling", ...], "ok": true}.
+async function vertaal(req, env) {
+  const origin = req.headers.get('origin') || '';
+  if (origin && !/^https:\/\/[\w-]+\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return reply('{}', 'application/json', 403);
+  if (req.method !== 'POST') return reply('{"ok":false}', 'application/json', 405);
+  let body = {};
+  try { body = JSON.parse(await req.text()); } catch { /* leeg */ }
+  const q = (Array.isArray(body.q) ? body.q : []).slice(0, 40).map((x) => String(x).slice(0, 400));
+  const from = /^[a-z]{2}$/.test(body.s) ? body.s : 'en';
+  const { out, ok } = await translate(env, q, from, 'nl');
+  return reply(JSON.stringify({ t: out, ok }), 'application/json', 200, { 'cache-control': 'no-store' });
+}
+
 // ---------- Hoofdplaylist ----------
 
 async function master(url, req, src) {
   const lang = (url.searchParams.get('l') || 'en').toLowerCase().slice(0, 2);
+  // Nederlands gekozen en de zender heeft het niet? Dan Engels (of wat er is) vertalen.
+  const wantNl = lang === 'nl' && !!url.searchParams.get('t');
   const p = pos(url);
   const { text, base } = await getText(src, req);
-  if (!text.startsWith('#EXTM3U')) return Response.redirect(src, 302);
+  if (!text.startsWith('#EXTM3U')) return go(src);
   const lines = text.split(/\r?\n/);
 
   // Een losse mediaplaylist (één kwaliteit): verpak hem in een hoofdplaylist met ons spoor.
   if (!lines.some((l) => l.startsWith('#EXT-X-STREAM-INF'))) {
-    if (!(await hasCaptions({ text, base }, req))) return Response.redirect(src, 302);
+    if (!(await hasCaptions({ text, base }, req))) return go(src);
     return playlist([
       '#EXTM3U',
-      mediaLine('tony', 'en', link(url, '/cc.m3u8', { u: base, c: 1, p })),
+      wantNl
+        ? mediaLine('tony', 'nl', link(url, '/cc.m3u8', { u: base, c: 1, p, t: 'nl', s: 'en' }), 'Nederlands (vertaald)')
+        : mediaLine('tony', 'en', link(url, '/cc.m3u8', { u: base, c: 1, p })),
       '#EXT-X-STREAM-INF:BANDWIDTH=2000000,SUBTITLES="tony",CLOSED-CAPTIONS=NONE',
       base,
       '',
@@ -213,9 +288,11 @@ async function master(url, req, src) {
     // Kan de worker deze kwaliteit niet ophalen (bijvoorbeeld alleen in de VS te zien)? Dan ook de
     // beeldjes niet: de tv krijgt dan gewoon de originele playlist.
     let media;
-    try { media = await getText(lowest.uri, req); } catch { return Response.redirect(src, 302); }
-    if (!ccs.length && !(await hasCaptions(media, req))) return Response.redirect(src, 302);
-    if (lowest) ccTrack = mediaLine('tony', langOf(cc.a) || 'en', link(url, '/cc.m3u8', { u: lowest.uri, c: n, p }));
+    try { media = await getText(lowest.uri, req); } catch { return go(src); }
+    if (!ccs.length && !(await hasCaptions(media, req))) return go(src);
+    const from = langOf(cc.a) || 'en';
+    if (wantNl && from !== 'nl') ccTrack = mediaLine('tony', 'nl', link(url, '/cc.m3u8', { u: lowest.uri, c: n, p, t: 'nl', s: from }), 'Nederlands (vertaald)');
+    else ccTrack = mediaLine('tony', from, link(url, '/cc.m3u8', { u: lowest.uri, c: n, p }));
   }
 
   const out = [];
@@ -228,7 +305,10 @@ async function master(url, req, src) {
       if (a.TYPE === 'SUBTITLES') {
         if (!chosen.has(i)) return;
         let line = setAttr(setAttr(l, 'DEFAULT', 'YES'), 'AUTOSELECT', 'YES');
-        line = line.replace(/URI="([^"]*)"/, (_, u) => `URI="${link(url, '/sub.m3u8', { u: abs(u, base), p })}"`);
+        const from = langOf(a) || 'en';
+        const tr = wantNl && from !== 'nl';
+        line = line.replace(/URI="([^"]*)"/, (_, u) => `URI="${link(url, '/sub.m3u8', { u: abs(u, base), p, ...(tr ? { t: 'nl', s: from } : {}) })}"`);
+        if (tr) line = setAttr(setAttr(line, 'LANGUAGE', '"nl"'), 'NAME', '"Nederlands (vertaald)"');
         out.push(line);
         return;
       }
@@ -250,8 +330,8 @@ async function master(url, req, src) {
   return playlist(out.join('\n') + '\n');
 }
 
-function mediaLine(group, lang, uri) {
-  return `#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="${group}",NAME="${NAMES[lang] || lang}",LANGUAGE="${lang}",DEFAULT=YES,AUTOSELECT=YES,FORCED=NO,URI="${uri}"`;
+function mediaLine(group, lang, uri, name = NAMES[lang] || lang) {
+  return `#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="${group}",NAME="${name}",LANGUAGE="${lang}",DEFAULT=YES,AUTOSELECT=YES,FORCED=NO,URI="${uri}"`;
 }
 
 // ---------- Bestaande ondertitels (WebVTT) iets lager ----------
@@ -259,20 +339,21 @@ function mediaLine(group, lang, uri) {
 async function subList(url, req, src) {
   const p = pos(url);
   const { text, base } = await getText(src, req);
-  if (!text.startsWith('#EXTM3U')) return Response.redirect(src, 302);
+  if (!text.startsWith('#EXTM3U')) return go(src);
   const mp4 = /#EXT-X-MAP/.test(text); // ondertitels in mp4: laten zoals ze zijn
   const out = text.split(/\r?\n/).map((l) => {
     if (!l || l.startsWith('#')) return absUris(l, base);
-    return mp4 ? abs(l, base) : link(url, '/sub.vtt', { u: abs(l, base), p });
+    return mp4 ? abs(l, base) : link(url, '/sub.vtt', { u: abs(l, base), p, t: url.searchParams.get('t'), s: url.searchParams.get('s') });
   });
   return playlist(out.join('\n'));
 }
 
-async function subVtt(url, req, src) {
+async function subVtt(url, req, src, env) {
   const p = pos(url);
   const res = await get(src, req, 60);
   const text = (await res.text()).replace(/^\uFEFF/, '');
   if (!text.startsWith('WEBVTT')) return vtt(text);
+  if (url.searchParams.get('t') === 'nl') return vtt(await translatedVtt(text, p, env, url.searchParams.get('s') || 'en'));
   // De tijdregel van elke cue krijgt onze plaats; eigen plaatsing van de omroep vervalt.
   // Opvulspaties (vaak van omgezette bijschriften) gaan weg, anders staat de tekst scheef.
   // Een regel met alleen spaties verdwijnt helemaal: leeg gemaakt zou hij de cue afbreken.
@@ -285,6 +366,31 @@ async function subVtt(url, req, src) {
     out.push(line.replace(/<c(\.[\w-]+)*>[ \t]*<\/c>/g, '').replace(/[ \t]+$/, ''));
   }
   return vtt(out.join('\n'));
+}
+
+// Vertaalde WebVTT: opeenvolgende cues waarin de tekst alleen aangroeit (woord voor woord
+// getypte bijschriften) worden één cue met de volledige tekst; die vertalen we in één keer.
+async function translatedVtt(text, p, env, from) {
+  const blocks = text.split(/\r?\n\r?\n/);
+  const head = blocks[0].split(/\r?\n/).filter((l) => l.startsWith('WEBVTT') || l.startsWith('X-TIMESTAMP-MAP')).join('\n');
+  const cues = [];
+  for (const b of blocks.slice(1)) {
+    const lines = b.split(/\r?\n/);
+    const k = lines.findIndex((l) => l.includes('-->'));
+    if (k < 0) continue;
+    const m = lines[k].match(/^\s*(\S+)\s+-->\s+(\S+)/);
+    if (!m) continue;
+    const t = plain(lines.slice(k + 1).join(' '));
+    if (t) cues.push({ start: m[1], end: m[2], text: t });
+  }
+  const merged = [];
+  for (const c of cues) {
+    const last = merged[merged.length - 1];
+    if (last && last.end === c.start && c.text.startsWith(last.text)) { last.end = c.end; last.text = c.text; }
+    else merged.push({ ...c });
+  }
+  const { out } = await translate(env, merged.map((c) => c.text), from, 'nl');
+  return `${head}\n\n` + merged.map((c, i) => `${c.start} --> ${c.end} ${settings(p)}\n${escape(layout([out[i]]))}`).join('\n\n') + '\n';
 }
 
 // ---------- Bijschriften (CEA-608) omzetten ----------
@@ -313,7 +419,7 @@ async function ccList(url, req, src) {
       const seg = abs(l, base);
       const skip = fmp4 || key?.bad;
       out.push(link(url, '/cc.vtt', skip ? { u: seg, x: 1 } : {
-        u: seg, b: prev, d: dur.toFixed(3), c, p,
+        u: seg, b: prev, d: dur.toFixed(3), c, p, t: url.searchParams.get('t'), s: url.searchParams.get('s'),
         k: key?.uri, iv: key ? (key.iv || '0x' + seq.toString(16).padStart(32, '0')) : '',
         bk: key?.uri, biv: key && prev ? (key.iv || '0x' + (seq - 1).toString(16).padStart(32, '0')) : '',
       }));
@@ -338,7 +444,7 @@ async function segment(src, req, key, iv) {
   return new Uint8Array(buf);
 }
 
-async function ccVtt(url, req, src) {
+async function ccVtt(url, req, src, env) {
   if (url.searchParams.get('x')) return vtt(emptyVtt());
   const q = url.searchParams;
   const p = pos(url);
@@ -369,15 +475,21 @@ async function ccVtt(url, req, src) {
   events.sort((a, b) => a[0] - b[0] || a[3] - b[3]);
   const changes = decode608(events, chan);
 
-  let body = `WEBVTT\nX-TIMESTAMP-MAP=MPEGTS:${base},LOCAL:00:00:00.000\n\n`;
+  const cues = [];
   for (let i = 0; i < changes.length; i++) {
     const { t, text } = changes[i];
     if (!text) continue;
-    let to = Math.min(i + 1 < changes.length ? changes[i + 1].t : Infinity, t + MAX_CUE, end);
+    const to = Math.min(i + 1 < changes.length ? changes[i + 1].t : Infinity, t + MAX_CUE, end);
     const from = Math.max(t, 0);
     if (to - from < 0.05) continue;
-    body += `${stamp(from)} --> ${stamp(to)} ${settings(p)}\n${escape(text)}\n\n`;
+    cues.push({ from, to, text });
   }
+  if (q.get('t') === 'nl' && cues.length) {
+    const { out } = await translate(env, cues.map((c) => c.text.replace(/\n/g, ' ')), q.get('s') || 'en', 'nl');
+    cues.forEach((c, i) => { if (out[i] && out[i] !== plain(c.text)) c.text = layout([out[i]]); });
+  }
+  let body = `WEBVTT\nX-TIMESTAMP-MAP=MPEGTS:${base},LOCAL:00:00:00.000\n\n`;
+  for (const c of cues) body += `${stamp(c.from)} --> ${stamp(c.to)} ${settings(p)}\n${escape(c.text)}\n\n`;
   return vtt(body);
 }
 

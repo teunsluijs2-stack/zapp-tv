@@ -875,13 +875,20 @@ function setupAirplayPreview() {
   player.addEventListener('mode', () => setTimeout(sync, 300));
   video.addEventListener('play', () => { if (src) local.play().catch(() => {}); });
   video.addEventListener('pause', () => { if (src) local.pause(); });
-  const text = () => {
-    const t = [...local.textTracks].find((x) => x.mode === 'hidden');
-    return t ? tidyCaptions([...(t.activeCues || [])].sort((a, b) => a.startTime - b.startTime).map((c) => c.text)) : '';
+  const shown = () => [...local.textTracks].find((x) => x.mode === 'hidden');
+  const text = (map = (x) => x) => {
+    const t = shown();
+    return t ? tidyCaptions([...(t.activeCues || [])].sort((a, b) => a.startTime - b.startTime).map((c) => map(c.text))) : '';
   };
+  const upcoming = (ahead = 30) => {
+    const t = shown();
+    const now = local.currentTime;
+    return t ? [...(t.cues || [])].filter((c) => c.endTime >= now && c.startTime <= now + ahead).map((c) => c.text) : [];
+  };
+  const lang = () => { const t = shown(); return t ? (t.language || '').toLowerCase() : null; };
   const tracks = () => [...local.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles')
     .map((t) => ({ label: t.label, lang: (t.language || '').toLowerCase() }));
-  return { sync, cc, text, tracks, active: () => !!src };
+  return { sync, cc, text, tracks, upcoming, lang, active: () => !!src };
 }
 let airplayPreview = null;
 
@@ -1050,6 +1057,55 @@ function updateCc() {
 const ccLang = () => store.get('ccLang', '') || getLang();
 let paintCc = () => {};
 
+// ---------- Vertalen naar het Nederlands (via de ondertitelserver) ----------
+// Heeft een zender geen Nederlandse ondertiteling, dan vertaalt de server de Engelse. Op de tv
+// gebeurt dat in de playlist (AirPlay); op de telefoon vertaalt de app de regels hier, alvast
+// een halve minuut vooruit, zodat de vertaling klaarstaat als de regel in beeld komt.
+const cleanCue = (t) => String(t || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+const tr = { done: new Map(), queue: new Set(), busy: false, until: 0, warned: false };
+// Welke taal heeft de tekst die de telefoon nu toont? (tijdens AirPlay: de tweede speler)
+const shownLang = () => (airplayPreview?.active() ? airplayPreview.lang() : player.captionLang);
+function translating() {
+  const l = shownLang();
+  return player.captionsOn && ccLang() === 'nl' && !!player.ccServer && l != null && !l.startsWith('nl');
+}
+function trText(t) {
+  const k = cleanCue(t);
+  if (!k) return t;
+  const v = tr.done.get(k);
+  if (v != null) return v;
+  if (Date.now() >= tr.until) { tr.queue.add(k); trFlush(); }
+  return t;
+}
+async function trFlush() {
+  if (tr.busy || !tr.queue.size || !player.ccServer) return;
+  tr.busy = true;
+  const q = [...tr.queue].slice(0, 30);
+  q.forEach((k) => tr.queue.delete(k));
+  try {
+    const r = await fetch(`${player.ccServer}/vertaal`, { method: 'POST', body: JSON.stringify({ q, s: (shownLang() || 'en').slice(0, 2) || 'en' }), headers: { 'content-type': 'text/plain' } });
+    const { t = [], ok } = await r.json();
+    q.forEach((k, i) => { if (t[i] && t[i] !== k) tr.done.set(k, t[i]); });
+    if (tr.done.size > 3000) tr.done.delete(tr.done.keys().next().value);
+    if (!ok && !q.some((k) => tr.done.has(k))) {
+      tr.until = Date.now() + 10 * 60e3;
+      if (!tr.warned) { tr.warned = true; toast(L('Vertalen lukt nu niet (de gratis hoeveelheid van vandaag is misschien op). Je ziet de Engelse ondertiteling.', 'Translating is not possible now (today\'s free amount may be used up). You see the English subtitles.')); }
+    }
+  } catch {
+    tr.until = Date.now() + 60e3;
+  } finally {
+    tr.busy = false;
+    paintCc();
+    if (tr.queue.size) setTimeout(trFlush, 300);
+  }
+}
+setInterval(() => {
+  if (!translating() || Date.now() < tr.until || document.hidden) return;
+  const next = airplayPreview?.active() ? airplayPreview.upcoming() : player.upcomingCaptions(30);
+  for (const t of next) { const k = cleanCue(t); if (k && !tr.done.has(k)) tr.queue.add(k); }
+  trFlush();
+}, 2000);
+
 function setupCaptions() {
   // Eenmaal aangezet blijft ondertiteling aan, ook bij andere zenders; taal volgt de app.
   player.setCaptions(store.get('cc', false), ccLang());
@@ -1057,7 +1113,8 @@ function setupCaptions() {
   // Tijdens AirPlay toont de telefoon de tweede speler; de tekst komt dan uit die speler.
   const paint = () => {
     if ($('cc-layer').hidden) return;
-    const text = airplayPreview?.active() ? airplayPreview.text() : player.captionText();
+    const map = translating() ? trText : undefined;
+    const text = airplayPreview?.active() ? airplayPreview.text(map) : player.captionText(map);
     if (layer.textContent !== text) layer.textContent = text;
   };
   paintCc = paint;
@@ -1082,7 +1139,8 @@ function setupCaptions() {
     const got = t?.reload ? lang : player.captionLang;
     const name = NAMES[got] || (t?.label && !/^(cc\d|captions?|subtitles?|unknown)$/i.test(t.label) ? t.label : '');
     let msg = on ? L(`Ondertiteling aan${name ? ` (${name})` : ''}`, `Subtitles on${name ? ` (${name})` : ''}`) : L('Ondertiteling uit', 'Subtitles off');
-    if (on && got && !got.startsWith(lang)) msg = L(`Deze zender heeft geen ${NAMES[lang] || lang}; je ziet ${name || 'de beschikbare taal'}.`, `This channel has no ${NAMES[lang] || lang}; showing ${name || 'the available language'}.`);
+    if (on && lang === 'nl' && translating()) msg = L('Ondertiteling aan: Nederlands, automatisch vertaald', 'Subtitles on: Dutch, machine translated');
+    else if (on && got && !got.startsWith(lang)) msg = L(`Deze zender heeft geen ${NAMES[lang] || lang}; je ziet ${name || 'de beschikbare taal'}.`, `This channel has no ${NAMES[lang] || lang}; showing ${name || 'the available language'}.`);
     if (on && t?.reload) msg += L('. Je tv laadt de zender even opnieuw met deze taal.', '. Your TV briefly reloads the channel with this language.');
     else if (on && video.webkitCurrentPlaybackTargetIsWireless) msg += L('. Gaat mee naar je tv via AirPlay.', '. Sent to your TV over AirPlay.');
     toast(msg);
@@ -1094,11 +1152,15 @@ function setupCaptions() {
     // Tijdens AirPlay speelt de tweede speler de originele stream: die kent alle talen.
     const tracks = airplayPreview?.active() ? airplayPreview.tracks() : player.captionTracks();
     const have = new Set(tracks.map((t) => (t.lang || '').slice(0, 2)));
-    const cur = player.captionLang;
+    const cur = translating() ? 'nl' : player.captionLang;
     const langs = ['nl', 'en', ...[...have].filter((l) => l && l !== 'nl' && l !== 'en')];
     const opt = (val, label, sub, ok = true) => `<button class="cc-opt${(val === 'off' ? cur === null : cur !== null && (cur || '').startsWith(val)) ? ' on' : ''}" data-cc="${val}"${ok ? '' : ' disabled'}>${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
+    // Nederlands zonder Nederlandse ondertiteling: automatisch vertaald via de ondertitelserver.
+    const canTranslate = !!player.ccServer && tracks.length > 0;
+    const sub = (l) => (have.has(l) ? '' : l === 'nl' && canTranslate ? L('automatisch vertaald', 'machine translated') : L('niet bij deze zender', 'not on this channel'));
+    const ok = (l) => have.has(l) || (l === 'nl' && canTranslate);
     menu.innerHTML = opt('off', L('Uit', 'Off'))
-      + langs.map((l) => opt(l, NAMES[l] || l, have.has(l) ? '' : L('niet bij deze zender', 'not on this channel'), have.has(l))).join('')
+      + langs.map((l) => opt(l, NAMES[l] || l, sub(l), ok(l))).join('')
       + (have.has('') && !langs.some((l) => have.has(l)) ? opt('und', L('Ondertiteling', 'Subtitles'), L('taal onbekend', 'language unknown')) : '');
     if (video.webkitCurrentPlaybackTargetIsWireless) {
       menu.innerHTML += `<p class="cc-tip">${player.ccServer

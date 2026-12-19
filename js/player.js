@@ -322,18 +322,30 @@ export class Player extends EventTarget {
     return chosen ? { label: chosen.label, lang: chosen.lang } : null;
   }
 
-  /** De tekst die nu in beeld hoort (buffer-stand), of ''. */
-  captionText() {
+  /** De tekst die nu in beeld hoort, of ''. `map` past elke regel aan (bijvoorbeeld vertalen). */
+  captionText(map = (x) => x) {
     if (!this.#cc.on) return '';
     if (this.mode === 'native') {
       const t = this.#nativeTracks().find((x) => x.mode === 'hidden');
-      return t ? tidyCaptions([...(t.activeCues || [])].sort((a, b) => a.startTime - b.startTime).map((c) => c.text)) : '';
+      return t ? tidyCaptions([...(t.activeCues || [])].sort((a, b) => a.startTime - b.startTime).map((c) => map(c.text))) : '';
     }
     if (this.mode !== 'buffer') return '';
     const t = this.#cc.tracks.find((x) => x.id === this.#cc.active);
     if (!t) return '';
     const now = this.video.currentTime;
-    return tidyCaptions(t.cues.filter((x) => x.start <= now && now < x.end).sort((a, b) => a.start - b.start).map((c) => c.text));
+    return tidyCaptions(t.cues.filter((x) => x.start <= now && now < x.end).sort((a, b) => a.start - b.start).map((c) => map(c.text)));
+  }
+
+  /** De regels van nu tot `ahead` seconden verder (om alvast te vertalen). */
+  upcomingCaptions(ahead = 30) {
+    if (!this.#cc.on) return [];
+    const now = this.video.currentTime;
+    if (this.mode === 'native') {
+      const t = this.#nativeTracks().find((x) => x.mode === 'hidden' || x.mode === 'showing');
+      return t ? [...(t.cues || [])].filter((c) => c.endTime >= now && c.startTime <= now + ahead).map((c) => c.text) : [];
+    }
+    const t = this.#cc.tracks.find((x) => x.id === this.#cc.active);
+    return t ? t.cues.filter((c) => c.end >= now && c.start <= now + ahead).map((c) => c.text) : [];
   }
 
   #onNativeError() {
@@ -358,7 +370,9 @@ export class Player extends EventTarget {
     const s = (this.ccServer || '').replace(/\/+$/, '');
     if (!s || !url || !this.#cc.on || this.channel?.radio || this.#tvFailed === url) return url;
     if (!/^https?:\/\//i.test(url) || /\.(mp3|aac|m4a|ogg)(\?|$)/i.test(url)) return url;
-    return `${s}/m3u8?l=${encodeURIComponent((this.#cc.prefer || 'en').slice(0, 2))}&u=${encodeURIComponent(url)}`;
+    const l = (this.#cc.prefer || 'en').slice(0, 2);
+    // Nederlands: heeft de zender het niet, dan vertaalt de server de Engelse ondertiteling.
+    return `${s}/m3u8?l=${encodeURIComponent(l)}${l === 'nl' ? '&t=1' : ''}&u=${encodeURIComponent(url)}`;
   }
 
   /** Gaat de tv nu via de ondertitelserver? */

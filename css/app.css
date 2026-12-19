@@ -652,3 +652,15 @@ body.tv-mode { overflow: hidden; }
 body.tv-mode .player-wrap { position: fixed; inset: 0; z-index: 300; }
 body.tv-mode .stage { position: fixed; inset: 0; max-height: none; aspect-ratio: auto; height: 100%; }
 body.tv-mode .cc-layer span { font-size: clamp(18px, 3.4vw, 38px); }
+/* CC-menu: kies Uit, Nederlands of English */
+.cc-menu { position: absolute; top: 44px; right: 8px; z-index: 7; display: grid; gap: 2px; min-width: 190px; max-width: 250px; padding: 6px;
+  border-radius: 14px; background: rgba(14, 16, 22, .96); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.55); animation: hint-in .18s ease-out both; }
+.cc-menu[hidden] { display: none; }
+.cc-opt { display: flex; flex-direction: column; align-items: flex-start; padding: 9px 12px; border-radius: 9px; font-size: 14px; font-weight: 600; text-align: left; color: var(--text); }
+.cc-opt small { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.cc-opt.on { background: rgba(255,159,28,.14); color: #ffd9a8; }
+.cc-opt:disabled { opacity: .45; }
+.cc-tip { margin: 4px 6px 2px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+/* VPN-scherm: verkeerd land na de opdracht */
+.vpn-fix { margin: 0 0 14px; padding: 12px; border-radius: 12px; background: rgba(255,159,28,.1); border: 1px solid rgba(255,159,28,.35); }
+.vpn-fix p { margin: 0 0 4px; font-size: 13px; line-height: 1.45; }

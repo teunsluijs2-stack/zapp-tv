@@ -619,25 +619,6 @@ function vpnTvSheet(kind) {
   $('cast-sheet').hidden = false;
 }
 
-// Ondertiteling tijdens AirPlay: Tony TV stuurt het spoor mee, maar niet elke tv toont het.
-// Spiegelen toont de ondertiteling van de telefoon wel op de tv.
-function ccTvSheet() {
-  sheetHead(L('Ondertiteling op je tv', 'Subtitles on your TV'), 'AirPlay');
-  const body = $('cast-body');
-  body.innerHTML = `<p class="install-lead">${L('Tony TV stuurt de ondertiteling mee, maar niet elke tv toont die via AirPlay (veel Android- en Google TV-toestellen niet). Zie je ze niet op de tv? Spiegel dan je scherm: de ondertiteling van je telefoon staat dan mee in beeld.', 'Tony TV sends the subtitles along, but not every TV shows them over AirPlay (many Android and Google TV sets do not). Not seeing them on the TV? Mirror your screen: the subtitles from your phone are then part of the picture.')}</p>
-    <ol class="install-steps tv-steps">
-      <li><span>${L('Tik hieronder op <b>Spiegelen met ondertiteling</b>.', 'Tap <b>Mirror with subtitles</b> below.')}</span></li>
-      <li><span>${L('Veeg rechtsboven omlaag voor het Bedieningspaneel, tik op <b>Scherm synchroniseren</b> en kies je tv. Draai daarna je telefoon.', 'Swipe down from the top right for Control Center, tap <b>Screen Mirroring</b> and choose your TV. Then turn your phone sideways.')}</span></li>
-    </ol>
-    <button class="pill primary sheet-btn" data-mirror>${L('Spiegelen met ondertiteling', 'Mirror with subtitles')}</button>`;
-  body.querySelector('[data-mirror]').addEventListener('click', () => {
-    player.setMirrorOnly(true);
-    $('cast-sheet').hidden = true;
-    tvMode(true);
-  });
-  $('cast-sheet').hidden = false;
-}
-
 // Tv-modus: het beeld vult het hele scherm, met de ondertiteling van de app. Bedoeld voor
 // spiegelen: in het volledige scherm van iOS zelf zou de stream alsnog naar de tv gaan.
 function tvMode(on) {
@@ -682,7 +663,7 @@ function stopCasting() {
 
 function castTo(c) {
   if (!c?.urls?.length) return;
-  castApi.cast(c).then((ok) => { if (ok) castApi.setCaptions?.(player.captionsOn, getLang()); if (!ok) toast(L(`${c.name} kan niet naar je tv. Probeer een andere zender.`, `${c.name} cannot go to your TV. Try another channel.`)); });
+  castApi.cast(c).then((ok) => { if (ok) castApi.setCaptions?.(player.captionsOn, ccLang()); if (!ok) toast(L(`${c.name} kan niet naar je tv. Probeer een andere zender.`, `${c.name} cannot go to your TV. Try another channel.`)); });
 }
 
 const castName = () => castApi?.deviceName || L('je tv', 'your TV');
@@ -836,7 +817,7 @@ function setupAirplayPreview() {
   let src = '';
   const cc = () => {
     const list = [...local.textTracks].filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
-    const lang = getLang();
+    const lang = ccLang();
     const pick = player.captionsOn ? (list.find((t) => (t.language || '').toLowerCase().startsWith(lang)) || list.find((t) => (t.language || '').toLowerCase().startsWith('en')) || list[0]) : null;
     for (const t of list) t.mode = t === pick ? 'showing' : 'disabled';
   };
@@ -1022,9 +1003,12 @@ function updateCc() {
   if ($('cc-layer').hidden) $('cc-layer').firstElementChild.textContent = '';
 }
 
+// Gekozen ondertiteltaal: eigen keuze in het CC-menu, anders de taal van de app.
+const ccLang = () => store.get('ccLang', '') || getLang();
+
 function setupCaptions() {
   // Eenmaal aangezet blijft ondertiteling aan, ook bij andere zenders; taal volgt de app.
-  player.setCaptions(store.get('cc', false), getLang());
+  player.setCaptions(store.get('cc', false), ccLang());
   const layer = $('cc-layer').firstElementChild;
   const paint = () => {
     if ($('cc-layer').hidden) return;
@@ -1035,20 +1019,44 @@ function setupCaptions() {
   video.addEventListener('seeked', paint);
   player.addEventListener('captions', updateCc);
   player.addEventListener('mode', updateCc);
-  onLangChange(() => { player.setCaptions(player.captionsOn, getLang()); updateCc(); });
-  $('btn-cc').onclick = () => {
-    const on = !player.captionsOn;
-    const t = player.setCaptions(on, getLang());
-    if (castApi?.connected) castApi.setCaptions?.(on, getLang());
+  onLangChange(() => { if (!store.get('ccLang', '')) player.setCaptions(player.captionsOn, ccLang()); updateCc(); });
+  // CC: een klein menu met Uit, Nederlands en English (en andere talen die de zender meestuurt).
+  const menu = $('cc-menu');
+  const NAMES = { nl: 'Nederlands', en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français' };
+  const choose = (lang) => {
+    menu.hidden = true;
+    const on = lang !== 'off';
+    if (on) store.set('ccLang', lang);
+    const t = player.setCaptions(on, on ? lang : ccLang());
+    if (castApi?.connected) castApi.setCaptions?.(on, ccLang());
     airplayPreview?.cc();
     store.set('cc', on);
-    if (on && video.webkitCurrentPlaybackTargetIsWireless) { updateCc(); ccTvSheet(); return; }
     updateCc();
     paint();
-    const name = t?.label && !/^(cc\d|captions?|subtitles?)$/i.test(t.label) ? ` (${t.label})` : '';
-    toast(on ? L(`Ondertiteling aan${name}`, `Subtitles on${name}`) : L('Ondertiteling uit', 'Subtitles off'));
+    const got = player.captionLang;
+    const name = NAMES[got] || (t?.label && !/^(cc\d|captions?|subtitles?|unknown)$/i.test(t.label) ? t.label : '');
+    let msg = on ? L(`Ondertiteling aan${name ? ` (${name})` : ''}`, `Subtitles on${name ? ` (${name})` : ''}`) : L('Ondertiteling uit', 'Subtitles off');
+    if (on && got && !got.startsWith(lang)) msg = L(`Deze zender heeft geen ${NAMES[lang] || lang}; je ziet ${name || 'de beschikbare taal'}.`, `This channel has no ${NAMES[lang] || lang}; showing ${name || 'the available language'}.`);
+    if (on && video.webkitCurrentPlaybackTargetIsWireless) msg += L('. Gaat mee naar je tv via AirPlay.', '. Sent to your TV over AirPlay.');
+    toast(msg);
     showOsd();
   };
+  $('btn-cc').onclick = (e) => {
+    e.stopPropagation();
+    if (!menu.hidden) { menu.hidden = true; return; }
+    const have = new Set(player.captionTracks().map((t) => (t.lang || '').slice(0, 2)));
+    const cur = player.captionLang;
+    const langs = ['nl', 'en', ...[...have].filter((l) => l && l !== 'nl' && l !== 'en')];
+    const opt = (val, label, sub, ok = true) => `<button class="cc-opt${(val === 'off' ? cur === null : cur !== null && (cur || '').startsWith(val)) ? ' on' : ''}" data-cc="${val}"${ok ? '' : ' disabled'}>${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
+    menu.innerHTML = opt('off', L('Uit', 'Off'))
+      + langs.map((l) => opt(l, NAMES[l] || l, have.has(l) ? '' : L('niet bij deze zender', 'not on this channel'), have.has(l))).join('')
+      + (have.has('') && !langs.some((l) => have.has(l)) ? opt('und', L('Ondertiteling', 'Subtitles'), L('taal onbekend', 'language unknown')) : '');
+    if (video.webkitCurrentPlaybackTargetIsWireless) menu.innerHTML += `<p class="cc-tip">${L('Gaat mee via AirPlay. Niet te zien op je tv? Zet op de tv bij de AirPlay-instellingen <b>Ondertiteling en bijschriften</b> aan.', 'Sent over AirPlay. Not visible on your TV? On the TV, switch on <b>Subtitles and Captioning</b> in the AirPlay settings.')}</p>`;
+    menu.querySelectorAll('[data-cc]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); choose(b.dataset.cc); }));
+    menu.hidden = false;
+    showOsd();
+  };
+  document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true; });
 }
 
 // ---------- Wat vind je leuk? ----------
@@ -1209,7 +1217,7 @@ function bind() {
     $('btn-airplay').classList.toggle('on', e.detail.wireless);
     toast(e.detail.wireless
       ? (player.captionsOn
-        ? L('AirPlay: beeld en geluid op je tv. Geen ondertiteling op de tv? Tik op CC.', 'AirPlay: picture and sound on your TV. No subtitles on the TV? Tap CC.')
+        ? L('AirPlay: beeld, geluid en ondertiteling naar je tv.', 'AirPlay: picture, sound and subtitles to your TV.')
         : L('AirPlay: beeld en geluid op je tv. Je ziet de zender hier ook, zonder geluid.', 'AirPlay: picture and sound on your TV. You also see the channel here, without sound.'))
       : L('AirPlay gestopt.', 'AirPlay stopped.'));
   });

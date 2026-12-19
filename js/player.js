@@ -185,7 +185,9 @@ export class Player extends EventTarget {
       for (const t of tracks) {
         const sub = t.subtitleTrack || null;
         if (this.#cc.tracks.some((x) => (t._id && x.id === t._id) || (sub && x.sub === sub))) continue;
-        this.#cc.tracks.push({ id: t._id || `sub:${t.label}:${sub?.lang || ''}`, sub, label: t.label || '', lang: (sub?.lang || '').toLowerCase(), kind: t.kind, cues: [] });
+        // CEA-608 in de stream: CC1 is (bijna altijd) Engels, CC2 Spaans; CC3/CC4 onbekend.
+        const lang = (sub?.lang || { textTrack1: 'en', textTrack2: 'es' }[t._id] || '').toLowerCase();
+        this.#cc.tracks.push({ id: t._id || `sub:${t.label}:${sub?.lang || ''}`, sub, label: t.label || '', lang, kind: t.kind, cues: [] });
       }
       this.#ccApply();
       this.#emit('captions');
@@ -193,7 +195,14 @@ export class Player extends EventTarget {
     hls.on(Hls.Events.CUES_PARSED, (_, { track, cues, subtitleTrack }) => {
       const t = this.#cc.tracks.find((x) => (subtitleTrack ? x.sub === subtitleTrack : x.id === track));
       if (!t) return;
-      for (const c of cues) t.cues.push({ start: c.startTime, end: c.endTime, text: c.text });
+      for (const c of cues) {
+        // Opschonen: opmaakcodes en dubbele spaties weg; dezelfde regel (bij het opnieuw laden
+        // van een live-stuk) niet nog eens opnemen, anders staat de tekst dubbel in beeld.
+        const text = String(c.text || '').replace(/<[^>]+>/g, '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').replace(/[ \t]+/g, ' ').trim();
+        if (!text) continue;
+        if (t.cues.some((x) => x.text === text && Math.abs(x.start - c.startTime) < 1.5)) continue;
+        t.cues.push({ start: c.startTime, end: c.endTime, text });
+      }
       if (t.cues.length > 600) t.cues.splice(0, t.cues.length - 600); // alleen het laatste uur of zo bewaren
     });
     // Na de eigen keuze van hls.js (standaardspoor) onze voorkeur toepassen.
@@ -233,7 +242,19 @@ export class Player extends EventTarget {
 
   #pick(list, langOf) {
     const p = this.#cc.prefer;
-    return list.find((t) => langOf(t).startsWith(p)) || list.find((t) => langOf(t).startsWith('en')) || list[0] || null;
+    return list.find((t) => langOf(t).startsWith(p)) || list.find((t) => langOf(t).startsWith('en'))
+      || list.find((t) => !langOf(t)) || list[0] || null;
+  }
+
+  /** De taal van het spoor dat nu getoond wordt ('' als onbekend), of null als uit. */
+  get captionLang() {
+    if (!this.#cc.on) return null;
+    if (this.mode === 'native') {
+      const t = this.#nativeTracks().find((x) => x.mode === 'showing');
+      return t ? (t.language || '').toLowerCase() : null;
+    }
+    const t = this.#cc.tracks.find((x) => x.id === this.#cc.active);
+    return t ? t.lang : null;
   }
 
   #ccApply() {
@@ -249,7 +270,8 @@ export class Player extends EventTarget {
     // Ondertitel-playlists laadt hls.js alleen als er een spoor gekozen is.
     if (this.hls?.subtitleTracks?.length) {
       const subs = this.hls.subtitleTracks;
-      const i = on ? Math.max(0, subs.findIndex((t) => (t.lang || '').toLowerCase().startsWith(this.#cc.prefer))) : -1;
+      const by = (l) => subs.findIndex((t) => (t.lang || '').toLowerCase().startsWith(l));
+      const i = on ? [by(this.#cc.prefer), by('en'), 0].find((x) => x >= 0) : -1;
       this.hls.subtitleDisplay = on;
       this.hls.subtitleTrack = i;
     }
@@ -262,7 +284,16 @@ export class Player extends EventTarget {
     const t = this.#cc.tracks.find((x) => x.id === this.#cc.active);
     if (!t) return '';
     const now = this.video.currentTime;
-    return t.cues.filter((c) => c.start <= now && now < c.end).map((c) => c.text).join('\n');
+    // Rustig en leesbaar: elke regel één keer, hoogstens de laatste twee regels.
+    const lines = [];
+    for (const c of t.cues.filter((x) => x.start <= now && now < x.end).sort((a, b) => a.start - b.start)) {
+      for (const line of c.text.split('\n').map((l) => l.trim()).filter(Boolean)) {
+        const i = lines.indexOf(line);
+        if (i !== -1) lines.splice(i, 1);
+        lines.push(line);
+      }
+    }
+    return lines.slice(-2).join('\n');
   }
 
   #onNativeError() {

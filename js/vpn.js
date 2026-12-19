@@ -103,9 +103,24 @@ export const canShortcut = () => isIOS;
 export const oneTap = () => isIOS && !!read().sc;
 let toastFn = null;
 let checkTimer = 0;
+// Na de opdracht: even wachten (de verbinding start nog), dan meten. Verbindt Windscribe met een
+// ander land dan gekozen, dan het VPN-scherm met de knop om het land in Windscribe te kiezen.
+function afterShortcut(ran) {
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(async () => {
+    await refresh();
+    if (ran === SC_ON && current && !onTarget()) { write({ fix: true }); openVpn(); }
+  }, 4000);
+}
+// Als app op het beginscherm kan Opdrachten niet zelf terugspringen (iOS kent geen link naar
+// een web-app): dan tik je linksboven op ◀. In Safari springt Opdrachten na afloop terug.
+export const standalone = () => !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 export function runShortcut(name) {
   write({ ran: name, ranAt: Date.now() });
-  location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(name)}`;
+  const n = encodeURIComponent(name);
+  if (standalone()) { location.href = `shortcuts://run-shortcut?name=${n}`; return; }
+  const back = (v) => encodeURIComponent(`${location.origin}${location.pathname}?vpn=${v}`);
+  location.href = `shortcuts://x-callback-url/run-shortcut?name=${n}&x-success=${back('ok')}&x-error=${back('fout')}&x-cancel=${back('stop')}`;
 }
 const target = () => read().target || 'us';
 // Staat de VPN (volgens de gemeten locatie) op het gekozen land?
@@ -115,7 +130,7 @@ const onTarget = () => !!current && current === target();
 export function connectFor(cc, toast) {
   write({ target: cc, on: true });
   if (oneTap()) {
-    toast?.(L('VPN gaat aan via Opdrachten…', 'Turning the VPN on via Shortcuts…'));
+    toast?.(standalone() ? L('VPN gaat aan. Tik daarna linksboven op ◀ om terug te gaan.', 'Turning the VPN on. Then tap ◀ at the top left to come back.') : L('VPN gaat aan via Opdrachten…', 'Turning the VPN on via Shortcuts…'));
     runShortcut(SC_ON);
   } else openVpn();
 }
@@ -129,6 +144,8 @@ export function openVpn() {
     const place = PLACES().find((p) => p.cc === target());
     const now = current ? `${flagOf(current)} ${L('Je kijkt nu vanuit', 'You are watching from')} <strong>${inCountry(current)}</strong>` : L('Even kijken vanuit welk land je kijkt…', 'Checking which country you are watching from…');
     const match = onTarget();
+    if (match && read().fix) write({ fix: false });
+    const fix = !!read().fix && !!current && !match;
     const pc = `${place?.flag} <strong>${place?.short}</strong>`;
     const sc = oneTap();
     const main = sc
@@ -143,14 +160,16 @@ export function openVpn() {
           <button class="vpn-link" data-sc-reset>${L('Eén tik VPN uitzetten', 'Turn off one-tap VPN')}</button></details>`
       : `<div class="vpn-sc"><p class="vpn-sc-title">${L('Eén tik VPN met Opdrachten', 'One-tap VPN with Shortcuts')}</p>
           <ol class="install-steps">
-            <li><span>${L('Installeer Windscribe (knop hierboven) en kies daar één keer het land.', 'Install Windscribe (button above) and pick the country there once.')}</span></li>
+            <li><span>${L(`Open Windscribe (knop hierboven), kies ${pc} en verbind één keer. Windscribe onthoudt dat land; de opdracht verbindt daarna altijd daar.`, `Open Windscribe (button above), pick ${pc} and connect once. Windscribe remembers that country; the shortcut then always connects there.`)}</span></li>
             <li><span>${L('Tik op <strong>Maak opdracht</strong>. Tik op <strong>Voeg taak toe</strong>, zoek op <strong>VPN</strong> en kies <strong>Stel VPN in</strong>. Kies bij VPN <strong>Windscribe</strong> en laat <strong>Verbind</strong> staan.', 'Tap <strong>Make shortcut</strong>. Tap <strong>Add Action</strong>, search for <strong>VPN</strong> and pick <strong>Set VPN</strong>. Choose <strong>Windscribe</strong> as the VPN and keep <strong>Connect</strong>.')}</span></li>
             <li><span>${L(`Tik bovenaan op de naam, noem hem precies <strong>${SC_ON}</strong> en tik op Gereed.`, `Tap the name at the top, call it exactly <strong>${SC_ON}</strong> and tap Done.`)}</span></li>
-            <li><span>${L('Kom terug en tik op <strong>Test</strong>. Werkt het, dan zet je de VPN voortaan met één tik op het schildje aan.', 'Come back and tap <strong>Test</strong>. If it works, one tap on the shield turns the VPN on from now on.')}</span></li>
+            <li><span>${L(`Kom terug en tik op <strong>Test</strong>. Werkt het, dan zet je de VPN voortaan met één tik op het schildje aan.${standalone() ? ' Opdrachten blijft daarna open: tik linksboven op <strong>◀</strong> om terug te gaan.' : ''}`, `Come back and tap <strong>Test</strong>. If it works, one tap on the shield turns the VPN on from now on.${standalone() ? ' Shortcuts then stays open: tap <strong>◀</strong> at the top left to go back.' : ''}`)}</span></li>
           </ol>
           <div class="vpn-sc-btns"><a class="pill sheet-btn" href="shortcuts://create-shortcut">${L('Maak opdracht', 'Make shortcut')}</a>
           <button class="pill primary sheet-btn" data-sc-test>${L('Test', 'Test')}</button></div></div>`;
     body.innerHTML = `
+      ${fix ? `<div class="vpn-fix"><p><strong>${L(`Windscribe verbindt nu via ${flagOf(current)} ${inCountry(current)}`, `Windscribe now connects via ${flagOf(current)} ${inCountry(current)}`)}</strong><br>${L(`Windscribe gebruikt het land dat je daar het laatst koos. Open Windscribe, kies ${pc} en verbind. Daarna gaat één tik op het schildje altijd direct naar ${place?.flag} ${place?.short}.`, `Windscribe uses the country you last picked there. Open Windscribe, pick ${pc} and connect. After that, one tap on the shield always goes straight to ${place?.flag} ${place?.short}.`)}</p>
+        <a class="pill primary sheet-btn" data-open href="${windscribeLink()}" target="_blank" rel="noopener">${L('Open Windscribe', 'Open Windscribe')}</a></div>` : ''}
       <p class="vpn-now${match ? ' ok' : ''}">${now}${match ? ` <span class="vpn-ok">${L('Klaar', 'Ready')}</span>` : ''}</p>
       <p class="vpn-q">${L('Via welk land wil je kijken?', 'Which country do you want to watch from?')}</p>
       <div class="vpn-places">${PLACES().map((p) => `<button class="vpn-place${p.cc === target() ? ' active' : ''}" data-cc="${p.cc}"><span>${p.flag}</span>${p.short}${p.paid ? `<small>${L('betaald', 'paid')}</small>` : ''}</button>`).join('')}</div>
@@ -191,7 +210,7 @@ export function setupVpn({ toast, onCountry }) {
   btn.onclick = () => {
     if (!oneTap() || onTarget()) { openVpn(); return; }
     write({ on: true });
-    toast?.(L('VPN gaat aan via Opdrachten…', 'Turning the VPN on via Shortcuts…'));
+    toast?.(standalone() ? L('VPN gaat aan. Tik daarna linksboven op ◀ om terug te gaan.', 'Turning the VPN on. Then tap ◀ at the top left to come back.') : L('VPN gaat aan via Opdrachten…', 'Turning the VPN on via Shortcuts…'));
     runShortcut(SC_ON);
   };
   document.getElementById('vpn-close').onclick = () => { sheet.hidden = true; };
@@ -211,15 +230,18 @@ export function setupVpn({ toast, onCountry }) {
     const { ran, ranAt } = read();
     if (!ranAt || Date.now() - ranAt > 3 * 60e3) return;
     write({ ranAt: 0 });
-    clearTimeout(checkTimer);
-    checkTimer = setTimeout(async () => {
-      await refresh();
-      if (ran === SC_ON && current && !onTarget()) {
-        const p = PLACES().find((x) => x.cc === target());
-        toastFn?.(L(`De VPN verbindt nu via ${flagOf(current)} ${inCountry(current)}. Kies ${p?.flag} ${p?.short} in Windscribe.`, `The VPN now connects via ${flagOf(current)} ${inCountry(current)}. Pick ${p?.flag} ${p?.short} in Windscribe.`));
-      }
-    }, 4000);
+    afterShortcut(ran);
   });
+  // Terug uit Opdrachten in Safari (x-success / x-error): de pagina opent opnieuw met ?vpn=.
+  const q = new URLSearchParams(location.search);
+  if (q.has('vpn')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (q.get('vpn') === 'ok') afterShortcut(read().ran);
+    else if (q.get('vpn') === 'fout') {
+      toast?.(L(`De opdracht kon niet starten${q.get('errorMessage') ? `: ${q.get('errorMessage')}` : ''}. Heet hij precies "${read().ran || SC_ON}"?`, `The shortcut could not run${q.get('errorMessage') ? `: ${q.get('errorMessage')}` : ''}. Is it named exactly "${read().ran || SC_ON}"?`));
+      openVpn();
+    }
+  }
   addEventListener('online', () => refresh());
   setInterval(() => { if (!document.hidden && enabled()) refresh(); }, 3 * 60e3);
   refresh();

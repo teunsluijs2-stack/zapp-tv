@@ -35,7 +35,7 @@ const player = new Player(video);
 player.preferBuffer = store.get('timeshift', true);
 // Ondertitelserver voor AirPlay: een eigen, gratis Cloudflare Worker (worker/ondertitels.js).
 // Vul hier een vast adres in om hem voor iedereen aan te zetten; anders via Instellingen.
-const CC_SERVER = 'https://rapid-grass-7291.teun-380.workers.dev';
+const CC_SERVER = 'https://patient-union-901f.teun-380.workers.dev';
 const ccServer = () => {
   const own = store.get('ccServer', '');
   return own === 'off' ? '' : (own || CC_SERVER).trim().replace(/\/+$/, '');

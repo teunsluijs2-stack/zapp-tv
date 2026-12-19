@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-19T20:57:50.085Z",
+ "checkedAt": "2026-12-19T21:22:25.602Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://123tv-mx1.flex-cdn.net/index.m3u8",
@@ -29,7 +29,6 @@ export default {
   "https://dai.google.com/linear/hls/pa/event/jeTDC610T-OSPdiWhcl0Pg/stream/67b84198-17c3-4469-9294-92447e1ef8bf:CHS/variant/8abba06fc58700dc51d38101ab44d8fd/bandwidth/2121077.m3u8",
   "https://df1aa472ff5b4780a8d91fe319778b4d.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenTVShows-1/playlist.m3u8",
   "https://dgwfm675921lp.cloudfront.net/playlist.m3u8",
-  "https://di-yx2saj20.vo.lswcdn.net/sportitalia/smil:sisolocalcio.smil/playlist.m3u8",
   "https://docurama-plex-ingest.cinedigm.com/playlist.m3u8",
   "https://dpg-eventstreams.akamaized.net/hlnlivesrt-xmr/streamx/hlnlivesrt_720p.m3u8",
   "https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8",
@@ -55,6 +54,7 @@ export default {
   "https://live.acwugtv.com/hls/stream.m3u8",
   "https://live.elheddaftv.com:8081/elheddaftv/index.m3u8",
   "https://live.mnet.mk/hls/mnet-info.m3u8",
+  "https://live.samarra.tv/samarra/ngrp:live_abr/playlist.m3u8",
   "https://live.streaming.a2d.tv/asset/20025962.isml/.m3u8",
   "https://livestream.tweedekamer.nl/live/plenaire_zaal/index.m3u8?hd=1&sourcetimestamps=1&subtitles=live",
   "https://mahimai.iptelevision.live/mahimaitv/video.m3u8",
@@ -64,11 +64,15 @@ export default {
   "https://online.godstands.tv:5443/WebRTCApp/streams/KidsUrdu.m3u8",
   "https://online.godstands.tv:5443/WebRTCApp/streams/kidsenglish.m3u8",
   "https://play.folkloretv.pe/StreamSD/index.m3u8",
+  "https://prudentmcdn.rixcast.com/prudentm.m3u8",
   "https://restreamer1.tnt.ba/hls/tntkids.m3u8",
   "https://rezofoot.tv/Tennis/index.m3u8",
+  "https://samarra.tv/proxy.php/hls/main3/playlist.m3u8",
+  "https://savane24.tv:5443/LiveApp/streams/Y4fyif69Q0ll6MeH2190896734859843.m3u8",
   "https://srt.mogpa.org:30443/mogpatvplus/website_tv/playlist.m3u8",
   "https://srv2.tropicalmoonmedia.com/cumbiatv/cumbiatv/playlist.m3u8",
   "https://stream.afaq.iq/live/channel/afaqtv/playlist.m3u8",
+  "https://stream.digitalchannel.bj/live/ds_64de185c18c9d786a760f01e0e592348.m3u8",
   "https://stream.hamburg1.de/live_abr/hamburg1_abr/playlist.m3u8",
   "https://stream.hc2tv.bj/2/live/stream.m3u8",
   "https://stream.rwenzoritv.com:3232/live/rwenzoritvlive.m3u8",
@@ -80,6 +84,7 @@ export default {
   "https://tvce.gridpapaservers.com/TVCSEPT/ngrp:myStream_all/playlist.m3u8",
   "https://twohls.persiana.live/hls/stream.m3u8",
   "https://verginanews.gr:8443/hls_live/stream1.m3u8",
+  "https://www.woxtv.net/senal/woxtv.m3u8",
   "https://xumo-xumoent-vc-113-at8kn.fast.nbcuni.com/live/master.m3u8",
   "https://xumo-xumoent-vc-118-jed5p.fast.nbcuni.com/live/master.m3u8",
   "https://zfmzoetermeer.nl/live/master.m3u8"

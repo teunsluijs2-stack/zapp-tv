@@ -59,9 +59,38 @@ const ROUTES = {
   '/sub.vtt': subVtt,
   '/cc.m3u8': ccList,
   '/cc.vtt': ccVtt,
+  '/info': info,
 };
 
+// Wat zit er in een TS-segment? Voor het zoeken naar fouten: /info?u=SEGMENT
+async function info(url, req, src) {
+  const buf = await segment(src, req, url.searchParams.get('k'), url.searchParams.get('iv') || '');
+  const stats = { bytes: buf.length, sync: buf[0] === 0x47, ...newStats() };
+  const r = extract(buf, 0, stats);
+  stats.pairs = r.pairs.length / 3;
+  stats.seconds = r.min == null ? 0 : (r.max - r.min) / 90000;
+  return reply(JSON.stringify(stats), 'application/json');
+}
+
 // ---------- Hulpjes ----------
+
+const newStats = () => ({ pes: 0, nal: {}, sei: {}, t35: 0, ga94: 0, cc: [0, 0, 0, 0], streams: [] });
+
+// Zitten er bijschriften in deze kwaliteit? We proeven het nieuwste segment. Zonder bijschriften
+// hoeft de worker niets te doen en krijgt de tv gewoon de originele stream.
+async function hasCaptions({ text, base }, req) {
+  if (/#EXT-X-MAP/.test(text)) return false; // fMP4: die leest de worker niet
+  if (/#EXT-X-KEY:METHOD=(?!NONE)/.test(text)) return true; // versleuteld: niet proeven, wel proberen
+  const segs = text.split(/\r?\n/).filter((l) => l && !l.startsWith('#'));
+  if (!segs.length) return true;
+  try {
+    const S = newStats();
+    extract(await segment(abs(segs[segs.length - 1], base), req, null, ''), 0, S);
+    return S.ga94 > 0;
+  } catch {
+    return true;
+  }
+}
 
 function reply(body, type, status = 200, extra = {}) {
   return new Response(body, { status, headers: { ...CORS, 'content-type': type, ...extra } });
@@ -125,6 +154,7 @@ async function master(url, req, src) {
 
   // Een losse mediaplaylist (één kwaliteit): verpak hem in een hoofdplaylist met ons spoor.
   if (!lines.some((l) => l.startsWith('#EXT-X-STREAM-INF'))) {
+    if (!(await hasCaptions({ text, base }, req))) return Response.redirect(src, 302);
     return playlist([
       '#EXTM3U',
       mediaLine('tony', 'en', link(url, '/cc.m3u8', { u: base, c: 1, p })),
@@ -182,7 +212,9 @@ async function master(url, req, src) {
     const n = Math.max(1, Math.min(4, parseInt(String(cc.a['INSTREAM-ID'] || 'CC1').replace(/\D/g, ''), 10) || 1));
     // Kan de worker deze kwaliteit niet ophalen (bijvoorbeeld alleen in de VS te zien)? Dan ook de
     // beeldjes niet: de tv krijgt dan gewoon de originele playlist.
-    try { await get(lowest.uri, req); } catch { return Response.redirect(src, 302); }
+    let media;
+    try { media = await getText(lowest.uri, req); } catch { return Response.redirect(src, 302); }
+    if (!ccs.length && !(await hasCaptions(media, req))) return Response.redirect(src, 302);
     if (lowest) ccTrack = mediaLine('tony', langOf(cc.a) || 'en', link(url, '/cc.m3u8', { u: lowest.uri, c: n, p }));
   }
 
@@ -242,8 +274,17 @@ async function subVtt(url, req, src) {
   const text = (await res.text()).replace(/^\uFEFF/, '');
   if (!text.startsWith('WEBVTT')) return vtt(text);
   // De tijdregel van elke cue krijgt onze plaats; eigen plaatsing van de omroep vervalt.
-  const out = text.replace(/^((?:\d+:)?\d{2}:\d{2}[.,]\d{3}[ \t]+-->[ \t]+(?:\d+:)?\d{2}:\d{2}[.,]\d{3})[^\r\n]*$/gm, (_, t) => `${t} ${settings(p)}`);
-  return vtt(out);
+  // Opvulspaties (vaak van omgezette bijschriften) gaan weg, anders staat de tekst scheef.
+  // Een regel met alleen spaties verdwijnt helemaal: leeg gemaakt zou hij de cue afbreken.
+  const timing = /^((?:\d+:)?\d{2}:\d{2}[.,]\d{3}[ \t]+-->[ \t]+(?:\d+:)?\d{2}:\d{2}[.,]\d{3})/;
+  const out = [];
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(timing);
+    if (m) { out.push(`${m[1]} ${settings(p)}`); continue; }
+    if (/^[ \t]+$/.test(line)) continue;
+    out.push(line.replace(/<c(\.[\w-]+)*>[ \t]*<\/c>/g, '').replace(/[ \t]+$/, ''));
+  }
+  return vtt(out.join('\n'));
 }
 
 // ---------- Bijschriften (CEA-608) omzetten ----------
@@ -351,7 +392,7 @@ const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/
 // Bijschriften zitten in de SEI van elk beeldje (ATSC A/53: 'GA94', cc_data). We lezen alleen het
 // begin van elk beeldje, tot het eerste stukje echte beelddata.
 
-function extract(buf, field) {
+function extract(buf, field, S = null) {
   const pairs = [];
   const frames = [];
   let min = null, max = null;
@@ -365,7 +406,8 @@ function extract(buf, field) {
       if (min == null || pts < min) min = pts;
       if (max == null || pts > max) max = pts;
       frames.push(pts);
-      nals(data, len, hevc, pts, field, pairs);
+      if (S) S.pes++;
+      nals(data, len, hevc, pts, field, pairs, S);
     }
     active = false; len = 0; pts = null;
   };
@@ -391,6 +433,7 @@ function extract(buf, field) {
         const info = ((buf[p + 10] & 0x0f) << 8) | buf[p + 11];
         for (let q = p + 12 + info; q + 5 <= stop;) {
           const type = buf[q];
+          if (S) S.streams.push(type);
           if (type === 0x1b || type === 0x24) { vid = ((buf[q + 1] & 0x1f) << 8) | buf[q + 2]; hevc = type === 0x24; break; }
           q += 5 + (((buf[q + 3] & 0x0f) << 8) | buf[q + 4]);
         }
@@ -421,22 +464,23 @@ function extract(buf, field) {
   return { pairs, min, max, frame };
 }
 
-function nals(d, len, hevc, pts, field, out) {
+function nals(d, len, hevc, pts, field, out, S) {
   let start = -1;
   for (let i = 0; i + 2 < len; i++) {
     if (d[i] !== 0 || d[i + 1] !== 0 || d[i + 2] !== 1) continue;
-    if (start >= 0 && handle(d, start, i, hevc, pts, field, out)) return;
+    if (start >= 0 && handle(d, start, i, hevc, pts, field, out, S)) return;
     start = i + 3;
     i += 2;
   }
-  if (start >= 0) handle(d, start, len, hevc, pts, field, out);
+  if (start >= 0) handle(d, start, len, hevc, pts, field, out, S);
 }
 
 // Geeft true terug zodra de beelddata begint (dan zijn we klaar met dit beeldje).
-function handle(d, s, e, hevc, pts, field, out) {
+function handle(d, s, e, hevc, pts, field, out, S) {
   if (s >= e) return false;
   const type = hevc ? (d[s] >> 1) & 0x3f : d[s] & 0x1f;
-  if (hevc ? type === 39 : type === 6) sei(unescape(d.subarray(s + (hevc ? 2 : 1), e)), pts, field, out);
+  if (S) S.nal[type] = (S.nal[type] || 0) + 1;
+  if (hevc ? type === 39 : type === 6) sei(unescape(d.subarray(s + (hevc ? 2 : 1), e)), pts, field, out, S);
   return hevc ? type < 32 : type >= 1 && type <= 5;
 }
 
@@ -452,7 +496,7 @@ function unescape(src) {
   return o.subarray(0, n);
 }
 
-function sei(d, pts, field, out) {
+function sei(d, pts, field, out, S) {
   let i = 0;
   while (i + 1 < d.length) {
     let type = 0, size = 0;
@@ -462,7 +506,8 @@ function sei(d, pts, field, out) {
     while (i < d.length && d[i] === 0xff) { size += 255; i++; }
     if (i >= d.length) return;
     size += d[i++];
-    if (type === 4) t35(d.subarray(i, Math.min(d.length, i + size)), pts, field, out);
+    if (S) S.sei[type] = (S.sei[type] || 0) + 1;
+    if (type === 4) t35(d.subarray(i, Math.min(d.length, i + size)), pts, field, out, S);
     i += size;
     if (d[i] === 0x80) return;
   }
@@ -470,13 +515,16 @@ function sei(d, pts, field, out) {
 
 const ODD = new Uint8Array(256).map((_, b) => { let n = 0; for (let x = b; x; x >>= 1) n += x & 1; return n & 1; });
 
-function t35(d, pts, field, out) {
+function t35(d, pts, field, out, S) {
   // country 0xB5 (VS), provider 0x0031 (ATSC), 'GA94', type 3 (cc_data)
+  if (S) S.t35++;
   if (d.length < 10 || d[0] !== 0xb5 || d[1] !== 0x00 || d[2] !== 0x31) return;
   if (d[3] !== 0x47 || d[4] !== 0x41 || d[5] !== 0x39 || d[6] !== 0x34 || d[7] !== 0x03) return;
+  if (S) S.ga94++;
   if (!(d[8] & 0x40)) return;
   const count = d[8] & 0x1f;
   for (let k = 0, j = 10; k < count && j + 3 <= d.length; k++, j += 3) {
+    if (S && (d[j] & 4)) S.cc[d[j] & 3]++;
     if (!(d[j] & 4) || (d[j] & 3) !== field) continue;
     const a = d[j + 1], b = d[j + 2];
     if (!ODD[a] || !ODD[b]) continue;

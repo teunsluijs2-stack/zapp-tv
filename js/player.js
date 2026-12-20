@@ -317,6 +317,8 @@ export class Player extends EventTarget {
     if (this.mode === 'native') {
       const list = this.#nativeTracks();
       const chosen = on ? this.#pick(list, (t) => (t.language || '').toLowerCase()) : null;
+      // Uit: het voorkeurspoor stil meelezen (niet tonen), voor "Wat heb ik gemist?". Niet tijdens AirPlay.
+      const quiet = !on && !this.video.webkitCurrentPlaybackTargetIsWireless ? this.#pick(list, (t) => (t.language || '').toLowerCase()) : null;
       // Normaal tekent de app de tekst (midden onderin, 1 of 2 regels): het spoor staat dan op
       // 'hidden'. Bij AirPlay en in het volledige scherm van iOS op 'showing': dan gaat het spoor
       // mee naar de tv of tekent Safari het zelf.
@@ -327,7 +329,7 @@ export class Player extends EventTarget {
         for (const t of list) t.mode = 'disabled';
         setTimeout(() => { if (this.#cc.on && chosen.mode === 'disabled') chosen.mode = 'showing'; }, 120);
       } else {
-        for (const t of list) t.mode = t === chosen ? (show ? 'showing' : 'hidden') : 'disabled';
+        for (const t of list) t.mode = t === chosen ? (show ? 'showing' : 'hidden') : t === quiet ? 'hidden' : 'disabled';
       }
       this.#shown = wireless ? chosen : null;
       return chosen ? { label: chosen.label, lang: chosen.language } : null;
@@ -338,7 +340,9 @@ export class Player extends EventTarget {
     if (this.hls?.subtitleTracks?.length) {
       const subs = this.hls.subtitleTracks;
       const by = (l) => subs.findIndex((t) => (t.lang || '').toLowerCase().startsWith(l));
-      const i = on ? [by(this.#cc.prefer), by('en'), 0].find((x) => x >= 0) : -1;
+      // Ook als de ondertiteling uit staat laden we het spoor (zonder te tonen): dan kan
+      // "Wat heb ik gemist?" de laatste minuten samenvatten.
+      const i = [by(this.#cc.prefer), by('en'), 0].find((x) => x >= 0);
       this.hls.subtitleDisplay = on;
       this.hls.subtitleTrack = i;
     }
@@ -369,6 +373,21 @@ export class Player extends EventTarget {
     }
     const t = this.#cc.tracks.find((x) => x.id === this.#cc.active);
     return t ? t.cues.filter((c) => c.end >= now && c.start <= now + ahead).map((c) => c.text) : [];
+  }
+
+  /** De ondertitelregels van de laatste `sec` seconden (ook als de ondertiteling uit staat). */
+  recentCaptions(sec = 300) {
+    const now = this.video.currentTime;
+    const keep = (start) => start >= now - sec && start <= now + 1;
+    const dedupe = (lines) => lines.map((x) => String(x || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).filter((x, i, a) => x && x !== a[i - 1]);
+    if (this.mode === 'native') {
+      const t = this.#nativeTracks().find((x) => x.mode === 'hidden' || x.mode === 'showing');
+      return t ? dedupe([...(t.cues || [])].filter((c) => keep(c.startTime)).sort((a, b) => a.startTime - b.startTime).map((c) => c.text)) : [];
+    }
+    if (this.mode !== 'buffer') return [];
+    const withCues = this.#cc.tracks.filter((t) => t.cues.length);
+    const t = withCues.find((x) => x.id === this.#cc.active) || this.#pick(withCues, (x) => x.lang);
+    return t ? dedupe(t.cues.filter((c) => keep(c.start)).sort((a, b) => a.start - b.start).map((c) => c.text)) : [];
   }
 
   #onNativeError() {

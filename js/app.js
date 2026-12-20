@@ -6,7 +6,13 @@ import { buildTop30 } from './top30.js';
 import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
 import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry, connectFor } from './vpn.js';
 import { createTour, zap as zapLogo } from './tour.js';
+import { zapEffect, setupSwipe, numberEntry, openNumpad, showBig } from './zap.js';
 import { askTaste } from './taste.js';
+import { setupStoring } from './storing.js';
+import { MOODS, moodList, moodPick } from './mood.js';
+import { showRecap, closeRecap } from './gemist.js';
+import { openMultiview } from './multiview.js';
+import { setupSamen } from './samen.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
 import { L, locale, getLang, setLang, hasChosen, askLanguage, applyStatic, onLangChange } from './i18n.js';
 
@@ -29,7 +35,12 @@ const state = {
   query: '',
   epg: {},
   guideKey: null,
+  mood: store.get('mood', 'laugh'),
 };
+// Storingen (wat andere kijkers melden) en samen kijken: ingevuld in start().
+let storing = { isDown: () => false, report() {}, failCard() {}, diagnose() {}, refresh() {} };
+let samen = null;
+let multiview = null;
 
 const video = $('video');
 const player = new Player(video);
@@ -175,7 +186,17 @@ async function loadOwnPlaylist() {
 
 // ---------- Weergave ----------
 
+// Stemming: de zenders die nu het best passen, met een korte reden.
+let moodWhy = new Map();
+function moodNow() {
+  const mood = MOODS(L).find((m) => m.id === state.mood) || MOODS(L)[0];
+  const list = moodList(mood, { lineups: state.lineups, epg: state.epg, nowNext, hhmm, isDown: storing.isDown, needsVpn, L });
+  moodWhy = new Map(list.map((x) => [x.c, x.why]));
+  return list;
+}
+
 function currentList() {
+  if (state.view === 'mood') return moodNow().map((x) => x.c);
   if (state.view === 'fav') {
     return Object.values(state.lineups).flat().filter((c) => state.favorites.has(favKey(c)));
   }
@@ -189,7 +210,13 @@ const logoOf = (c) => LOGOS[c.key] || c.logo || '';
 
 function renderTabs() {
   const nav = $('country-tabs');
-  nav.hidden = state.view !== 'tv' && state.view !== 'guide';
+  nav.hidden = state.view !== 'tv' && state.view !== 'guide' && state.view !== 'mood';
+  if (state.view === 'mood') {
+    const moods = MOODS(L);
+    nav.innerHTML = `<div class="groups moods" style="--n:${moods.length}">${moods.map((m) => `<button class="group${m.id === state.mood ? ' active' : ''}" data-mood="${m.id}" role="tab" aria-selected="${m.id === state.mood}"><span class="gi">${m.icon}</span><span class="gl">${m.label}</span></button>`).join('')}</div>`;
+    nav.querySelectorAll('[data-mood]').forEach((b) => (b.onclick = () => { state.mood = b.dataset.mood; store.set('mood', state.mood); render(); }));
+    return;
+  }
   const current = groupOf(state.country);
   const pick = (code) => {
     state.country = code; store.set('country', code); store.set('group.' + groupOf(code).id, code);
@@ -290,8 +317,17 @@ function renderList() {
   if (state.view === 'settings') return renderSettings();
 
   const q = state.query.trim().toLowerCase();
-  const list = currentList().filter((c) => !q || c.name.toLowerCase().includes(q) || String(c.number) === q);
+  let list = currentList().filter((c) => !q || c.name.toLowerCase().includes(q) || String(c.number) === q);
+  // Zenders met een gemelde storing zakken naar het eind (niet in de gids: daar telt de volgorde van de omroep).
+  if (state.view !== 'guide') list = [...list.filter((c) => !storing.isDown(c)), ...list.filter((c) => storing.isDown(c))];
   ul.innerHTML = '';
+  if (state.view === 'mood' && list.length) {
+    const li = document.createElement('li');
+    li.className = 'mood-pick';
+    li.innerHTML = `<button class="pill">🎲 ${L('Kies er een voor mij', 'Pick one for me')}</button>`;
+    li.querySelector('button').onclick = () => moodGo();
+    ul.appendChild(li);
+  }
   if (!list.length) {
     ul.innerHTML = `<li class="empty">${state.view === 'fav'
       ? L('Nog geen favorieten. Tik op het hartje bij een zender.', 'No favourites yet. Tap the heart next to a channel.')
@@ -300,12 +336,14 @@ function renderList() {
   }
   for (const c of list) {
     const li = document.createElement('li');
-    li.className = 'channel' + (state.current && favKey(state.current) === favKey(c) ? ' playing' : '');
+    li.className = 'channel' + (state.current && favKey(state.current) === favKey(c) ? ' playing' : '') + (storing.isDown(c) ? ' down' : '');
     const logo = logoOf(c)
       ? `<div class="ch-logo${LOGOS[c.key] ? ' tv' : ''}"><img loading="lazy" alt="" src="${encodeURI(logoOf(c))}" referrerpolicy="no-referrer"></div>`
       : `<div class="ch-logo fallback">${initials(c.name)}</div>`;
     const sub = [
-      state.view === 'fav' ? listName(c.country) : '',
+      state.view === 'mood' && moodWhy.get(c) ? `<span class="ok">${moodWhy.get(c)}</span>` : '',
+      state.view === 'fav' || state.view === 'mood' ? listName(c.country) : '',
+      storing.isDown(c) ? `<span class="warn">⚠️ ${L('storing gemeld', 'outage reported')}</span>` : '',
       ['news', 'movies', 'free', 'fav'].includes(state.view === 'fav' ? 'fav' : c.country) ? origin(c) : '',
       c.part247 ? '' : `<span class="warn">${L('niet 24/7', 'not 24/7')}</span>`,
       c.geo ? (vpnWhere() === c.geo ? `<span class="ok">${L('speelt via je VPN', 'plays via your VPN')}</span>`
@@ -948,6 +986,10 @@ function showRadio(c) {
 }
 
 function tune(c) {
+  // Meerbeeld open: de zender komt in de gekozen tegel.
+  if (multiview?.open && !c.external) { multiview.replace(c); renderList(); return; }
+  closeRecap();
+  stuckOff();
   surprising = false;
   state.current = c;
   tunedAt = Date.now();
@@ -969,6 +1011,7 @@ function tune(c) {
   showOsd();
   renderList();
   updateLive();
+  samen?.local();
 }
 
 // ---------- Verras me: een willekeurige zender uit Ontdek, Films en NL regio ----------
@@ -979,7 +1022,7 @@ let surpriseRetries = 0; // speelt de gekozen zender niet, dan meteen een andere
 
 function surprise(auto = false) {
   if (!auto) surpriseRetries = 0;
-  const pool = SURPRISE_LISTS.flatMap((cc) => (state.lineups[cc] || []).filter((c) => c.urls?.length && !c.external));
+  const pool = SURPRISE_LISTS.flatMap((cc) => (state.lineups[cc] || []).filter((c) => c.urls?.length && !c.external && !storing.isDown(c)));
   if (!pool.length) { toast(L('Even geduld, de zenderlijst wordt nog geladen.', 'One moment, the channel list is still loading.')); return; }
   const id = (c) => `${c.country}:${c.key}`;
   const fresh = pool.filter((c) => c !== state.current && !surpriseRecent.includes(id(c)));
@@ -1078,12 +1121,26 @@ function restartProgramme(startAt) {
   }
 }
 
+// De lijst waarin je zapt: Favorieten, of de lijst van de zender die speelt.
+const zapList = () => (state.view === 'fav' || state.view === 'mood' ? currentList() : (state.lineups[state.current?.country] || currentList()));
+
 function zap(step) {
-  const list = state.view === 'fav' ? currentList() : (state.lineups[state.current?.country] || currentList());
+  const list = zapList();
   if (!list.length) return;
   const i = state.current ? list.findIndex((c) => favKey(c) === favKey(state.current)) : -1;
-  tune(list[(i + step + list.length) % list.length]);
+  const c = list[(i + step + list.length) % list.length];
+  zapEffect($('stage'), c);
+  tune(c);
 }
+
+// Zendernummer intikken (cijfertoetsen of het cijferblok): naar die zender in dezelfde lijst.
+function tuneNumber(n) {
+  const c = zapList().find((x) => x.number === n);
+  if (!c) { showBig($('stage'), n, L('Geen zender', 'No channel')); return; }
+  zapEffect($('stage'), c);
+  tune(c);
+}
+const keyNumber = numberEntry({ onNumber: tuneNumber, onTyping: (t) => { if (t) showBig($('stage'), `${t}-`); } });
 
 // ---------- Ondertiteling (als de zender die meestuurt) ----------
 
@@ -1349,6 +1406,116 @@ function toast(msg) {
   toastTimer = setTimeout(() => (t.hidden = true), 4500);
 }
 
+// ---------- Stemming: kies er een voor mij ----------
+let moodRetry = false;
+let moodRetries = 0;
+function moodGo(auto = false) {
+  if (!auto) moodRetries = 0;
+  const pick = moodPick(moodNow(), state.current);
+  if (!pick) return;
+  tune(pick.c);
+  moodRetry = true;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast(pick.why ? `${pick.c.name}: ${pick.why}` : L(`${pick.c.name} past bij je stemming.`, `${pick.c.name} fits your mood.`));
+}
+video.addEventListener('playing', () => { moodRetry = false; });
+
+// ---------- Duurt het lang? Rustig de controle aanbieden ----------
+let stuckTimer = 0;
+function stuckOff() { clearTimeout(stuckTimer); $('stuck')?.remove(); }
+function stuckWatch() {
+  stuckOff();
+  stuckTimer = setTimeout(() => {
+    const c = state.current;
+    if (!c || c.external || !video.paused && video.readyState > 2) return;
+    const b = document.createElement('button');
+    b.id = 'stuck';
+    b.className = 'pill small stuck-pill';
+    b.textContent = L('Duurt lang? Controleer', 'Taking long? Check');
+    b.onclick = (e) => { e.stopPropagation(); stuckOff(); storing.diagnose(c); };
+    $('stage').appendChild(b);
+  }, 15e3);
+}
+
+// ---------- Meer: meerbeeld, samen kijken, wat heb ik gemist, werkt niet ----------
+function moreMenu() {
+  const menu = $('more-menu');
+  if (!menu.hidden) { menu.hidden = true; return; }
+  const c = state.current;
+  const wireless = !!video.webkitCurrentPlaybackTargetIsWireless || castApi?.connected || player.remoteConnected;
+  const items = [
+    !wireless && !c?.radio && ['mv', '⊞', L('Meerbeeld', 'Multiview'), L('Twee tot vier zenders tegelijk', 'Two to four channels at once')],
+    ['samen', '👥', samen?.active ? L('Samen kijken: link delen', 'Watching together: share link') : L('Samen kijken', 'Watch together'), L('Kijk op afstand met vrienden', 'Watch remotely with friends')],
+    player.captionTracks().length && ['recap', '✨', L('Wat heb ik gemist?', 'What did I miss?'), L('De laatste 5 minuten in het kort', 'The last 5 minutes in brief')],
+    ['help', '🔧', L('Werkt niet?', 'Not working?'), L('Controleer zender, internet en VPN', 'Check channel, internet and VPN')],
+  ].filter(Boolean);
+  menu.innerHTML = items.map(([id, ico, t, sub]) => `<button class="more-item" data-more="${id}" role="menuitem"><span class="mi" aria-hidden="true">${ico}</span><span><b>${t}</b><small>${sub}</small></span></button>`).join('');
+  // Net als het CC-menu: zwevend onder de knop, of erboven als het er niet onder past.
+  menu.classList.add('float');
+  menu.style.top = '0px'; menu.style.left = '0px'; menu.style.right = 'auto';
+  menu.hidden = false;
+  const btn = $('btn-more').getBoundingClientRect();
+  const box = menu.getBoundingClientRect();
+  let top = btn.bottom + 6;
+  if (top + box.height > innerHeight - 8) top = Math.max(8, btn.top - box.height - 6);
+  menu.style.left = `${Math.max(8, Math.min(btn.right - box.width, innerWidth - box.width - 8))}px`;
+  menu.style.top = `${top}px`;
+  menu.querySelectorAll('[data-more]').forEach((b) => (b.onclick = (e) => {
+    e.stopPropagation();
+    menu.hidden = true;
+    const id = b.dataset.more;
+    if (id === 'mv') startMultiview();
+    else if (id === 'samen') samen?.start();
+    else if (id === 'recap') {
+      const nn = nowNext(state.epg[c.country], c.key, viewerTime(c));
+      showRecap({ stage: $('stage'), player, server: ccServer(), L, lang: getLang(), channel: c, prog: nn?.now?.title, desc: nn?.now?.desc });
+    } else if (id === 'help') storing.diagnose(c);
+  }));
+  setTimeout(() => document.addEventListener('click', function off(e) {
+    if (!menu.contains(e.target)) { menu.hidden = true; document.removeEventListener('click', off); }
+  }), 0);
+}
+for (const ev of ['scroll', 'resize']) addEventListener(ev, () => { const m = $('more-menu'); if (m && !m.hidden) m.hidden = true; }, { passive: true });
+
+function startMultiview() {
+  const c = state.current;
+  if (!c) return;
+  // De huidige zender, dan je favorieten, anders de buren in de lijst.
+  const ok = (z) => z && z.urls?.length && !z.external && !z.radio && !storing.isDown(z) && !needsVpn(z) && favKey(z) !== favKey(c);
+  const favs = Object.values(state.lineups).flat().filter((z) => state.favorites.has(favKey(z)) && ok(z));
+  const list = state.lineups[c.country] || [];
+  const i = list.findIndex((z) => favKey(z) === favKey(c));
+  const near = [1, -1, 2, -2, 3].map((d) => list[(i + d + list.length) % list.length]).filter(ok);
+  const seen = new Set([favKey(c)]);
+  const more = [...favs, ...near].filter((z) => !seen.has(favKey(z)) && seen.add(favKey(z))).slice(0, 3);
+  if (!more.length) { toast(L('Geen andere zenders om erbij te zetten.', 'No other channels to add.')); return; }
+  player.stop();
+  $('osd').hidden = true;
+  closeRecap();
+  multiview = openMultiview({ stage: $('stage'), channels: [c, ...more], L, onClose: (sel) => { multiview = null; if (sel) tune(sel); } });
+  toast(L('Meerbeeld: tik op een beeld voor het geluid. Een zender in de lijst komt in het gekozen beeld.', 'Multiview: tap a picture for its sound. A channel from the list goes into the chosen picture.'));
+}
+
+// Samen kijken: een wissel van een kijkgenoot overnemen.
+function samenApply({ ch, behind, paused }) {
+  const c = (state.lineups[ch.country] || []).find((z) => z.key === ch.key)
+    || Object.values(state.lineups).flat().find((z) => z.key === ch.key);
+  if (!c) { toast(L(`Je kijkgenoot kijkt ${ch.name}; die zender heb jij niet.`, `Your friend is watching ${ch.name}; you do not have that channel.`)); return; }
+  multiview?.destroy();
+  multiview = null;
+  const align = () => {
+    if (paused) video.pause(); else video.play().catch(() => {});
+    if (Math.abs(player.behindLive() - behind) > 4) { if (behind > 3) player.startOver(behind); else player.goLive(); }
+  };
+  if (!state.current || favKey(state.current) !== favKey(c)) {
+    if (state.view !== 'tv' && state.view !== 'guide') { state.view = 'tv'; render(); }
+    tune(c);
+    toast(L(`Samen: ${c.name}`, `Together: ${c.name}`));
+    const once = () => { player.removeEventListener('playing', once); setTimeout(align, 1200); };
+    player.addEventListener('playing', once);
+  } else align();
+}
+
 // ---------- Koppelingen ----------
 
 function bind() {
@@ -1367,6 +1534,25 @@ function bind() {
   $('btn-live').onclick = () => { player.goLive(); showOsd(); };
   $('btn-restart').onclick = () => { restartProgramme(); showOsd(); };
   $('btn-prev').onclick = () => zap(-1);
+  $('btn-more').onclick = (e) => { e.stopPropagation(); moreMenu(); showOsd(); };
+  storing = setupStoring({
+    state, player, L, toast, tune, favKey, server: ccServer, needsVpn, vpnActive, inCountry, flagOf, nowNext, tvHasVpn, logoOf, initials,
+    connectFor: (geo) => connectFor(geo, toast),
+    casting: () => !!(castApi?.connected || player.remoteConnected || video.webkitCurrentPlaybackTargetIsWireless),
+    onChange: () => { if (state.view !== 'settings') renderList(); },
+  });
+  samen = setupSamen({
+    server: ccServer, L, toast, stage: $('stage'), bar: $('samen-bar'), apply: samenApply,
+    current: () => state.current, behind: () => player.behindLive(), paused: () => video.paused,
+  });
+  // Pauze of spoelen tijdens samen kijken: de anderen gaan mee.
+  let samenT = 0;
+  for (const ev of ['pause', 'play', 'seeked']) video.addEventListener(ev, () => { clearTimeout(samenT); samenT = setTimeout(() => samen?.local(), 700); });
+  // Vegen over het beeld om te zappen; tik op het zendernummer voor het cijferblok.
+  setupSwipe($('stage'), { onZap: zap, enabled: () => !!state.current && !document.querySelector('.mv-grid') });
+  $('osd-number').onclick = (e) => { e.stopPropagation(); openNumpad($('stage'), { L, onNumber: tuneNumber }); };
+  $('osd-number').setAttribute('role', 'button');
+  $('osd-number').title = L('Tik een zendernummer in', 'Type a channel number');
   $('btn-next').onclick = () => zap(1);
   $('btn-fav').onclick = () => state.current && toggleFav(state.current);
 
@@ -1428,10 +1614,11 @@ function bind() {
     else if (c && !c.external) showVpnHint(c);
   } });
 
-  player.addEventListener('loading', () => { $('spinner').hidden = false; updateCc(); });
+  player.addEventListener('loading', () => { $('spinner').hidden = false; updateCc(); stuckWatch(); });
   setupCaptions();
   player.addEventListener('playing', () => {
     $('spinner').hidden = true;
+    stuckOff();
     if (!$('vpn-hint').hidden) { clearTimeout(hintTimer); hintTimer = setTimeout(() => ($('vpn-hint').hidden = true), 6000); }
   });
   player.addEventListener('waiting', () => ($('spinner').hidden = false));
@@ -1459,11 +1646,15 @@ function bind() {
     if (needsVpn(state.current)) { showVpnHint(state.current); return; }
     // Verras me: een zender die niet speelt stilletjes overslaan (maximaal 3 keer).
     if (surprising && e.detail?.code !== 'nohls' && surpriseRetries < 3) { surpriseRetries++; surprise(true); return; }
-    toast(e.detail?.code === 'nohls'
-      ? L('Deze browser kan geen HLS afspelen.', 'This browser cannot play HLS.')
-      : ['news', 'movies', 'free', 'uk', 'us'].includes(state.current?.country)
-        ? L('Deze zender speelt nu niet. Mogelijk is hij alleen in bepaalde landen te zien. Kies een andere zender.', 'This channel is not playing right now. It may only be available in certain countries. Pick another channel.')
-        : L('Deze zender is nu niet beschikbaar. Probeer later opnieuw of kies een andere zender.', 'This channel is not available right now. Try again later or pick another channel.'));
+    if (moodRetry && e.detail?.code !== 'nohls' && moodRetries < 3) { moodRetries++; moodGo(true); return; }
+    stuckOff();
+    if (e.detail?.code === 'nohls') { toast(L('Deze browser kan geen HLS afspelen.', 'This browser cannot play HLS.')); return; }
+    const c = state.current;
+    if (!c || c.external) return;
+    // Alleen melden als het niet aan deze kant ligt (geen internet of de VPN staat verkeerd).
+    if (navigator.onLine) storing.report(c, false);
+    $('osd').hidden = true;
+    storing.failCard(c);
   });
 
   $('opt-timeshift').onchange = (e) => {
@@ -1528,6 +1719,8 @@ function bind() {
     if (document.querySelector('.lang-pick')) return;
     if (document.body.classList.contains('touring') || document.querySelector('.sheet-backdrop:not([hidden])')) return;
     if (castApi?.connected && e.key === ' ') { e.preventDefault(); castApi.togglePause(); return; }
+    if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { keyNumber.type(e.key); return; }
+    if (e.key === 'Enter' && keyNumber.text) { e.preventDefault(); keyNumber.commit(); return; }
     if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); zap(-1); }
     else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); zap(1); }
     else if (e.key === ' ') { e.preventDefault(); player.togglePlay(); }

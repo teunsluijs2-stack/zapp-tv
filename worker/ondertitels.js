@@ -26,14 +26,14 @@
 // Vertalen gebruikt Workers AI via de binding AI: het taalmodel Gemma 4, met m2m100 als aanvulling.
 // Gratis: 10.000 neurons per dag; is dat op, dan blijft de tekst die dag in de oorspronkelijke taal.
 
-const VERSION = 7;
+const VERSION = 9;
 const LOW = 95; // onderkant van de tekst op 95% van de beeldhoogte (standaard ligt hij hoger)
 const MAX_CUE = 8; // langer dan 8 seconden blijft een regel niet staan
 const SCAN = 3000; // zoveel bytes per beeldje doorzoeken; de bijschriften staan vooraan
 
 const CORS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+  'access-control-allow-methods': 'GET, HEAD, POST, OPTIONS',
   'access-control-allow-headers': '*',
 };
 
@@ -44,6 +44,9 @@ export default {
     const route = ROUTES[url.pathname];
     if (url.pathname === '/') return reply(`Tony TV ondertitels werkt (versie ${VERSION}${env?.AI ? ', met vertalen' : ''}).`, 'text/plain; charset=utf-8');
     if (url.pathname === '/vertaal') return vertaal(req, env);
+    if (url.pathname === '/samenvatting') return samenvatting(req, env);
+    if (url.pathname === '/status') return status(req, env);
+    if (url.pathname === '/samen') return samen(req, env, url);
     if (!route) return reply('Niet gevonden', 'text/plain; charset=utf-8', 404);
     const src = url.searchParams.get('u') || '';
     if (!/^https?:\/\//i.test(src)) return reply('Geen geldig adres', 'text/plain; charset=utf-8', 400);
@@ -253,12 +256,13 @@ async function translate(env, texts, from = 'en', to = 'nl') {
   return { out: res, ok };
 }
 
+// Alleen vanuit de app (een browser stuurt bij een POST altijd een Origin mee); zonder Origin kan
+// iedereen met een script de gratis hoeveelheid van vandaag opmaken.
+const fromApp = (req) => /^https:\/\/[\w-]+\.(github\.io|netlify\.app)$|^https:\/\/(www\.)?tonytv\.eu\.org$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.get('origin') || '');
+
 // Voor de telefoon: POST {"q": ["regel", ...], "s": "en", "d": "nl"} geeft {"t": ["vertaling", ...], "ok": true}.
 async function vertaal(req, env) {
-  const origin = req.headers.get('origin') || '';
-  // Alleen vanuit de app (een browser stuurt bij deze POST altijd een Origin mee); zonder Origin kan
-  // iedereen met een script de gratis vertaalhoeveelheid van vandaag opmaken.
-  if (!/^https:\/\/[\w-]+\.(github\.io|netlify\.app)$|^https:\/\/(www\.)?tonytv\.eu\.org$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return reply('{}', 'application/json', 403);
+  if (!fromApp(req)) return reply('{}', 'application/json', 403);
   if (req.method !== 'POST') return reply('{"ok":false}', 'application/json', 405);
   let body = {};
   try { body = JSON.parse(await req.text()); } catch { /* leeg */ }
@@ -267,6 +271,147 @@ async function vertaal(req, env) {
   const to = body.d === 'en' ? 'en' : 'nl';
   const { out, ok } = await translate(env, q, from === to ? 'en' : from, to);
   return reply(JSON.stringify({ t: out, ok }), 'application/json', 200, { 'cache-control': 'no-store' });
+}
+
+// ---------- Wat heb ik gemist? ----------
+// POST {"lines": [...], "d": "nl", "ch": "zender", "prog": "programma", "desc": "omschrijving"}
+// geeft {"s": ["punt", ...], "ok": true}. Een korte samenvatting van de ondertiteling van de laatste minuten.
+async function samenvatting(req, env) {
+  if (!fromApp(req)) return reply('{}', 'application/json', 403);
+  if (req.method !== 'POST') return reply('{"ok":false}', 'application/json', 405);
+  const json = (o) => reply(JSON.stringify(o), 'application/json', 200, { 'cache-control': 'no-store' });
+  if (!env?.AI || Date.now() < pausedUntil) return json({ ok: false, quota: Date.now() < pausedUntil });
+  let body = {};
+  try { body = JSON.parse(await req.text()); } catch { /* leeg */ }
+  // Hooguit zo'n 6000 tekens: de laatste regels tellen het zwaarst.
+  let lines = (Array.isArray(body.lines) ? body.lines : []).map((x) => sentenceCase(plain(String(x)).slice(0, 300))).filter(Boolean);
+  // Net ingeschakeld? Dan de ondertitels van de laatste minuten zelf uit de stream halen (alleen WebVTT).
+  if (lines.length < 6 && /^https:\/\//.test(String(body.url || ''))) {
+    try { const more = await recentSubs(String(body.url), req, body.d === 'en' ? 'en' : 'nl'); if (more.length > lines.length) lines = more.map((x) => sentenceCase(plain(x).slice(0, 300))).filter(Boolean); } catch { /* geen ondertitelspoor */ }
+  }
+  while (lines.join(' ').length > 6000) lines = lines.slice(1);
+  if (lines.length < 3) return json({ ok: true, s: [], none: true });
+  const dst = body.d === 'en' ? 'English' : 'Dutch';
+  const clip = (x, n) => plain(String(x || '')).slice(0, n);
+  const system = `You help a TV viewer who looked away for a few minutes. Using only the subtitle lines below (they can be in another language, messy or in capitals), write in ${dst} at most 3 short bullet points (at most 20 words each) about what happened or what is being discussed. Plain, natural ${dst}. Do not invent facts. If the lines are too fragmentary to say anything useful, reply exactly: NONE. No introduction, no closing line.`;
+  const user = `Channel: ${clip(body.ch, 80)}\nProgramme: ${clip(body.prog, 120)}\n${body.desc ? `About the programme: ${clip(body.desc, 300)}\n` : ''}Subtitles:\n${lines.join('\n')}`;
+  try {
+    const r = await env.AI.run(LLM, {
+      messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+      temperature: 0.3, max_tokens: 320, chat_template_kwargs: { enable_thinking: false },
+    });
+    const text = String((typeof r?.response === 'string' && r.response) || r?.choices?.[0]?.message?.content || '').trim();
+    if (!text || /^NONE\b/i.test(text)) return json({ ok: true, s: [], none: true });
+    const s = text.split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').replace(/\*\*/g, '').trim()).filter(Boolean).slice(0, 3);
+    return json({ ok: true, s });
+  } catch (e) {
+    const msg = String(e?.message || e);
+    if (/4006|daily|allocation|neuron|quota/i.test(msg)) {
+      const d = new Date();
+      pausedUntil = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+      return json({ ok: false, quota: true });
+    }
+    return json({ ok: false });
+  }
+}
+
+// De ondertitelregels van de laatste vijf minuten uit de WebVTT-sporen van een HLS-stream.
+async function recentSubs(src, req, want) {
+  let { text, base } = await getText(src, req);
+  if (!text.startsWith('#EXTM3U')) return [];
+  if (/#EXT-X-STREAM-INF/.test(text)) {
+    const subs = text.split(/\r?\n/).filter((l) => l.startsWith('#EXT-X-MEDIA:') && /TYPE=SUBTITLES/.test(l)).map(attrs).filter((a) => a.URI);
+    if (!subs.length) return [];
+    const pick = subs.find((a) => langOf(a) === want) || subs.find((a) => langOf(a) === 'en') || subs[0];
+    ({ text, base } = await getText(abs(pick.URI, base), req));
+  }
+  if (/#EXT-X-MAP/.test(text)) return []; // ondertitels in mp4: niet te lezen
+  const segs = [];
+  let dur = 0;
+  for (const l of text.split(/\r?\n/)) {
+    const m = l.match(/^#EXTINF:([\d.]+)/);
+    if (m) dur = parseFloat(m[1]) || 0;
+    else if (l && !l.startsWith('#')) segs.push([abs(l, base), dur]);
+  }
+  const pickSegs = [];
+  let total = 0;
+  for (let i = segs.length - 1; i >= 0 && total < 300 && pickSegs.length < 40; i--) { pickSegs.unshift(segs[i][0]); total += segs[i][1] || 6; }
+  const texts = await Promise.all(pickSegs.map((u) => get(u, req, 60).then((r) => r.text()).catch(() => '')));
+  const out = [];
+  for (const t of texts) {
+    if (!t.replace(/^\uFEFF/, '').startsWith('WEBVTT')) continue;
+    for (const block of t.split(/\r?\n\r?\n/)) {
+      const ls = block.split(/\r?\n/);
+      const at = ls.findIndex((l) => l.includes('-->'));
+      if (at < 0) continue;
+      const line = plain(ls.slice(at + 1).join(' '));
+      if (line && line !== out[out.length - 1]) out.push(line);
+    }
+  }
+  return out.slice(-200);
+}
+
+// ---------- Storingen: wat andere kijkers melden ----------
+// GET /status geeft {"down": ["zender-key", ...]}. POST {"id": "zender-key", "ok": false} meldt dat
+// een zender niet speelt; {"ok": true} dat hij weer speelt. Kijkers worden alleen geteld met een
+// dagelijks wisselende, niet terug te rekenen code van hun IP-adres; het adres zelf wordt nergens bewaard.
+async function status(req, env) {
+  if (!env?.STATUS) return reply('{"down":[]}', 'application/json', 200, { 'cache-control': 'no-store' });
+  const stub = env.STATUS.get(env.STATUS.idFromName('tony'));
+  if (req.method === 'POST') {
+    if (!fromApp(req)) return reply('{}', 'application/json', 403);
+    let body = {};
+    try { body = JSON.parse(await req.text()); } catch { /* leeg */ }
+    const id = String(body.id || '').slice(0, 120);
+    if (!id) return reply('{"ok":false}', 'application/json', 400);
+    const day = new Date().toISOString().slice(0, 10);
+    const raw = new TextEncoder().encode(`${req.headers.get('cf-connecting-ip') || ''}|${day}|tony-tv`);
+    const who = [...new Uint8Array(await crypto.subtle.digest('SHA-256', raw))].slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('');
+    await stub.fetch('https://status/', { method: 'POST', body: JSON.stringify({ id, ok: !!body.ok, who }) });
+    return reply('{"ok":true}', 'application/json', 200, { 'cache-control': 'no-store' });
+  }
+  // De lijst een minuut bewaren, zodat niet elke kijker het Durable Object wakker maakt.
+  const cache = caches.default;
+  const key = new Request('https://status.tony/list');
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { headers: { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  const text = await (await stub.fetch('https://status/')).text();
+  await cache.put(key, new Response(text, { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } }));
+  return reply(text, 'application/json', 200, { 'cache-control': 'no-store' });
+}
+
+const HOURS3 = 3 * 3600e3;
+// Storing: minstens twee verschillende kijkers, of één kijker bij wie het na 5 minuten nog steeds niet speelt.
+function isDown(e, now) {
+  const recent = Object.values(e.f || {}).map((ts) => ts.filter((t) => now - t < HOURS3)).filter((ts) => ts.length);
+  return recent.length >= 2 || recent.some((ts) => ts.length >= 2 && ts[ts.length - 1] - ts[0] >= 5 * 60e3);
+}
+
+export class Storingen {
+  constructor(ctx) { this.ctx = ctx; this.data = null; }
+
+  async fetch(req) {
+    if (!this.data) this.data = (await this.ctx.storage.get('d')) || {};
+    const d = this.data;
+    const now = Date.now();
+    if (req.method === 'POST') {
+      const { id, ok, who } = await req.json();
+      const e = d[id] || (d[id] = { f: {}, ok: 0 });
+      if (ok) { e.ok = now; e.f = {}; } // speelt weer: oude meldingen vervallen
+      else e.f[who] = [...(e.f[who] || []).filter((t) => now - t < HOURS3), now].slice(-4);
+      // Opruimen: niets ouder dan 3 uur bewaren, en nooit meer dan 3000 zenders.
+      for (const [k, v] of Object.entries(d)) {
+        for (const [w, ts] of Object.entries(v.f)) { const keep = ts.filter((t) => now - t < HOURS3); if (keep.length) v.f[w] = keep; else delete v.f[w]; }
+        if (!Object.keys(v.f).length && now - (v.ok || 0) > HOURS3) delete d[k];
+      }
+      const keys = Object.keys(d);
+      if (keys.length > 3000) for (const k of keys.slice(0, keys.length - 3000)) delete d[k];
+      await this.ctx.storage.put('d', d);
+      return new Response('{"ok":true}', { headers: { 'content-type': 'application/json' } });
+    }
+    const down = Object.entries(d).filter(([, e]) => isDown(e, now)).map(([k]) => k);
+    return new Response(JSON.stringify({ down, at: now }), { headers: { 'content-type': 'application/json' } });
+  }
 }
 
 // ---------- Hoofdplaylist ----------
@@ -845,3 +990,73 @@ function layout(lines) {
 }
 
 // EINDE
+
+// ---------- Samen kijken ----------
+// Een kamer per code. De kamer geeft alleen door welke zender er speelt, hoe ver achter live,
+// pauze, en emoji. Het beeld haalt ieder zelf bij de omroep: hier gaat geen video doorheen.
+function samen(req, env, url) {
+  const k = url.searchParams.get('k') || '';
+  if (!env?.ROOMS || !/^[a-z0-9]{6,12}$/.test(k)) return reply('Onbekende kamer', 'text/plain; charset=utf-8', 404);
+  if (!fromApp(req)) return reply('Niet toegestaan', 'text/plain; charset=utf-8', 403);
+  if ((req.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return reply('WebSocket verwacht', 'text/plain; charset=utf-8', 426);
+  return env.ROOMS.get(env.ROOMS.idFromName(k)).fetch(req);
+}
+
+const EMOJI = ['😂', '😮', '❤️', '👏', '😱', '🔥', '👀', '😴'];
+
+export class Kamer {
+  constructor(ctx) {
+    this.ctx = ctx;
+    // Houd-wakker-berichten beantwoordt Cloudflare zelf, zonder de kamer te wekken.
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'));
+  }
+
+  async fetch() {
+    if (this.ctx.getWebSockets().length >= 12) return new Response('De kamer is vol', { status: 429 });
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    const last = await this.ctx.storage.get('s');
+    if (last) server.send(JSON.stringify(last));
+    this.count();
+    await this.ctx.storage.setAlarm(Date.now() + 24 * 3600e3);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  send(m, except = null) {
+    const text = JSON.stringify(m);
+    for (const ws of this.ctx.getWebSockets()) if (ws !== except) { try { ws.send(text); } catch { /* al dicht */ } }
+  }
+
+  count(gone = null) {
+    const n = this.ctx.getWebSockets().filter((ws) => ws !== gone).length;
+    this.send({ t: 'n', n }, gone);
+  }
+
+  async webSocketMessage(ws, msg) {
+    if (typeof msg !== 'string' || msg.length > 800) return;
+    let m;
+    try { m = JSON.parse(msg); } catch { return; }
+    if (m.t === 'state') {
+      const str = (x, n) => String(x ?? '').slice(0, n);
+      const s = { t: 'state', ch: { country: str(m.ch?.country, 24), key: str(m.ch?.key, 160), name: str(m.ch?.name, 80) },
+        behind: Math.max(0, Math.min(4 * 3600, Number(m.behind) || 0)), paused: !!m.paused, at: Date.now() };
+      await this.ctx.storage.put('s', s);
+      this.send(s, ws);
+    } else if (m.t === 'emoji' && EMOJI.includes(m.e)) {
+      this.send({ t: 'emoji', e: m.e }, ws);
+    }
+  }
+
+  webSocketClose(ws, code) {
+    try { ws.close(code === 1005 ? 1000 : code, 'dag'); } catch { /* al dicht */ }
+    this.count(ws);
+  }
+
+  webSocketError(ws) { this.count(ws); }
+
+  // Een dag niemand meer: de kamer opruimen.
+  async alarm() {
+    if (this.ctx.getWebSockets().length) await this.ctx.storage.setAlarm(Date.now() + 24 * 3600e3);
+    else await this.ctx.storage.deleteAll();
+  }
+}

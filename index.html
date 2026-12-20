@@ -73,6 +73,7 @@
             <button id="btn-cc" class="icon-btn cc-btn" aria-label="Ondertiteling" data-en-label="Subtitles" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.4 2.4 0 1 0 0 3.6M17 10.2a2.4 2.4 0 1 0 0 3.6"/></svg></button>
             <button id="btn-pip" class="icon-btn" aria-label="Beeld-in-beeld" data-en-label="Picture-in-picture" hidden><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 12h7v5h-7z"/></svg></button>
             <button id="btn-fav" class="icon-btn" aria-label="Favoriet" data-en-label="Favourite"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+            <button id="btn-more" class="icon-btn" aria-label="Meer" data-en-label="More" aria-haspopup="menu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></svg></button>
             <button id="btn-full" class="icon-btn" aria-label="Volledig scherm" data-en-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           </div>
         </div>
@@ -98,6 +99,7 @@
       </div>
       <div id="cc-layer" class="cc-layer" aria-live="off" hidden><span></span></div>
       <div id="cc-menu" class="cc-menu" role="menu" hidden></div>
+      <div id="more-menu" class="cc-menu more-menu" role="menu" hidden></div>
     </div>
     <!-- Casten: een rustige balk onder het beeld; het beeld en de knoppen blijven zichtbaar. -->
     <div id="cast-overlay" class="cast-bar" hidden>
@@ -110,6 +112,8 @@
       <button id="cast-stop" class="pill primary small" data-en="Stop">Stop</button>
       <button id="cast-hide" class="icon-btn small" aria-label="Verbergen" data-en-label="Hide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <!-- Samen kijken: wie er meekijkt en emoji-reacties, rustig onder het beeld. -->
+    <div id="samen-bar" class="cast-bar samen-bar" hidden></div>
     <!-- Zender die een VPN nodig heeft: een rustige balk onder het beeld met een pijl naar het schildje. -->
     <div id="vpn-hint" class="vpn-hint" hidden>
       <span class="vpn-hint-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></svg></span>
@@ -255,6 +259,7 @@
   <nav class="bottombar" aria-label="Navigatie" data-en-label="Navigation">
     <button class="nav-btn active" data-view="tv"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM8 21h8"/></svg>TV</button>
     <button class="nav-btn" data-view="guide"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM4 10h16M9 5v15"/></svg><span data-en="Guide">Gids</span></button>
+    <button class="nav-btn" data-view="mood"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0M9.2 9.6h.01M14.8 9.6h.01"/></svg><span data-en="Mood">Stemming</span></button>
     <button class="nav-btn" data-view="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span data-en="Favourites">Favorieten</span></button>
     <button class="nav-btn" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span data-en="Settings">Instellingen</span></button>
   </nav>

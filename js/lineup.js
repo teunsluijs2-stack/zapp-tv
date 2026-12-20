@@ -16,7 +16,7 @@ export const PLAYLIST_URL = (file) => (file.startsWith('https://') ? file
 const MOVIE_WORDS = /movie|film|cinema|kino|western|horror|thriller|cine\b|ciné/i;
 const CAT = (c) => CATEGORY(c);
 const FAST_FILE = /^([a-z]{2}_(samsung|xumo|roku|plex|tubi|vizio|rakuten|stingray|stirr)|radio)$/;
-const NATURE = /nature|wildlife|inwild|real wild|terra mater|\bearth\b|animal|planet|ocean|\bpets?\b|outdoor|safari|bird|\bfish|garden|\bzoo|marine|reef|forest/i;
+const NATURE = /nature|wildlife|inwild|real wild|terra mater|\bearth\b|animal|planet|ocean|\bpets?\b|outdoor|safari|bird|\bfish|\bzoos?\b|marine|reef|forest/i;
 const ODD = /paranormal|ghost|myster|ufo|alien|weird|strange|odd|bounty|pawn|tiny house|awesome|fail|retro|arcade|game ?show|bob ross|chess|poker|magic|unsolved|monster|truck|auction|storage|whisperer|mst3k|mystery science|doctor who|bigfoot|conspir|crime|jail|survivor|wipeout|wheel|jeopardy|price is|antique|hoarder|ripley|unexplained|cryptid|haunt|science fiction|sci-fi|cult|b-movie|anime|cartoon|kung ?fu|wrestling|strongman|lumberjack|rodeo|bull|dog show|cat video|pet collective/i;
 const VARIANT = /(\s+(au|br|de|es|fr|it|uk|us|usa|ca|en|italy|poland|polska|france|germany|deutschland|spain|españa|brasil|brazil|international|intl|australia|canada|latino|latam|mexico|alto adige|sudtirol|south tyrol|moldova|turkiye|east|west|asia|europe|emea|live event|sd|hd|pol))+$/i;
 // FAST-platforms waarvan de thema's hun zenders halen (met reclame, gratis en legaal).
@@ -26,13 +26,15 @@ const MUSIC_FAST = [...FAST, 'ca_stingray'];
 const CATEGORY = (c) => `https://raw.githubusercontent.com/iptv-org/iptv/gh-pages/categories/${c}.m3u`;
 
 export const MAX_PER_COUNTRY = 30;
+// Telewinkelen hoort in geen enkele lijst.
+const SHOPPING = /\bqvc\b|gems tv|\btjc\b|shopping|\bhsn\b|ideal world|jewell?ery|shop ?lc|\btsc\b|teleshop|best direct/i;
 
 const MOVIE_LIKE = /movie|film|cinema|kino|western|horror|thriller|cine\b|ciné|shudder|scares|scream|flix|romanc|crackle|grjngo|\bamc\b/i;
 const MUSICY = /music|musik|vevo|\bmtv\b|hits|radio|stingray|qello|concert|xite|trace (?!sport)|\bnow (\d0s|rock)|\bfm\b|jukebox|karaoke|beats|jazz|rock\b|(?<!tiny |battery)pop\b|country (hits|greats|music|network)|hip.?hop|dance|classical|classica|disco|reggae|\bsoul\b(?! flix)|vinyl|billboard|k-?pop/i;
 const MOVIE_FAST = ['us_samsung', 'us_vizio', 'us_tubi', 'us_roku', 'us_xumo', 'us_plex', 'uk_samsung', 'au_samsung', 'de_rakuten', 'uk_rakuten'];
 // Bouwstenen voor de lijsten hieronder. `all` = bronnen waarvan elke zender meetelt.
-function theme(code, cats, match, excl, { all = [], geo = false, max = 40 } = {}) {
-  return { code, max, open: true, theme: true, excl, geo,
+function theme(code, cats, match, excl, { all = [], geo = false, max = 40, not = null } = {}) {
+  return { code, max, open: true, theme: true, excl, geo, not,
     files: [...all, ...[...cats, ...FAST].filter((f) => !all.includes(f)).map((file) => ({ file, match }))] };
 }
 const movie = (code, genre, genreOnly = false) => ({ code, max: 40, open: true, theme: true, excl: 'movies',
@@ -45,9 +47,10 @@ const series = (code, match) => ({ code, max: 60, open: true, theme: true, excl:
 const KIDS_FILES = [CAT('kids'), CAT('animation'), CAT('family')];
 const SPORT_FILES = [CAT('sports'), CAT('outdoor')];
 // Eén show non-stop. Namen van FAST-kanalen die één programma uitzenden.
-const ONE_SHOW = /bob ross|doctor who|midsomer|murder,? she wrote|little house|saved by the bell|21 jump|dawson|lassie|leave it to beaver|lone ranger|death valley days|alfred hitchcock|carol burnett|johnny carson|conan|graham norton|silent witness|mcleod|van helsing|portlandia|anger management|are we there yet|walking dead|hell'?s kitchen|kitchen nightmares|masterchef|great british (menu|bak)|come dine|four in a bed|hotel inspector|homes under|location,? location|a new life in the sun|escape to the country|bargain hunt|cash in the attic|antiques road|repair shop|this old house|tiny house nation|property brothers|million dollar listing|top gear|top chef|project runway|survivor|fear factor|wipeout|ninja warrior|america'?s got talent|american idol|america says|family feud|deal or no deal|let'?s make a deal|tipping point|pointless|8 out of 10 cats|funniest home videos|\bafv\b|mr\.? bean|duck dynasty|ice road|ax men|wicked tuna|highway thru hell|storage wars|hardcore pawn|operation repo|hoarders|intervention|undercover boss|bad girls club|don'?t tell the bride|dog the bounty|ghost hunters|most haunted|unsolved mysteries|deadly women|first 48|60 days in|alaska state troopers|live pd|on patrol|dr\.? phil|dr\.? g\b|divorce court|judge|untold stories of the er|ancient aliens|modern marvels|mythbusters|river monsters|robot wars|monster jam|bondi|jack hann?a|osbournes|hot ones|mst3k|mystery science|rifftrax|the chat show|forensic files|cops\b|baywatch|star trek|power rangers|pok[eé]mon|naruto|yu-?gi|hunter x|jojo|sonic the hedgehog|smurf|teletubbies|pocoyo|strawberry shortcake|bonanza|gunsmoke|matlock|columbo|perry mason|frasier|cheers|three's company|happy days|i love lucy/i;
-const SERIES = /^(?!.*(movie|cinevault|unsolved|xplored))(?=.*(drama|sitcom|series|serie|novela|k ?drama|britbox|acorn|mhz|cw (forever|gold)|vault|tv ?land|shout! tv|classic tv|tv classics|retro tv|throwback|western bound|comedy (central|vault|gold)|sony one|viki|telenovela|demand drama|dramas?\b))/i;
-const news = (code, match, id) => ({ code, max: 40, open: true, excl: 'news', files: [{ file: CAT('news'), match, id }] });
+const ONE_SHOW = /bob ross|doctor who|midsomer|murder,? she wrote|little house|saved by the bell|21 jump|dawson|lassie|leave it to beaver|lone ranger|death valley days|alfred hitchcock|carol burnett|johnny carson|conan|graham norton|silent witness|mcleod|van helsing|portlandia|anger management|are we there yet|walking dead|hell'?s kitchen|kitchen nightmares|masterchef|great british (menu|bak)|come dine|four in a bed|hotel inspector|homes under|location,? location|a new life in the sun|escape to the country|bargain hunt|cash in the attic|antiques road|repair shop|this old house|tiny house nation|property brothers|million dollar listing|top gear|top chef|project runway|survivor|fear factor|wipeout|ninja warrior|america'?s got talent|american idol|america says|family feud|deal or no deal|let'?s make a deal|tipping point|pointless|8 out of 10 cats|funniest home videos|\bafv\b|mr\.? bean(?! anim)|duck dynasty|ice road|ax men|wicked tuna|highway thru hell|storage wars|hardcore pawn|operation repo|hoarders|intervention|undercover boss|bad girls club|don'?t tell the bride|dog the bounty|ghost hunters|most haunted|unsolved mysteries|deadly women|first 48|60 days in|alaska state troopers|live pd|on patrol|dr\.? phil|dr\.? g\b|divorce court|judge|untold stories of the er|ancient aliens|modern marvels|mythbusters|river monsters|robot wars|monster jam|bondi|jack hann?a|osbournes|hot ones|mst3k|mystery science|rifftrax|the chat show|forensic files|cops\b|baywatch|star trek|bonanza|gunsmoke|matlock|columbo|perry mason|frasier|cheers|three's company|happy days|i love lucy/i;
+const SERIES = /^(?!.*(movie|cinevault|unsolved|xplored|million dollar|housewives|top chef|bravo vault))(?=.*(drama|sitcom|series|serie|novela|k ?drama|britbox|acorn|mhz|cw (forever|gold)|vault|tv ?land|shout! tv|classic tv|tv classics|retro tv|throwback|western bound|comedy (central|vault|gold)|sony one|viki|telenovela|demand drama|dramas?\b))/i;
+const NEWS_OK = /^(?!.*(trailers|miracle channel|radijas|gurbaani))/i;
+const news = (code, match, id) => ({ code, max: 40, open: true, excl: 'news', files: [{ file: CAT('news'), match: [NEWS_OK, ...(match ? [match] : [])], id }] });
 
 export const COUNTRIES = [
   { code: 'nl', label: 'Nederland', flag: '🇳🇱' },
@@ -57,7 +60,7 @@ export const COUNTRIES = [
   { code: 'free', label: 'Ontdek', flag: '✨', max: 90,
     files: ['nl_samsung', 'be_samsung', 'nl', 'de_samsung', 'uk_samsung', 'uk_rakuten', 'us_samsung', 'us_xumo', 'us_roku', 'us_plex', 'ca_samsung'] },
   // Nieuwszenders van over de hele wereld en gratis filmzenders.
-  { code: 'news', label: 'Nieuws', flag: '📰', max: 70, files: [CATEGORY('news')] },
+  { code: 'news', label: 'Nieuws', flag: '📰', max: 70, files: [{ file: CATEGORY('news'), match: NEWS_OK }] },
   { code: 'movies', label: 'Films', flag: '🎬', max: 70,
     files: [CATEGORY('movies'), ...['us_samsung', 'us_vizio', 'us_tubi', 'us_roku', 'us_xumo',
       'uk_samsung', 'au_samsung', 'de_rakuten'].map((file) => ({ file, match: MOVIE_WORDS }))] },
@@ -69,9 +72,9 @@ export const COUNTRIES = [
   theme('adultswim', ['us', CAT('animation'), CAT('comedy')], /adult ?swim/i, 'themes', { geo: 'all' }),
   theme('kids', KIDS_FILES, /kids|kidz|cartoon|anim(?!e|al)|toon|junior|jr\b|baby|lego|pok[eé]mon|moonbug|ryan|sesame|teletubb|paw patrol|peppa|happy ?kids|ninjago|barney|zoo ?moo|duck ?tv|bluey|blippi|super simple|pocoyo|smurf|sonic|barbie|rabbids|slugterra|rainbow ruby|strawberry|dennis and gnasher|kidoodle|sensical|mattel|looloo|einstein|all babies|mr\.? bean anim|hot wheels|kartoon|botflix|pbs kids|tiny ?pop|ssundee|mark rober|mrbeast|ben azelart|pocket\.?watch|brat tv|dhar mann|video game heroes|kids ?tv/i, 'themes', { max: 60 }),
   // Kids per leeftijd en smaak (Alles = 'kids'). Anime eerst, dan peuters, dan de rest.
-  theme('k_anime', [CAT('animation'), CAT('kids'), CAT('entertainment'), CAT('classic')], /anime|manga|crunchy|retro ?crush|yu-?gi|naruto|dragon ?ball|one piece|hunter x|jojo|sailor moon|gundam|japanim|hidive|tokusatsu|kaiju|midnight pulp|ultraman|mr\.? bean anime/i, 'kids'),
+  theme('k_anime', [CAT('animation'), CAT('kids'), CAT('entertainment'), CAT('classic')], /anime|manga|crunchy|retro ?crush|yu-?gi|naruto|dragon ?ball|one piece|hunter x|jojo|sailor moon|gundam|japanim|hidive|tokusatsu|kaiju|midnight pulp|ultraman|mr\.? bean anime/i, 'kids', { not: /midnight pulp/i }),
   theme('k_small', KIDS_FILES, /baby|toddler|preschool|junior|jr\b|teletubb|cocomelon|blippi|super simple|little (baby|kids|ones)|baby shark|moonbug|pinkfong|looloo|ryan|ms\.? rachel|sesame|barney|caillou|bluey|peppa|paw patrol|pocoyo|rainbow ruby|duck ?tv|zoo ?moo|nursery|rhyme|einstein|all babies|kidoodle|tiny ?pop|sensical|mattel|strawberry|happy ?kids/i, 'kids'),
-  theme('k_toons', KIDS_FILES, /cartoon|toon|anim(?!e|al)|lego|ninjago|pok[eé]mon|sonic|transformers|power rangers|turtles|garfield|smurf|spongebob|scooby|looney|tom and jerry|mr\.? bean anim|kartoon|botflix|pbs kids|barbie|rabbids|slugterra|dennis|hot wheels|lassie|ninja kidz|ssundee|mrbeast|mark rober|ben azelart|pocket\.?watch|brat|dhar mann|video game|kids|kidz/i, 'kids'),
+  theme('k_toons', KIDS_FILES, /cartoon|toon|anim(?!e|al)|lego|ninjago|pok[eé]mon|sonic|transformers|power rangers|turtles|garfield|smurf|spongebob|scooby|looney|tom and jerry|mr\.? bean anim|kartoon|botflix|pbs kids|barbie|rabbids|slugterra|dennis|hot wheels|kids|kidz/i, 'kids', { not: /lassie|ninja kidz|ssundee|mr ?beast|mark rober|ben azelart|pocket\.?watch|brat tv|dhar mann|video game heroes/i }),
   theme('games', [CAT('entertainment'), CAT('classic')], /game ?show|quiz|jeopardy|wheel of|price is|family feud|deal or no|millionaire|buzzr|name game|poker|chess|bingo|let'?s make a deal|match game|press your luck/i, 'themes'),
   theme('sport', SPORT_FILES, /^(?!.*shooting)(?=.*(sport|red bull|strongman|fifa|golazo|soccer|football|futbol|calcio|pickleball|surf|skate|fight|boxing|wrestl|\bwwe\b|\btna\b|\bufc\b|\bpfl\b|extreme|golf|tennis|racing|nfl|nba|mlb|nhl|pga|olymp|athlet|\bski|bike|climb|marathon|stadium|ocho|poker|billiard|bowling|darts|rugby|cricket|motogp|nascar|nhra|x games|rally|fite\b|grappl|overtime|team usa))/i, 'themes', { max: 50 }),
   // Sport per soort (Alles = 'sport'). Officiële clubzenders: Real Madrid TV, Inter TV, Porto Canal, Top Barça.
@@ -79,26 +82,26 @@ export const COUNTRIES = [
   theme('sp_fight', SPORT_FILES, /wrestl|\bwwe\b|\btna\b|fight|combat|\bmma\b|\bufc\b|boxing|kickbox|\bpfl\b|glory|bellator|top rank|grappl|fite\b|swerve/i, 'sport'),
   theme('sp_action', [...SPORT_FILES, CAT('auto')], /red bull|surf|skate|x games|extreme|freesport|outside tv|\bski|snow|climb|bike|bmx|moto ?gp|motocross|nascar|nhra|rally|racer|speed ?sport|monster jam|fuel tv|sail|wake|flo ?racing/i, 'sport'),
   theme('sp_odd', [...SPORT_FILES, CAT('entertainment')], /ocho|poker|billiard|snooker|darts|bowling|sumo|cornhole|pickleball|rodeo|bull ?riding|lumberjack|chess|e-?sports|team liquid|horse|equus|strongman|robot wars|ninja warrior|cricket|rugby|lacrosse|disc golf|curling|table tennis|arm ?wrestl/i, 'sport'),
-  theme('crime', [CAT('documentary'), CAT('entertainment'), CAT('series')], /crime|cops|court|detective|murder|forensic|jail|prison|fbi|csi|unsolved|homicide|killer|investigat|live ?pd|cold case|law ?&|dateline|48 hours|bounty/i, 'themes'),
-  theme('cars', [CAT('auto'), CAT('documentary')], /motor|\bcars?\b|auto|garage|top gear|truck|racing|drive|wheels|speed|mech|aviation|\bplanes?\b|\btrains?\b|machine|engineer|how it'?s made|mega|build/i, 'themes'),
+  theme('crime', [CAT('documentary'), CAT('entertainment'), CAT('series')], /crime|cops|court|detective|murder|forensic|jail|prison|fbi|csi|unsolved|homicide|killer|investigat|live ?pd|cold case|law ?&|dateline|48 hours|bounty/i, 'themes', { not: /divorce/i }),
+  theme('cars', [CAT('auto'), CAT('documentary')], /motor|\bcars?\b|auto|garage|top gear|truck|racing|drive|wheels|speed|mech|aviation|\bplanes?\b|\btrains?\b|machine|engineer|how it'?s made|mega|build|torque/i, 'themes', { not: /robot wars/i }),
   theme('food', [CAT('cooking')], /\bfood|cook|kitchen|\bchefs?\b|\bbak(e|ing|ers?)\b|tasty|tastemade(?! travel)|recipe|grill|bbq|gusto|menu|meateater|cuisine|\beat(s|ing)?\b|bon app|emeril|jamie oliver|rachael ray|martha stewart/i, 'themes'),
   theme('travel', [CAT('travel')], /travel|journey|explor|adventure earth|voyage|getaway|destination|wanderlust|drone|globe|places|world ?trip|cruise/i, 'themes'),
   // Blue Planet: oceanen en onze planeet, met BBC Earth (Blue Planet, Planet Earth) voorop.
   theme('blue', [CAT('outdoor'), CAT('documentary'), CAT('relax')], /^(?!.*tank)(?=.*(bbc earth|planet|\bearth\b|\bocean|\bsea\b|marine|reef|shark|whale|dolphin|underwater|deep|aquarium|waterbear|earth ?touch|terra mater))/i, 'themes'),
   theme('nature', [CAT('outdoor'), CAT('documentary')], NATURE, 'themes'),
-  theme('history', [CAT('documentary'), CAT('culture'), CAT('classic'), CAT('education')], /histor|ancient|war\b|wwii|military|archive|heritage|biograph|antique|roadshow|medieval|egypt|civiliz|museum/i, 'themes'),
-  theme('space', [CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosmo|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes'),
-  theme('home', [CAT('lifestyle')], /\bhome|house|garden|diy|renovat|design|decor|fixer|property|real estate|craft|fashion|beauty|style|wellness|yoga|fitness|makeover/i, 'themes'),
-  theme('reality', [CAT('entertainment'), CAT('lifestyle'), CAT('series')], /reality|housewives|survivor|bachelor|love island|big brother|pawn|storage|hoarder|tiny house|dance moms|project runway|whisperer|vanderpump|kardashian|ice road|ax men|deadliest|gold rush|wicked tuna|duck dynasty|jersey shore|bad girls|real\b|four in a bed|come dine|undercover boss|wife swap/i, 'themes'),
-  theme('comedy', [CAT('comedy')], /comed|laugh|funny|gags|stand.?up|sitcom|prank|snl|dry ?bar|riff|chat show|mr bean|afv/i, 'themes', { all: [CAT('comedy')] }),
+  theme('history', [CAT('documentary'), CAT('culture'), CAT('classic'), CAT('education')], /histor|ancient|war\b|wwii|military|archive|heritage|biograph|antique|roadshow|medieval|egypt|civiliz|museum/i, 'themes', { not: /torque|ax men|deal zone|alone by|ice road/i }),
+  theme('space', [CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosmo|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes', { not: /mystery science/i }),
+  theme('home', [CAT('lifestyle')], /\bhome|house|garden|diy|renovat|design|decor|fixer|property|real estate|craft|fashion|beauty|style|wellness|yoga|fitness|makeover/i, 'themes', { not: /little house|housewives|funniest|home videos/i }),
+  theme('reality', [CAT('entertainment'), CAT('lifestyle'), CAT('series')], /reality|housewives|survivor|bachelor|love island|big brother|pawn|storage|hoarder|tiny house|dance moms|project runway|whisperer|vanderpump|kardashian|ice road|ax men|deadliest|gold rush|wicked tuna|duck dynasty|jersey shore|bad girls|real\b|four in a bed|come dine|undercover boss|wife swap|deal zone|alone by history/i, 'themes', { not: /real america'?s voice/i }),
+  theme('comedy', [CAT('comedy')], /comed|laugh|funny|gags|stand.?up|sitcom|prank|snl|dry ?bar|riff|chat show|mr bean|afv|funniest/i, 'themes', { all: [CAT('comedy')] }),
   theme('chill', [CAT('relax'), CAT('music'), CAT('outdoor'), CAT('travel')], /lo-?fi|chill|ambien|relax|lounge|vapor|synthwave|psyche|trance|\bzen|calm|fireplace|aquarium|slow ?tv|scenic|drone|visual|cosmic|meditat|sleep|aurora|naturescape|nature moments|naturetime|hypnos|space live|4k ultra/i, 'themes', { all: [CAT('relax')] }),
-  theme('odd', [CAT('entertainment'), CAT('classic'), CAT('culture')], /paranormal|ghost|myster|ufo|alien|weird|strange|bigfoot|conspir|unexplained|cryptid|haunt|ripley|bob ross|mst3k|mystery science|doctor who|sci-?fi|science fiction|cult|b-movie|retro|arcade|magic|monster|kung ?fu|lumberjack|rodeo|pet collective|awesome|fail|wipeout|odd/i, 'themes'),
+  theme('odd', [CAT('entertainment'), CAT('classic'), CAT('culture')], /paranormal|ghost|myster|\bufos?\b|alien|weird|strange|bigfoot|conspir|unexplained|cryptid|haunt|ripley|bob ross|mst3k|mystery science|doctor who|sci-?fi|science fiction|cult|b-movie|retro|arcade|magic|monster|kung ?fu|lumberjack|rodeo|pet collective|awesome|fail|wipeout|odd/i, 'themes', { not: /acorn|mhz|britbox|\bion\b|^mystery tv|mysteria|vevo|stingray|ufop|monster jam/i }),
 
   // Films per genre (Alles = 'movies'). Genre-zenders als "Western Mania" heten niet altijd "movies".
   movie('m_action', /action|sci-?fi|adventure|martial|kung ?fu|ninja|hero|spy|explos|horror|thriller|scream|terror|fright|chiller|shudder|scares|zombie|suspense|noir|slasher/i, true),
   movie('m_romance', /romance|romantic|love|drama|hallmark|lifetime|passion|novela|heart|wedding|women|her\b/i, true),
   movie('m_classic', /classic|western|retro|vintage|golden|black ?& ?white|silent|grindhouse|cult|b-movie|oldies|matinee|cowboy|timeless/i, true),
-  movie('m_family', /family|kids|anim|disney|pixar|dreamworks|cartoon|junior|holiday|comed|funny|laugh|rom-?com|parody/i),
+  movie('m_family', /family|kids|anim(?!e)|disney|pixar|dreamworks|cartoon|junior|holiday|comed|funny|laugh|rom-?com|parody/i),
 
   // Muziek per genre (Alles = 'music')
   { code: 'music', label: 'Muziek', flag: '🎵', max: 80, open: true, theme: true, files: [CAT('music'), ...MUSIC_FAST.map((file) => ({ file, match: MUSICY }))] },
@@ -176,8 +179,7 @@ export const PRIORITY = {
     'GBNews', 'SkyNewsWeather', 'TalkTV', 'talkSPORT', 'BloombergTV.us@Europe',
     'EurovisionSport', 'FIFAPlus.uk@English', 'FIFAPlusWomen', 'GREATmovies',
     'GREATromance', 'TheGrahamNortonShow', 'MrBeanLiveAction', 'TinyPop', 'Pop',
-    'Now80s', 'Now90s00s', 'HorseCountryTV', 'QVC', 'QVCBeauty', 'QVCExtra', 'QVCStyle',
-    'GemsTV', 'TJC', 'ZeeOne', 'TBNUK', 'GODTV',
+    'Now80s', 'Now90s00s', 'HorseCountryTV', 'ZeeOne',
   ],
   us: [
     'NBCNewsNOW', 'LiveNOWfromFOX', 'ScrippsNews', 'CBSNewsNewYork', 'CBSNewsLosAngeles',
@@ -370,6 +372,7 @@ export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code ===
   const usable = entries
     .filter((e) => !e.needsHeaders && isAllowedUrl(e.url) && !dead.has(e.url))
     .map((e) => ({ ...e, ...cleanName(e.title) }))
+    .filter((e) => !SHOPPING.test(e.name) && !country?.not?.test(e.name))
     .filter((e) => geoOk || !e.tags.includes('Geo-blocked'));
   // Thema's: Engelstalige en Nederlandstalige zenders eerst.
   // FAST-platforms (Engelstalig) tellen ook als eerste keus.

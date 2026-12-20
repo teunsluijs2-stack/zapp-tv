@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-20T10:34:39.128Z",
+ "checkedAt": "2026-12-20T10:51:15.149Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://123tv-mx1.flex-cdn.net/index.m3u8",

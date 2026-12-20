@@ -26,7 +26,7 @@
 // Vertalen gebruikt Workers AI via de binding AI: het taalmodel Gemma 4, met m2m100 als aanvulling.
 // Gratis: 10.000 neurons per dag; is dat op, dan blijft de tekst die dag in de oorspronkelijke taal.
 
-const VERSION = 6;
+const VERSION = 7;
 const LOW = 95; // onderkant van de tekst op 95% van de beeldhoogte (standaard ligt hij hoger)
 const MAX_CUE = 8; // langer dan 8 seconden blijft een regel niet staan
 const SCAN = 3000; // zoveel bytes per beeldje doorzoeken; de bijschriften staan vooraan
@@ -256,7 +256,9 @@ async function translate(env, texts, from = 'en', to = 'nl') {
 // Voor de telefoon: POST {"q": ["regel", ...], "s": "en", "d": "nl"} geeft {"t": ["vertaling", ...], "ok": true}.
 async function vertaal(req, env) {
   const origin = req.headers.get('origin') || '';
-  if (origin && !/^https:\/\/[\w-]+\.github\.io$|^https:\/\/(www\.)?tonytv\.eu\.org$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return reply('{}', 'application/json', 403);
+  // Alleen vanuit de app (een browser stuurt bij deze POST altijd een Origin mee); zonder Origin kan
+  // iedereen met een script de gratis vertaalhoeveelheid van vandaag opmaken.
+  if (!/^https:\/\/[\w-]+\.(github\.io|netlify\.app)$|^https:\/\/(www\.)?tonytv\.eu\.org$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return reply('{}', 'application/json', 403);
   if (req.method !== 'POST') return reply('{"ok":false}', 'application/json', 405);
   let body = {};
   try { body = JSON.parse(await req.text()); } catch { /* leeg */ }
@@ -421,7 +423,8 @@ async function subVtt(url, req, src, env) {
   const p = pos(url);
   const res = await get(src, req, 60);
   const text = (await res.text()).replace(/^\uFEFF/, '');
-  if (!text.startsWith('WEBVTT')) return vtt(text);
+  // Geen WebVTT: niets doorgeven, anders is de worker een open doorgeefluik voor willekeurige pagina's.
+  if (!text.startsWith('WEBVTT')) return vtt(emptyVtt());
   const to = url.searchParams.get('t');
   if (to === 'nl' || to === 'en') return vtt(await translatedVtt(text, p, env, url.searchParams.get('s') || 'en', to));
   // De tijdregel van elke cue krijgt onze plaats; eigen plaatsing van de omroep vervalt.

@@ -574,10 +574,9 @@ export function setupCast() {
         return true;
       },
       isPaused: () => player.isPaused,
-      cast(channel) {
+      cast(channel, url = channel?.urls?.[0]) {
         const session = ctx.getCurrentSession();
-        if (!session || !channel?.urls?.length) return Promise.resolve(false);
-        const url = channel.urls[0];
+        if (!session || !url) return Promise.resolve(false);
         const type = /\.m3u8(\?|$)/i.test(url) || !channel.radio ? 'application/x-mpegURL' : /aac/i.test(url) ? 'audio/aac' : 'audio/mpeg';
         const info = new chrome.cast.media.MediaInfo(url, type);
         info.streamType = chrome.cast.media.StreamType.LIVE;

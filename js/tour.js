@@ -375,7 +375,7 @@ export function createTour({ isStandalone, openInstall } = {}) {
     go(0);
   }
 
-  return { start, isDone: () => !!localStorage.getItem(DONE_KEY), isRunning: () => running };
+  return { start, isDone: () => { try { return !!localStorage.getItem(DONE_KEY); } catch { return true; } }, isRunning: () => running };
 }
 
 // Logo-animatie: tv uit en weer aan.

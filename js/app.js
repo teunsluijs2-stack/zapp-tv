@@ -13,7 +13,8 @@ import { L, locale, getLang, setLang, hasChosen, askLanguage, applyStatic, onLan
 const $ = (id) => document.getElementById(id);
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem('zapp.' + k)) ?? d; } catch { return d; } },
-  set: (k, v) => localStorage.setItem('zapp.' + k, JSON.stringify(v)),
+  // Opslag vol of geblokkeerd (bijvoorbeeld Safari met 'Blokkeer alle cookies'): niet onthouden, wel doorgaan.
+  set: (k, v) => { try { localStorage.setItem('zapp.' + k, JSON.stringify(v)); } catch { /* genegeerd */ } },
 };
 const REFRESH_MS = 12 * 60 * 60 * 1000;
 
@@ -698,7 +699,8 @@ function stopCasting() {
 
 function castTo(c) {
   if (!c?.urls?.length) return;
-  castApi.cast(c).then((ok) => { if (ok) castApi.setCaptions?.(player.captionsOn, ccLang()); if (!ok) toast(L(`${c.name} kan niet naar je tv. Probeer een andere zender.`, `${c.name} cannot go to your TV. Try another channel.`)); });
+  // De stream die nu speelt (na een uitgevallen eerste adres is dat een reserve-adres).
+  castApi.cast(c, player.channel === c && player.url ? player.url : c.urls[0]).then((ok) => { if (ok) castApi.setCaptions?.(player.captionsOn, ccLang()); if (!ok) toast(L(`${c.name} kan niet naar je tv. Probeer een andere zender.`, `${c.name} cannot go to your TV. Try another channel.`)); });
 }
 
 const castName = () => castApi?.deviceName || L('je tv', 'your TV');
@@ -1467,7 +1469,7 @@ function bind() {
   $('opt-timeshift').onchange = (e) => {
     player.preferBuffer = e.target.checked;
     store.set('timeshift', e.target.checked);
-    if (state.current) player.play(state.current);
+    if (state.current && !state.current.external) player.play(state.current);
   };
   $('btn-save-m3u').onclick = async () => {
     const v = $('opt-m3u').value.trim();

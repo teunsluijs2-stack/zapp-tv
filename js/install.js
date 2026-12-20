@@ -222,7 +222,9 @@ export function setupInstall({ toast, canNudge = () => true } = {}) {
     banner.hidden = true;
     try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* genegeerd */ }
   };
-  const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
+  // Geblokkeerde opslag (Safari 'Blokkeer alle cookies') gooit hier een fout: dan gewoon 0.
+  let dismissedAt = 0;
+  try { dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0); } catch { /* genegeerd */ }
   const params = new URLSearchParams(location.search);
   if (params.has('install')) {
     params.delete('install');

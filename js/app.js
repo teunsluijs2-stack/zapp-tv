@@ -593,26 +593,6 @@ function renderSettings() {
     b.classList.toggle('primary', b.dataset.lang === getLang());
     b.setAttribute('aria-pressed', String(b.dataset.lang === getLang()));
   });
-  const when = new Date(state.updatedAt).toLocaleString(locale());
-  const src = {
-    builtin: L('ingebouwde lijst', 'built-in list'), cached: L('iptv-org (bewaard)', 'iptv-org (saved)'), live: L('iptv-org (actueel)', 'iptv-org (current)'),
-  }[state.source];
-  const epgAt = Object.values(state.epg).find((e) => e.builtAt)?.builtAt;
-  $('about-source').textContent = L(
-    `Bron: ${src}, bijgewerkt ${when}. De zenders komen uit de openbare playlists van ` +
-    `iptv-org en worden gefilterd op streams die door de omroep zelf of door een officieel gratis ` +
-    `platform worden aangeboden. Nieuws en Films bevatten gratis zenders van over de hele wereld; ` +
-    `sommige zijn alleen in bepaalde landen te zien. Beveiligde zenders in Top 30 spelen niet in Tony TV: NPO opent live in ` +
-    `NPO Start (gratis), SBS6, Net5, Veronica en SBS9 openen in KIJK (gratis terugkijken) of NLZiet ` +
-    `(live, proefperiode). RTL- en themazenders hebben geen gratis legale stream. ` +
-    `Gids: ${epgAt ? 'bijgewerkt ' + new Date(epgAt).toLocaleString(locale()) : 'nog niet beschikbaar'}.`,
-    `Source: ${src}, updated ${when}. The channels come from the public playlists of ` +
-    `iptv-org and are filtered to streams offered by the broadcaster itself or by an official free ` +
-    `platform. News and Movies contain free channels from around the world; some only play in ` +
-    `certain countries. Protected channels in Top 30 do not play in Tony TV: NPO opens live on ` +
-    `NPO Start (free), SBS6, Net5, Veronica and SBS9 open on KIJK (free catch-up) or NLZiet ` +
-    `(live, trial). RTL and themed channels have no free legal stream. ` +
-    `Guide: ${epgAt ? 'updated ' + new Date(epgAt).toLocaleString(locale()) : 'not available yet'}.`);
 }
 
 function render() {

@@ -231,8 +231,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       icon: ICON.more,
       title: L('Meer', 'More'),
-      text: L('Onder ⋯ vind je Meerbeeld (tot vier zenders tegelijk), Samen kijken met vrienden op afstand, Wat heb ik gemist? en Werkt niet?.',
-        'Under ⋯ you find Multiview (up to four channels at once), Watch together with friends remotely, What did I miss? and Not working?.'),
+      text: L('Onder ⋯ vind je Meerbeeld, Samen kijken op afstand, Wat heb ik gemist?, Tony zapt voor je, Teletekst en Werkt niet?.',
+        'Under ⋯ you find Multiview, Watch together remotely, What did I miss?, Tony zaps for you, Teletext and Not working?.'),
       prep: async () => { demoOn(); await wait(100); },
       target: () => $('btn-more'),
       pad: 4,

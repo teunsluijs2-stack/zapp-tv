@@ -26,7 +26,7 @@
 // Vertalen gebruikt Workers AI via de binding AI: het taalmodel Gemma 4, met m2m100 als aanvulling.
 // Gratis: 10.000 neurons per dag; is dat op, dan blijft de tekst die dag in de oorspronkelijke taal.
 
-const VERSION = 9;
+const VERSION = 10;
 const LOW = 95; // onderkant van de tekst op 95% van de beeldhoogte (standaard ligt hij hoger)
 const MAX_CUE = 8; // langer dan 8 seconden blijft een regel niet staan
 const SCAN = 3000; // zoveel bytes per beeldje doorzoeken; de bijschriften staan vooraan
@@ -993,7 +993,8 @@ function layout(lines) {
 
 // ---------- Samen kijken ----------
 // Een kamer per code. De kamer geeft alleen door welke zender er speelt, hoe ver achter live,
-// pauze, en emoji. Het beeld haalt ieder zelf bij de omroep: hier gaat geen video doorheen.
+// pauze, en emoji. Ook de afstandsbediening (telefoon bedient een ander scherm) loopt via een kamer:
+// alleen korte opdrachten. Het beeld haalt ieder zelf bij de omroep: hier gaat geen video doorheen.
 function samen(req, env, url) {
   const k = url.searchParams.get('k') || '';
   if (!env?.ROOMS || !/^[a-z0-9]{6,12}$/.test(k)) return reply('Onbekende kamer', 'text/plain; charset=utf-8', 404);
@@ -1003,6 +1004,7 @@ function samen(req, env, url) {
 }
 
 const EMOJI = ['😂', '😮', '❤️', '👏', '😱', '🔥', '👀', '😴'];
+const CMDS = ['tune', 'zap', 'num', 'play', 'mute', 'vol', 'cc', 'live', 'back', 'fwd', 'surprise', 'mood', 'autozap', 'sync'];
 
 export class Kamer {
   constructor(ctx) {
@@ -1036,14 +1038,24 @@ export class Kamer {
     if (typeof msg !== 'string' || msg.length > 800) return;
     let m;
     try { m = JSON.parse(msg); } catch { return; }
+    const str = (x, n) => String(x ?? '').slice(0, n);
+    const ch = (c) => (c && typeof c === 'object' ? { country: str(c.country, 24), key: str(c.key, 160), name: str(c.name, 80), number: Math.max(0, Math.min(9999, Math.trunc(Number(c.number) || 0))) } : null);
     if (m.t === 'state') {
-      const str = (x, n) => String(x ?? '').slice(0, n);
-      const s = { t: 'state', ch: { country: str(m.ch?.country, 24), key: str(m.ch?.key, 160), name: str(m.ch?.name, 80) },
-        behind: Math.max(0, Math.min(4 * 3600, Number(m.behind) || 0)), paused: !!m.paused, at: Date.now() };
+      const s = { t: 'state', ch: ch(m.ch), behind: Math.max(0, Math.min(4 * 3600, Number(m.behind) || 0)), paused: !!m.paused, at: Date.now() };
       await this.ctx.storage.put('s', s);
       this.send(s, ws);
     } else if (m.t === 'emoji' && EMOJI.includes(m.e)) {
       this.send({ t: 'emoji', e: m.e }, ws);
+    } else if (m.t === 'cmd' && CMDS.includes(m.c)) {
+      // Afstandsbediening: de telefoon geeft een opdracht aan het scherm.
+      const n = Math.max(-9999, Math.min(9999, Math.trunc(Number(m.n) || 0)));
+      this.send({ t: 'cmd', c: m.c, n, ch: ch(m.ch), q: str(m.q, 40) }, ws);
+    } else if (m.t === 'now') {
+      // Het scherm meldt wat er speelt, zodat de telefoon het kan tonen.
+      this.send({ t: 'now', ch: ch(m.ch), prog: str(m.prog, 120), next: str(m.next, 120), paused: !!m.paused, muted: !!m.muted,
+        vol: Math.max(0, Math.min(1, Number(m.vol) || 0)), cc: !!m.cc, hasCc: !!m.hasCc, list: str(m.list, 40) }, ws);
+    } else if (m.t === 'hello') {
+      this.send({ t: 'hello', role: m.role === 'screen' ? 'screen' : 'remote' }, ws);
     }
   }
 

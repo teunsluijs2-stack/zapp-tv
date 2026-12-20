@@ -26,7 +26,8 @@ export const TOPICS = () => [
   { list: 'mu_retro', icon: '📼', label: L('Retro muziek', 'Retro music') },
   { list: 'news', icon: '📰', label: L('Nieuws', 'News') },
   { list: 'top', icon: '🇳🇱', label: L('Nederlandse tv', 'Dutch TV') },
-  { list: 'chill', icon: '🌀', label: 'Trippy' },
+  { list: 'chill', icon: '🐌', label: 'Slow TV' },
+  { list: 'live', icon: '🛰️', label: L('Live uit de ruimte', 'Live from space') },
   { list: 'odd', icon: '🦄', label: L('Curiosa', 'Oddities') },
 ];
 

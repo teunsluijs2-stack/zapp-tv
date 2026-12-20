@@ -15,7 +15,7 @@ export const PLAYLIST_URL = (file) => (file.startsWith('https://') ? file
   : `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${file}.m3u`);
 const MOVIE_WORDS = /movie|film|cinema|kino|western|horror|thriller|cine\b|ciné/i;
 const CAT = (c) => CATEGORY(c);
-const FAST_FILE = /^([a-z]{2}_(samsung|xumo|roku|plex|tubi|vizio|rakuten|stingray|stirr)|radio)$/;
+const FAST_FILE = /^([a-z]{2}_(samsung|xumo|roku|plex|tubi|vizio|rakuten|stingray|stirr)|radio|official)$/;
 const NATURE = /nature|wildlife|inwild|real wild|terra mater|\bearth\b|animal|planet|ocean|\bpets?\b|outdoor|safari|bird|\bfish|\bzoos?\b|marine|reef|forest/i;
 const ODD = /paranormal|ghost|myster|ufo|alien|weird|strange|odd|bounty|pawn|tiny house|awesome|fail|retro|arcade|game ?show|bob ross|chess|poker|magic|unsolved|monster|truck|auction|storage|whisperer|mst3k|mystery science|doctor who|bigfoot|conspir|crime|jail|survivor|wipeout|wheel|jeopardy|price is|antique|hoarder|ripley|unexplained|cryptid|haunt|science fiction|sci-fi|cult|b-movie|anime|cartoon|kung ?fu|wrestling|strongman|lumberjack|rodeo|bull|dog show|cat video|pet collective/i;
 const VARIANT = /(\s+(au|br|de|es|fr|it|uk|us|usa|ca|en|italy|poland|polska|france|germany|deutschland|spain|españa|brasil|brazil|international|intl|australia|canada|latino|latam|mexico|alto adige|sudtirol|south tyrol|moldova|turkiye|east|west|asia|europe|emea|live event|sd|hd|pol))+$/i;
@@ -52,6 +52,13 @@ const SERIES = /^(?!.*(movie|cinevault|unsolved|xplored|million dollar|housewive
 const XMAS_NAME = /christmas|xmas|hallmark movies|holiday (hits|movie|classic|music|favou?rite)|holidayscape|navidad|weihnacht|kerst|\bnoel\b|yule|jingle/i;
 const XMAS_URL = /christmas|xmas|holidaymovie/i;
 const XMAS_RETITLE = [[/greatchristmas/i, 'GREAT! christmas'], [/holidaymoviefavorites/i, 'Holiday Movie Favorites']];
+// Live uit de ruimte en van de aarde: Space Live (sen, met ISS-beelden), WildEarth (live safari)
+// en de panoramacamera's van Peer TV. NASA staat niet in de iptv-org-lijsten; die nemen we
+// hier zelf op. Werkt een stream niet, dan haalt de streamcontrole hem weg.
+const LIVE = /space live|wildearth|peer tv south tyrol|\bnasa\b/i;
+const OFFICIAL_M3U = '#EXTM3U\n#EXTINF:-1 tvg-id="NASATV.us@Public",NASA TV\nhttps://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8';
+// Slow TV: beelden zonder haast (haardvuur, natuur zonder commentaar, vliegen en rijden door mooie landschappen).
+const SLOW = /fireplace|cozy vibes|nature moments|naturescape|zenlife|dronetv|fun roads|aquarium|slow ?tv|scenic|yule ?log|train ride|cab ?ride|ocean vibes|window seat/i;
 const NEWS_OK = /^(?!.*(trailers|miracle channel|radijas|gurbaani))/i;
 const news = (code, match, id) => ({ code, max: 40, open: true, excl: 'news', files: [{ file: CAT('news'), match: [NEWS_OK, ...(match ? [match] : [])], id }] });
 
@@ -79,6 +86,9 @@ export const COUNTRIES = [
   // `excl` delen geen zenders: de eerste lijst (in deze volgorde) die past, krijgt hem.
   // Adult Swim: de officiële streams van Warner Bros. Discovery (alleen te zien in de VS).
   theme('adultswim', ['us', CAT('animation'), CAT('comedy')], /adult ?swim/i, 'themes', { geo: 'all' }),
+  // Live (Docu) en Slow TV (Ontdek, code 'chill') vóór de andere thema's, zodat zij deze zenders krijgen.
+  theme('live', ['official', CAT('relax'), CAT('travel'), CAT('outdoor')], LIVE, 'themes', { max: 12 }),
+  theme('chill', [CAT('relax'), CAT('travel'), 'us', 'ca_stingray'], SLOW, 'themes', { max: 20 }),
   theme('kids', KIDS_FILES, /kids|kidz|cartoon|anim(?!e|al)|toon|junior|jr\b|baby|lego|pok[eé]mon|moonbug|ryan|sesame|teletubb|paw patrol|peppa|happy ?kids|ninjago|barney|zoo ?moo|duck ?tv|bluey|blippi|super simple|pocoyo|smurf|sonic|barbie|rabbids|slugterra|rainbow ruby|strawberry|dennis and gnasher|kidoodle|sensical|mattel|looloo|einstein|all babies|mr\.? bean anim|hot wheels|kartoon|botflix|pbs kids|tiny ?pop|ssundee|mark rober|mrbeast|ben azelart|pocket\.?watch|brat tv|dhar mann|video game heroes|kids ?tv/i, 'themes', { max: 60 }),
   // Kids per leeftijd en smaak (Alles = 'kids'). Anime eerst, dan peuters, dan de rest.
   theme('k_anime', [CAT('animation'), CAT('kids'), CAT('entertainment'), CAT('classic')], /anime|manga|crunchy|retro ?crush|yu-?gi|naruto|dragon ?ball|one piece|hunter x|jojo|sailor moon|gundam|japanim|hidive|tokusatsu|kaiju|midnight pulp|ultraman|mr\.? bean anime/i, 'kids', { not: /midnight pulp/i }),
@@ -99,11 +109,10 @@ export const COUNTRIES = [
   theme('blue', [CAT('outdoor'), CAT('documentary'), CAT('relax')], /^(?!.*tank)(?=.*(bbc earth|planet|\bearth\b|\bocean|\bsea\b|marine|reef|shark|whale|dolphin|underwater|deep|aquarium|waterbear|earth ?touch|terra mater))/i, 'themes'),
   theme('nature', [CAT('outdoor'), CAT('documentary')], NATURE, 'themes'),
   theme('history', [CAT('documentary'), CAT('culture'), CAT('classic'), CAT('education')], /histor|ancient|war\b|wwii|military|archive|heritage|biograph|antique|roadshow|medieval|egypt|civiliz|museum/i, 'themes', { not: /torque|ax men|deal zone|alone by|ice road/i }),
-  theme('space', [CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosmo|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes', { not: /mystery science/i }),
+  theme('space', [CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosm(o|ic)|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes', { not: /mystery science|motores/i }),
   theme('home', [CAT('lifestyle')], /\bhome|house|garden|diy|renovat|design|decor|fixer|property|real estate|craft|fashion|beauty|style|wellness|yoga|fitness|makeover/i, 'themes', { not: /little house|housewives|funniest|home videos/i }),
   theme('reality', [CAT('entertainment'), CAT('lifestyle'), CAT('series')], /reality|housewives|survivor|bachelor|love island|big brother|pawn|storage|hoarder|tiny house|dance moms|project runway|whisperer|vanderpump|kardashian|ice road|ax men|deadliest|gold rush|wicked tuna|duck dynasty|jersey shore|bad girls|real\b|four in a bed|come dine|undercover boss|wife swap|deal zone|alone by history/i, 'themes', { not: /real america'?s voice/i }),
   theme('comedy', [CAT('comedy')], /comed|laugh|funny|gags|stand.?up|sitcom|prank|snl|dry ?bar|riff|chat show|mr bean|afv|funniest/i, 'themes', { all: [CAT('comedy')] }),
-  theme('chill', [CAT('relax'), CAT('music'), CAT('outdoor'), CAT('travel')], /lo-?fi|chill|ambien|relax|lounge|vapor|synthwave|psyche|trance|\bzen|calm|fireplace|aquarium|slow ?tv|scenic|drone|visual|cosmic|meditat|sleep|aurora|naturescape|nature moments|naturetime|hypnos|space live|4k ultra/i, 'themes', { all: [CAT('relax')] }),
   theme('odd', [CAT('entertainment'), CAT('classic'), CAT('culture')], /paranormal|ghost|myster|\bufos?\b|alien|weird|strange|bigfoot|conspir|unexplained|cryptid|haunt|ripley|bob ross|mst3k|mystery science|doctor who|sci-?fi|science fiction|cult|b-movie|retro|arcade|magic|monster|kung ?fu|lumberjack|rodeo|pet collective|awesome|fail|wipeout|odd/i, 'themes', { not: /acorn|mhz|britbox|\bion\b|^mystery tv|mysteria|vevo|stingray|ufop|monster jam/i }),
 
   // Films per genre (Alles = 'movies'). Genre-zenders als "Western Mania" heten niet altijd "movies".
@@ -161,7 +170,7 @@ export const playlistFiles = (country) => (country.files || [country.code]).map(
 /** Haalt en combineert alle playlists van een lijst. `getText(url)` levert tekst. */
 export async function fetchEntries(country, getText) {
   const parts = await Promise.allSettled(playlistFiles(country).map(async ({ file, match, id, url, retitle }) => {
-    const entries = parseM3U(file === 'radio' ? RADIO_M3U : await getText(PLAYLIST_URL(file)));
+    const entries = parseM3U(file === 'radio' ? RADIO_M3U : file === 'official' ? OFFICIAL_M3U : await getText(PLAYLIST_URL(file)));
     const tests = [].concat(match || []);
     // Playlists van een FAST-platform (Samsung TV Plus, Xumo, Roku, Plex, Tubi, Vizio, Rakuten)
     // bevatten alleen de officiële zenders van dat platform, ook als ze via een algemeen CDN lopen.
@@ -241,6 +250,8 @@ export const PRIORITY = {
     'AdultSwimYourPrettyFaceIsGoingToHell'],
   nature: ['WaterBear', 'BBCEarth', 'PBSNature', 'LoveNature', 'SamsungWildlife', 'WildEarth', 'NatureTime', 'EarthTouch'],
   space: ['NASA', 'NASATV', 'NASAPlus', 'CuriosityNow', 'PBSScience', 'Mythbusters'],
+  live: ['NASATV', 'SpaceLivepoweredbysen', 'WildEarth', 'PeerTVSouthTyrol'],
+  chill: ['StingrayNaturescape', 'DroneTV', 'FunRoads', 'ZenLIFEbyStingray'],
   free: [
     'TMF', 'INFAST', 'Qmusic', 'DanceTelevision', 'JustforLaughsGags', 'FailArmy',
     'HomesUnderHammer', 'StrongmanChampionsLeague', 'TennisChannel',

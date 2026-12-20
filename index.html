@@ -140,6 +140,10 @@
     </div>
     <!-- Samen kijken: wie er meekijkt en emoji-reacties, rustig onder het beeld. -->
     <div id="samen-bar" class="cast-bar samen-bar" hidden></div>
+    <!-- Afstandsbediening: dit scherm wordt bediend met een telefoon. -->
+    <div id="remote-bar" class="cast-bar samen-bar remote-bar" hidden></div>
+    <!-- Tony zapt voor je: elke paar minuten een andere zender. -->
+    <div id="autozap-bar" class="cast-bar samen-bar autozap-bar" hidden></div>
     <!-- Zender die een VPN nodig heeft: een rustige balk onder het beeld met een pijl naar het schildje. -->
     <div id="vpn-hint" class="vpn-hint" hidden>
       <span class="vpn-hint-ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></svg></span>
@@ -158,6 +162,9 @@
   <main>
     <div class="search-row">
       <input id="search" type="search" placeholder="Zoek op naam of nummer" data-en-ph="Search by name or number" autocomplete="off">
+      <button id="btn-mic" class="icon-btn mic-btn" aria-label="Praat tegen Tony" title="Praat tegen Tony" data-en-label="Talk to Tony" data-en-title="Talk to Tony" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+      </button>
       <button id="btn-surprise" class="pill surprise-pill" title="Willekeurige zender uit Ontdek, Docu, Films en NL regionaal" data-en-title="Random channel from Discover, Movies and NL regional">
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span data-en="Surprise me">Verras me</span>
       </button>
@@ -181,6 +188,20 @@
           <small data-en="Keeps up to 60 minutes from the moment you tune in, so you can pause, rewind and start a programme over. Off: the stream goes straight to your phone's player (rewinding only if the broadcaster offers it).">Houdt tot 60 minuten bij vanaf het moment dat je inschakelt, zodat je kunt pauzeren, terugspoelen en een programma vanaf het begin kunt kijken. Uit: de stream gaat rechtstreeks naar de speler van je telefoon (terugspoelen alleen als de omroep dat aanbiedt).</small>
         </span>
         <input id="opt-timeshift" type="checkbox" checked>
+      </label>
+      <div class="row column">
+        <strong data-en="Picture">Beeld</strong>
+        <small data-en="Old TV: a curved screen with scan lines. Or black and white. Also: press and hold the channel number.">Oude tv: een bol scherm met beeldlijnen. Of zwart-wit. Ook: lang drukken op het zendernummer.</small>
+        <div class="seg" id="opt-retro" role="group" aria-label="Beeld" data-en-label="Picture">
+          <button class="pill" data-retro="off" data-en="Normal">Normaal</button><button class="pill" data-retro="crt" data-en="Old TV">Oude tv</button><button class="pill" data-retro="bw" data-en="Black &amp; white">Zwart-wit</button>
+        </div>
+      </div>
+      <label class="row">
+        <span>
+          <strong data-en="Zap sound">Zapgeluid</strong>
+          <small data-en="A click and a moment of static when you zap, like an old TV.">Een klik en even ruis bij het zappen, zoals een oude tv.</small>
+        </span>
+        <input id="opt-zapsound" type="checkbox">
       </label>
       <div class="row column">
         <strong data-en="Subtitles on the TV (AirPlay)">Ondertiteling op de tv (AirPlay)</strong>
@@ -211,6 +232,20 @@
           <input id="opt-m3u" type="url" placeholder="https://..." inputmode="url">
           <button id="btn-save-m3u" class="pill" data-en="Save">Opslaan</button>
         </div>
+      </div>
+      <div class="row">
+        <span>
+          <strong data-en="Kids profile">Kinderprofiel</strong>
+          <small data-en="Only kids channels, with a PIN for parents and an optional viewing time per day.">Alleen kinderzenders, met een pincode voor ouders en desgewenst een kijktijd per dag.</small>
+        </span>
+        <button id="btn-kids" class="pill" data-en="Switch on">Aanzetten</button>
+      </div>
+      <div class="row">
+        <span>
+          <strong data-en="Phone as remote">Telefoon als afstandsbediening</strong>
+          <small data-en="Watching on a laptop or TV browser? Scan the QR code with your phone and control this screen from the sofa.">Kijk je op een laptop of in de browser van je tv? Scan de QR-code met je telefoon en bedien dit scherm vanaf de bank.</small>
+        </span>
+        <button id="btn-remote" class="pill" data-en="Connect">Koppelen</button>
       </div>
       <div class="row">
         <span>

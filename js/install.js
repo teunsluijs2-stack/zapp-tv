@@ -68,7 +68,7 @@ async function copyLink(btn) {
 }
 
 let qrLoading = null;
-function loadQr() {
+export function loadQr() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
   qrLoading ||= new Promise((resolve, reject) => {
     const s = document.createElement('script');

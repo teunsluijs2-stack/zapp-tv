@@ -101,7 +101,7 @@ export function numberEntry({ onNumber, onTyping }) {
   };
   return {
     type(d) {
-      if (buf.length >= 3) buf = '';
+      if (buf.length >= 4) buf = '';
       buf += d;
       onTyping(buf);
       clearTimeout(timer);

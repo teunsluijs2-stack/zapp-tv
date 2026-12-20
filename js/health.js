@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-20T00:38:52.937Z",
+ "checkedAt": "2026-12-20T00:54:18.408Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://123tv-mx1.flex-cdn.net/index.m3u8",
@@ -106,6 +106,7 @@ export default {
   "https://lds-realwild-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-realwild-samsungau.amagi.tv/playlist.m3u8",
   "https://lds-realwild-vizio.amagi.tv/playlist.m3u8",
+  "https://lds-timeline-plex.amagi.tv/playlist.m3u8",
   "https://lds-timeline-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-wonder-plex.amagi.tv/playlist.m3u8",
   "https://lds-wonder-rakuten.amagi.tv/playlist.m3u8",

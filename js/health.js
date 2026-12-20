@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-20T10:51:15.149Z",
+ "checkedAt": "2026-12-20T11:24:36.247Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://123tv-mx1.flex-cdn.net/index.m3u8",
@@ -41,6 +41,7 @@ export default {
   "https://ime-cw-stirr.otteravision.com/ime/cw/cw.m3u8",
   "https://informatia.streamnet.ro/mobile_tv/informatiatv.m3u8",
   "https://inwonder-samsung-canada.amagi.tv/playlist.m3u8",
+  "https://jobtvserver.eu/hls/stream.m3u8",
   "https://joy.inet.moe/live/joytv/index.m3u8",
   "https://kemettv.cm/memfs/4e7fb105-9f92-4e8d-a7cd-09923f17a577.m3u8",
   "https://kemettv.cm/memfs/b6d60ea7-18b4-4afb-b84f-bd082ed7f74f.m3u8",

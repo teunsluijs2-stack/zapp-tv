@@ -94,6 +94,16 @@ Tip: verborgen mappen zoals `.github` worden op een Mac soms niet meegesleept. M
 
 **Snel testen zonder gids:** sleep de map naar https://app.netlify.com/drop (gratis). De zenders werken dan, maar de gids blijft leeg, omdat die alleen via de GitHub Action wordt gemaakt.
 
+## Eigen domein (gratis): tonytv.eu.org
+
+Plan voor een eigen adres zonder kosten, via [EU.org](https://nic.eu.org) (gratis domeinen sinds 1996, aanvragen worden met de hand beoordeeld en dat kan dagen tot weken duren).
+
+1. **Cloudflare:** voeg in het dashboard het domein `tonytv.eu.org` toe (gratis abonnement). Cloudflare toont dan twee naamservers. Weigert Cloudflare het domein omdat het nog niet bestaat, gebruik dan voor de aanvraag de gratis DNS van Hurricane Electric (dns.he.net) en verhuis later naar Cloudflare.
+2. **EU.org:** maak een account op nic.eu.org, vraag `tonytv.eu.org` aan en vul de twee naamservers in.
+3. **Na goedkeuring:** DNS-records naar GitHub Pages (`CNAME` voor `tonytv.eu.org` en `www` naar `teunsluijs2-stack.github.io`, in Cloudflare op "DNS only"), daarna in de repository **Settings > Pages > Custom domain** het domein invullen en **Enforce HTTPS** aanzetten. GitHub stuurt het oude github.io-adres dan vanzelf door.
+
+De ondertitelserver accepteert `tonytv.eu.org` en `www.tonytv.eu.org` al. Let op: favorieten en instellingen staan per adres in de browser; bij de verhuizing worden die meegenomen of moet je ze opnieuw instellen, en het icoon op het beginscherm zet je opnieuw neer vanaf het nieuwe adres.
+
 ## Waar de gegevens vandaan komen
 
 - **Zenders:** de openbare playlists van [iptv-org/iptv](https://github.com/iptv-org/iptv), logo's uit [iptv-org/database](https://github.com/iptv-org/database). De app ververst ze elke 12 uur. Die playlists bevatten ook illegale doorgiftes van betaalzenders; `js/lineup.js` laat alleen streams door van de omroep zelf of van officiële gratis platforms (Amagi, Wurl, Samsung TV Plus, Rakuten TV, Roku, PBS, NBCUniversal, Bloomberg) en weigert bekende piraten-hosts.

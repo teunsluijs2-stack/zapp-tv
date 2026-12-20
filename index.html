@@ -24,6 +24,14 @@
       sessionStorage.removeItem('zapp.reloaded');
       if (localStorage.getItem('zapp.seenSplash')) d.classList.add('quick');
     } catch (e) {}
+    // Feestdagen (zie js/seizoen.js): Kerst 6-27 dec, oud en nieuw 28-31 dec, 1 januari.
+    (function () {
+      var n = new Date(), m = n.getMonth(), dd = n.getDate();
+      var q = (location.search.match(/[?&]seizoen=(\w+)/) || [])[1];
+      var s = q === 'kerst' ? 'kerst' : (q === 'oud' || q === 'aftellen') ? 'oud' : q === 'nieuw' ? 'nieuw'
+        : (m === 11 && dd >= 6 && dd <= 27) ? 'kerst' : (m === 11 && dd >= 28) ? 'oud' : (m === 0 && dd === 1) ? 'nieuw' : '';
+      if (s) document.documentElement.classList.add('season-' + s);
+    })();
   </script>
 </head>
 <body>

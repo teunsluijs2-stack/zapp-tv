@@ -1,7 +1,15 @@
 // Stemming: kies hoe je je voelt, Tony zoekt in de gids wat daar nu bij past.
 // Programma's die net begonnen zijn of zo beginnen gaan voor; zenders met een storing achteraan.
 
+import { season } from './seizoen.js';
+
+// 🎄 Kerst (alleen van 6 tot en met 27 december): alleen wat nu echt in kerstsfeer is.
+const XMAS = (L) => ({ id: 'xmas', icon: '🎄', label: L('Kerst', 'Xmas'), strict: true,
+  lists: ['m_family', 'm_romance', 'movies', 'kids', 'k_toons', 'k_small', 'mu_pop', 'music', 'mu_retro', 'comedy', 'series', 'oneshow', 'free', 'food', 'reality', 'games'],
+  words: /christmas|xmas|kerst|holiday|santa|noel|navidad|weihnacht|natale|reindeer|snowman|jingle|\belf\b|grinch|scrooge|nutcracker|mistletoe|sleigh|yule/i });
+
 export const MOODS = (L) => [
+  ...(season() === 'kerst' ? [XMAS(L)] : []),
   { id: 'laugh', icon: '😂', label: L('Lachen', 'Laugh'), lists: ['comedy', 'adultswim', 'games', 'reality'], words: /comed|funny|laugh|sitcom|stand.?up|prank|fail|gags|bloopers|parody/i },
   { id: 'relax', icon: '🛋️', label: L('Rustig', 'Relax'), lists: ['chill', 'blue', 'nature', 'travel', 'food', 'home', 'mu_calm'], words: /nature|travel|cook|bak|garden|relax|ocean|wild|island|journey|kitchen|home/i },
   { id: 'learn', icon: '🧠', label: L('Leren', 'Learn'), lists: ['history', 'space', 'blue', 'nature', 'cars'], words: /histor|scien|documentar|how |secret|ancient|planet|space|war|universe|engineer|discover|invent/i },
@@ -38,6 +46,16 @@ export function moodList(mood, { lineups, epg, nowNext, hhmm, isDown, needsVpn, 
         score += 2 + (fits(nn.next) ? 1 : 0);
         if (!why) why = L(`${nn.next.title} begint om ${hhmm(nn.next.start)}`, `${nn.next.title} starts at ${hhmm(nn.next.start)}`);
       }
+      // Kerst: telt alleen wat nu of zo in kerstsfeer is (of een kerstzender is).
+      if (mood.strict) {
+        const name = mood.words.test(c.name);
+        const now = !!nn?.now && fits(nn.now);
+        const soon = !!nn?.next && nn.next.start > at && nn.next.start - at < 30 * 60 && fits(nn.next);
+        score = (now ? 6 : 0) + (soon ? 3 : 0) + (name ? 4 : 0);
+        why = now ? L(`nu: ${nn.now.title}`, `now: ${nn.now.title}`)
+          : soon ? L(`om ${hhmm(nn.next.start)}: ${nn.next.title}`, `at ${hhmm(nn.next.start)}: ${nn.next.title}`)
+            : name ? L('kerstzender', 'Christmas channel') : '';
+      }
       // Een lijst eerder in de stemming past net iets beter.
       score -= mood.lists.indexOf(code) * 0.05;
       if (isDown(c)) score -= 20;
@@ -45,7 +63,10 @@ export function moodList(mood, { lineups, epg, nowNext, hhmm, isDown, needsVpn, 
       out.push({ c, score, why });
     }
   }
-  return out.sort((a, b) => b.score - a.score).slice(0, max);
+  out.sort((a, b) => b.score - a.score);
+  // Strenge stemming: alleen de treffers, als dat er genoeg zijn.
+  if (mood.strict) { const hits = out.filter((x) => x.score >= 3); if (hits.length >= 4) return hits.slice(0, max); }
+  return out.slice(0, max);
 }
 
 /** Een willekeurige keuze uit de vijf die het best passen (en die het nu doen). */

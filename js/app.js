@@ -13,6 +13,7 @@ import { MOODS, moodList, moodPick } from './mood.js';
 import { showRecap, closeRecap } from './gemist.js';
 import { openMultiview } from './multiview.js';
 import { setupSamen } from './samen.js';
+import { setupSeason, seasonIcons, seasonQuips, season } from './seizoen.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
 import { L, locale, getLang, setLang, hasChosen, askLanguage, applyStatic, onLangChange } from './i18n.js';
 
@@ -35,7 +36,7 @@ const state = {
   query: '',
   epg: {},
   guideKey: null,
-  mood: store.get('mood', 'laugh'),
+  mood: store.get('mood', season() === 'kerst' ? 'xmas' : 'laugh'),
 };
 // Storingen (wat andere kijkers melden) en samen kijken: ingevuld in start().
 let storing = { isDown: () => false, report() {}, failCard() {}, diagnose() {}, refresh() {} };
@@ -1785,14 +1786,21 @@ const QUIPS = [
   ['Tip: tik eens vijf keer snel op het logo. 😉', 'Tip: tap the logo five times quickly. 😉'],
 ];
 let quipAt = Math.floor(Math.random() * QUIPS.length);
-const nextQuip = () => L(...QUIPS[quipAt++ % QUIPS.length]);
+// Rond de feestdagen: om en om een seizoensgrapje.
+let seasonAt = 0;
+let quipTaps = 0;
+const nextQuip = () => {
+  const extra = seasonQuips();
+  if (extra && quipTaps++ % 2 === 0) return L(...extra[seasonAt++ % extra.length]);
+  return L(...QUIPS[quipAt++ % QUIPS.length]);
+};
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Kleine tv-dingetjes die uit het logo springen.
 function logoBurst(from) {
   if (!from || calm()) return;
   const r = from.getBoundingClientRect();
-  const icons = ['📺', '✨', '📡', '🍿', '⭐', '🎬', '📻', '🛋️', '🎉'];
+  const icons = seasonIcons() || ['📺', '✨', '📡', '🍿', '⭐', '🎬', '📻', '🛋️', '🎉'];
   for (let i = 0; i < 10; i++) {
     const s = document.createElement('span');
     s.className = 'logo-pop';
@@ -1887,6 +1895,7 @@ async function start() {
   if (!tabs().some((t) => t.code === state.country)) state.country = 'free';
   render();
   setupStickyTabs();
+  setupSeason({ L, toast, burst: () => logoBurst($('brand').querySelector('.brand-mark')) });
   $('btn-taste').onclick = () => runTaste();
   const epgLoad = reloadEpg();
   // Elke seconde bijwerken; gidsgegevens elke 30 minuten opnieuw ophalen,

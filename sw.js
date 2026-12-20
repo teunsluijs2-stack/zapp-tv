@@ -1,9 +1,9 @@
 // App-shell cache: de app opent ook zonder verbinding. Streams en playlists
 // gaan altijd via het netwerk.
-const CACHE = 'tony-v52';
+const CACHE = 'tony-v53';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'js/app.js', 'js/player.js', 'js/lineup.js', 'js/health.js',
-  'js/snapshot.js', 'js/top30.js', 'js/epg.js', 'js/install.js', 'js/tour.js', 'js/i18n.js', 'js/taste.js', 'js/radio.js', 'js/vpn.js', 'js/logos.js', 'js/zap.js', 'js/storing.js', 'js/mood.js', 'js/gemist.js', 'js/multiview.js', 'js/samen.js', 'js/vendor/hls.min.js', 'js/vendor/qrcode.js', 'manifest.webmanifest',
+  'js/snapshot.js', 'js/top30.js', 'js/epg.js', 'js/install.js', 'js/tour.js', 'js/i18n.js', 'js/taste.js', 'js/radio.js', 'js/vpn.js', 'js/logos.js', 'js/zap.js', 'js/storing.js', 'js/mood.js', 'js/gemist.js', 'js/multiview.js', 'js/samen.js', 'js/seizoen.js', 'js/vendor/hls.min.js', 'js/vendor/qrcode.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/app-180.png', 'icons/app-192.png', 'icons/app-512.png',
 ];
 self.addEventListener('install', (e) => {

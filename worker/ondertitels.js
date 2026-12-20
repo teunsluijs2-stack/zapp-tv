@@ -23,10 +23,10 @@
 //   /vertaal (POST)      ondertitelregels naar het Nederlands, voor de telefoon
 //   t=nl&s=en            bij /m3u8: heeft de zender geen Nederlands, dan Engels automatisch vertaald
 //
-// Vertalen gebruikt Workers AI (model m2m100) via de binding AI. Gratis: 10.000 neurons per dag;
-// is dat op, dan blijft de tekst die dag Engels.
+// Vertalen gebruikt Workers AI via de binding AI: het taalmodel Gemma 4, met m2m100 als aanvulling.
+// Gratis: 10.000 neurons per dag; is dat op, dan blijft de tekst die dag in de oorspronkelijke taal.
 
-const VERSION = 4;
+const VERSION = 5;
 const LOW = 95; // onderkant van de tekst op 95% van de beeldhoogte (standaard ligt hij hoger)
 const MAX_CUE = 8; // langer dan 8 seconden blijft een regel niet staan
 const SCAN = 3000; // zoveel bytes per beeldje doorzoeken; de bijschriften staan vooraan
@@ -154,9 +154,13 @@ function link(url, path, params) {
 
 // ---------- Vertalen (Workers AI) ----------
 
-const MODEL = '@cf/meta/m2m100-1.2b';
+// Taalmodel voor natuurlijke vertalingen; m2m100 vult aan als het taalmodel een regel mist of niet werkt.
+const LLM = '@cf/google/gemma-4-26b-a4b-it';
+const MT = '@cf/meta/m2m100-1.2b';
+const LANG_NAME = { nl: 'Dutch', en: 'English', es: 'Spanish', de: 'German', fr: 'French', it: 'Italian', pt: 'Portuguese' };
 const memo = new Map(); // blijft bewaard zolang deze worker warm is: dezelfde regel niet twee keer vertalen
-let pausedUntil = 0;
+let pausedUntil = 0; // gratis hoeveelheid van vandaag op
+let llmOffUntil = 0; // taalmodel tijdelijk niet beschikbaar: alleen m2m100
 
 const plain = (t) => String(t || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 
@@ -168,34 +172,81 @@ function sentenceCase(t) {
     .replace(/\bi\b/g, 'I').replace(/\bi'(m|ll|ve|d)\b/g, "I'$1");
 }
 
+// Alle regels in één verzoek, genummerd. Geeft per regel de vertaling, of null als die ontbreekt.
+async function llmTranslate(env, lines, from, to) {
+  const src = LANG_NAME[from] || 'English';
+  const dst = LANG_NAME[to] || 'Dutch';
+  const system = `Translate the numbered live TV subtitle lines from ${src} into natural, everyday ${dst}, like a professional subtitler. Lines can be sentence fragments: translate them as fragments. Keep names and numbers. Reply with only the numbered translations, one per line.`;
+  const r = await env.AI.run(LLM, {
+    messages: [{ role: 'system', content: system }, { role: 'user', content: lines.map((l, i) => `${i + 1}. ${l}`).join('\n') }],
+    temperature: 0.1,
+    max_tokens: Math.min(2500, 40 + lines.length * 60),
+    chat_template_kwargs: { enable_thinking: false },
+  });
+  const text = (typeof r?.response === 'string' && r.response) || r?.choices?.[0]?.message?.content || '';
+  const out = new Array(lines.length).fill(null);
+  for (const line of String(text).split('\n')) {
+    const m = line.match(/^\s*(\d+)[.)]\s*(.+)$/);
+    if (!m) continue;
+    const i = +m[1] - 1;
+    const v = plain(m[2]);
+    // Een "vertaling" die veel langer is dan de regel is waarschijnlijk uitleg: dan liever m2m100.
+    if (i >= 0 && i < lines.length && out[i] == null && v && v.length <= lines[i].length * 3 + 20) out[i] = v;
+  }
+  return out;
+}
+
 async function translate(env, texts, from = 'en', to = 'nl') {
   const out = texts.map(plain);
   if (!env?.AI || Date.now() < pausedUntil) return { out, ok: false };
-  const todo = [...new Set(out.filter((t) => t && !memo.has(`${from}>${to}:${t}`)))].slice(0, 40);
+  const key = (t) => `${from}>${to}:${t}`;
+  const todo = [...new Set(out.filter((t) => t && !memo.has(key(t))))].slice(0, 40);
+  const save = (t, v) => {
+    // Na een punt, vraag- of uitroepteken een hoofdletter.
+    v = plain(v).replace(/([.!?]\s+)(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
+    if (!v) return;
+    memo.set(key(t), v);
+    if (memo.size > 4000) memo.delete(memo.keys().next().value);
+  };
+  const failed = (e) => {
+    const msg = String(e?.message || e);
+    if (/4006|daily|allocation|neuron|quota/i.test(msg)) {
+      // De gratis hoeveelheid van vandaag is op: tot de volgende ochtend (00:00 UTC) niet meer proberen.
+      const d = new Date();
+      pausedUntil = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+      return true;
+    }
+    return false;
+  };
+
+  if (todo.length && Date.now() >= llmOffUntil) {
+    const chunks = [];
+    for (let i = 0; i < todo.length; i += 20) chunks.push(todo.slice(i, i + 20));
+    await Promise.all(chunks.map(async (chunk) => {
+      try {
+        const res = await llmTranslate(env, chunk.map(sentenceCase), from, to);
+        res.forEach((v, j) => v && save(chunk[j], v));
+      } catch (e) {
+        // Model weg of niet toegestaan: een uur lang alleen m2m100.
+        if (!failed(e) && /5018|5028|4003|not allowed|deprecated|not found|no such model/i.test(String(e?.message || e))) llmOffUntil = Date.now() + 3600e3;
+      }
+    }));
+  }
+
   const one = async (t, retry = true) => {
     try {
-      const r = await env.AI.run(MODEL, { text: sentenceCase(t), source_lang: from, target_lang: to });
-      // Na een punt, vraag- of uitroepteken een hoofdletter.
-      const v = plain(r?.translated_text).replace(/([.!?]\s+)(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
-      if (v) {
-        memo.set(`${from}>${to}:${t}`, v);
-        if (memo.size > 4000) memo.delete(memo.keys().next().value);
-      }
+      const r = await env.AI.run(MT, { text: sentenceCase(t), source_lang: from, target_lang: to });
+      save(t, r?.translated_text);
     } catch (e) {
-      // De gratis hoeveelheid van vandaag is op: tot de volgende ochtend (00:00 UTC) niet meer proberen.
-      if (/4006|daily|allocation|neuron|quota/i.test(String(e?.message || e))) {
-        const d = new Date();
-        pausedUntil = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
-      } else if (retry) {
-        await one(t, false);
-      }
+      if (!failed(e) && retry) await one(t, false);
     }
   };
-  await Promise.all(todo.map((t) => one(t)));
+  if (Date.now() >= pausedUntil) await Promise.all(todo.filter((t) => !memo.has(key(t))).map((t) => one(t)));
+
   let ok = true;
   const res = out.map((t) => {
     if (!t) return t;
-    const v = memo.get(`${from}>${to}:${t}`);
+    const v = memo.get(key(t));
     if (v == null) ok = false;
     return v ?? t;
   });

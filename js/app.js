@@ -1578,6 +1578,76 @@ function relabel() {
   updateLive();
 }
 
+// ---------- Logo: iets leuks ----------
+
+const QUIPS = [
+  ['Zap! 📺 Antennes uit, ontvangst perfect.', 'Zap! 📺 Antennas out, reception perfect.'],
+  ['Nog één aflevering. Echt de laatste. 🍿', 'One more episode. Really the last one. 🍿'],
+  ['Wist je dat? De eerste Nederlandse tv-uitzending was op 2 oktober 1951.', 'Fun fact: the first Dutch TV broadcast was on 2 October 1951.'],
+  ['Tony TV: 0 euro, eindeloos zappen.', 'Tony TV: zero euros, endless zapping.'],
+  ['Wist je dat? De eerste afstandsbediening (1950) zat nog met een snoer aan de tv vast.', 'Fun fact: the first TV remote (1950) was still wired to the TV.'],
+  ['Bank, dekentje, Tony TV. Perfect. 🛋️', 'Couch, blanket, Tony TV. Perfect. 🛋️'],
+  ['Tip: tik eens vijf keer snel op het logo. 😉', 'Tip: tap the logo five times quickly. 😉'],
+];
+let quipAt = Math.floor(Math.random() * QUIPS.length);
+const nextQuip = () => L(...QUIPS[quipAt++ % QUIPS.length]);
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Kleine tv-dingetjes die uit het logo springen.
+function logoBurst(from) {
+  if (!from || calm()) return;
+  const r = from.getBoundingClientRect();
+  const icons = ['📺', '✨', '📡', '🍿', '⭐', '🎬', '📻', '🛋️', '🎉'];
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement('span');
+    s.className = 'logo-pop';
+    s.textContent = icons[Math.floor(Math.random() * icons.length)];
+    // Het logo staat linksboven: naar rechts en naar beneden waaieren.
+    const a = (-15 + Math.random() * 120) * Math.PI / 180;
+    const d = 55 + Math.random() * 75;
+    s.style.left = `${r.left + r.width / 2}px`;
+    s.style.top = `${r.top + r.height / 2}px`;
+    s.style.setProperty('--dx', `${Math.round(Math.cos(a) * d)}px`);
+    s.style.setProperty('--dy', `${Math.round(Math.sin(a) * d)}px`);
+    s.style.setProperty('--rot', `${Math.round(Math.random() * 140 - 70)}deg`);
+    s.style.animationDelay = `${i * 18}ms`;
+    s.addEventListener('animationend', () => s.remove());
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1600);
+  }
+}
+
+// Het testbeeld van vroeger, met de klok. Tik om weg te halen; na 5 seconden gaat het vanzelf uit.
+function testCard() {
+  const stage = $('stage');
+  stage.querySelector('.testcard')?.remove();
+  const bars = (list) => list.map((c) => `<i style="background:${c}"></i>`).join('');
+  const el = document.createElement('div');
+  el.className = 'testcard';
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', L('Testbeeld van Tony TV', 'Tony TV test card'));
+  el.innerHTML = `<div class="tc-bars">${bars(['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'])}</div>
+    <div class="tc-bars tc-strip">${bars(['#0000c0', '#131313', '#c000c0', '#131313', '#00c0c0', '#131313', '#c0c0c0'])}</div>
+    <div class="tc-circle"><b>TONY TV</b><span class="tc-clock"></span></div>`;
+  stage.appendChild(el);
+  const clock = el.querySelector('.tc-clock');
+  const tick = () => { clock.textContent = new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+  tick();
+  const timer = setInterval(tick, 250);
+  let gone = false;
+  const close = () => {
+    if (gone) return;
+    gone = true;
+    clearInterval(timer);
+    if (calm()) { el.remove(); return; }
+    el.classList.add('off');
+    setTimeout(() => el.remove(), 420);
+  };
+  el.onclick = (e) => { e.stopPropagation(); close(); };
+  setTimeout(close, 5000);
+  toast(L('Testbeeld! Geen storing, wel plezier. 📺', 'Test card! No fault, just fun. 📺'));
+}
+
 async function start() {
   applyStatic();
   onLangChange(relabel);
@@ -1588,9 +1658,23 @@ async function start() {
   tour = createTour({ isStandalone: install.isStandalone, openInstall: install.open });
   $('btn-tour').onclick = () => tour.start();
   const brand = $('brand');
-  // Logo: terug naar boven, naar de categorieën (met het tv-aan-effect).
+  // Taal wisselen met één tik in de kopbalk.
+  $('btn-lang').onclick = () => {
+    setLang(getLang() === 'en' ? 'nl' : 'en');
+    toast(L('Taal: Nederlands', 'Language: English'));
+  };
+  // Logo: terug naar boven, naar de categorieën (met het tv-aan-effect), en iets leuks.
+  // Vijf keer snel tikken: het testbeeld.
+  let logoTaps = [];
   brand.onclick = () => {
-    zapLogo(brand.querySelector('.brand-mark'));
+    const mark = brand.querySelector('.brand-mark');
+    zapLogo(mark);
+    logoBurst(mark);
+    const now = Date.now();
+    logoTaps = logoTaps.filter((t) => now - t < 2500);
+    logoTaps.push(now);
+    if (logoTaps.length >= 5) { logoTaps = []; testCard(); }
+    else if (logoTaps.length === 1) toast(nextQuip());
     if (state.view !== 'tv' && state.view !== 'guide') { state.view = 'tv'; render(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

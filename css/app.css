@@ -248,11 +248,16 @@ html { scroll-padding-top: calc(var(--tabs-top, 0px) + var(--tabs-h, 0px) + 8px)
   .group .gi { font-size: 18px; }
   .group .gl { font-size: 10px; letter-spacing: -.02em; }
 }
-/* Smalle telefoons: de kopbalk blijft op één regel. */
-@media (max-width: 380px) {
+/* Telefoons: de kopbalk blijft op één regel (de installeerknop dan alleen met icoon). */
+@media (max-width: 440px) {
   .brand { white-space: nowrap; }
   .install-pill span { display: none; }
   .install-pill { padding: 8px 10px; }
+}
+@media (max-width: 340px) {
+  .topbar { padding-left: 12px; padding-right: 10px; }
+  .topbar-actions { gap: 3px; }
+  .brand { gap: 8px; font-size: 17px; }
 }
 .group.active .gi { filter: none; opacity: 1; transform: scale(1.08); }
 /* Subcategorieën: allemaal in beeld, rustig doorlopend op een volgende regel. Vast bovenin: één schuifbare rij. */
@@ -531,6 +536,35 @@ body:has(#install-banner:not([hidden])) { padding-bottom: calc(140px + var(--saf
 @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
 
 /* VPN */
+/* Taalknop in de kopbalk: NL | EN, de actieve taal oranje. */
+.lang-toggle { display: inline-flex; align-items: center; height: 32px; padding: 3px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--panel); font-size: 12px; font-weight: 700; letter-spacing: .3px; flex: none; }
+.lang-toggle span { display: grid; place-items: center; min-width: 26px; height: 24px; padding: 0 5px; border-radius: 999px; color: var(--muted); transition: background .2s, color .2s; }
+html:not([lang="en"]) .lang-toggle [data-l="nl"], html[lang="en"] .lang-toggle [data-l="en"] { background: var(--accent); color: #14110b; }
+/* Logo: tv-dingetjes die eruit springen */
+.logo-pop { position: fixed; z-index: 85; pointer-events: none; font-size: 20px; line-height: 1; transform: translate(-50%, -50%);
+  animation: logo-pop .95s cubic-bezier(.2,.75,.3,1) both; }
+@keyframes logo-pop {
+  0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+  18% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.05); opacity: 0; }
+}
+/* Testbeeld (vijf keer snel op het logo tikken) */
+.testcard { position: absolute; inset: 0; z-index: 9; display: grid; grid-template-rows: 1fr 13%; background: #000; cursor: pointer;
+  animation: crt-on .6s cubic-bezier(.2,.8,.2,1) both; }
+.tc-bars { display: grid; grid-template-columns: repeat(7, 1fr); }
+.tc-circle { position: absolute; left: 50%; top: 44%; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  border: 3px solid #fff; background: rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: #fff; text-align: center; box-shadow: 0 0 0 3px #000; }
+.tc-circle b { font-size: clamp(13px, 4.2vw, 26px); letter-spacing: .12em; }
+.tc-clock { font-variant-numeric: tabular-nums; font-size: clamp(11px, 3.2vw, 18px); opacity: .9; }
+.testcard.off { animation: crt-off .4s ease-in forwards; }
+@keyframes crt-off {
+  0% { transform: none; filter: brightness(1); }
+  60% { transform: scale(1, .02); filter: brightness(3); }
+  100% { transform: scale(0, .02); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .testcard, .testcard.off { animation: none; } }
 .vpn-btn { display: inline-flex; align-items: center; gap: 3px; height: 36px; padding: 0 9px; border-radius: 999px; color: var(--muted); }
 .vpn-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linejoin: round; }
 .vpn-btn.on { color: #5ad48a; background: rgba(90,212,138,.1); }

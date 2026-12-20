@@ -11,6 +11,29 @@ const Hls = window.Hls;
 const BACK_BUFFER_SECONDS = 60 * 60;
 const LIVE_THRESHOLD = 5; // seconden achter het live-nulpunt die nog als "live" gelden
 
+/**
+ * AirPlay: op welke positie de telefoon (local) moet staan om hetzelfde moment te tonen als de
+ * tv (tv = het video-element dat naar de tv speelt; Safari geeft daar de positie van de tv).
+ * Met tijdstempels in de stream (PROGRAM-DATE-TIME) precies; anders even ver achter het
+ * live-punt als de tv. Geeft null als er nog niets te meten valt.
+ */
+export function previewTarget(tv, local) {
+  const span = (r) => (r && r.length ? [r.start(0), r.end(r.length - 1)] : null);
+  const ls = span(local.seekable);
+  if (!ls || !Number.isFinite(tv.currentTime)) return null;
+  const clamp = (t) => Math.min(Math.max(t, ls[0] + 0.5), ls[1] - 1);
+  const date = (v) => { try { const d = v.getStartDate?.(); return d ? d.getTime() : NaN; } catch { return NaN; } };
+  const a = date(tv), b = date(local);
+  if (Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0) {
+    const want = (a - b) / 1000 + tv.currentTime;
+    // Klopt de koppeling niet (andere klok in de varianten), dan liever de andere manier.
+    if (want > ls[0] - 30 && want < ls[1] + 30) return clamp(want);
+  }
+  const ts = span(tv.seekable);
+  if (!ts) return null;
+  return clamp(ls[1] - Math.max(0, ts[1] - tv.currentTime));
+}
+
 /** Ondertiteling zoals normaal: elke regel één keer, zonder opmaak, hoogstens de laatste twee regels. */
 export function tidyCaptions(texts) {
   const lines = [];

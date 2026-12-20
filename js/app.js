@@ -1,7 +1,7 @@
 import { COUNTRIES, fetchEntries, parseM3U, selectLineup } from './lineup.js';
 import snapshot from './snapshot.js';
 import LOGOS from './logos.js';
-import { Player, setupCast, tidyCaptions } from './player.js';
+import { Player, setupCast, tidyCaptions, previewTarget } from './player.js';
 import { buildTop30 } from './top30.js';
 import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
 import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry, connectFor } from './vpn.js';
@@ -859,16 +859,33 @@ function setupAirplayPreview() {
   };
   local.textTracks.addEventListener?.('addtrack', cc);
   local.addEventListener('timeupdate', () => paintCc());
+  // Gelijk lopen met de tv: kleine verschillen rustig inhalen (iets sneller of trager afspelen),
+  // grote verschillen in één keer. Elke 2 seconden opnieuw meten, want de tv buffert anders.
+  let behind = 0;
+  const align = () => {
+    if (!src || local.paused || local.seeking || local.readyState < 2 || video.paused || video.seeking) return;
+    const want = previewTarget(video, local);
+    if (want == null) return;
+    const d = want - local.currentTime;
+    behind = Math.abs(d) > 1 ? behind + 1 : 0;
+    if (Math.abs(d) > 2 || behind > 8) { local.playbackRate = 1; local.currentTime = want; behind = 0; }
+    else local.playbackRate = Math.abs(d) > 0.4 ? (d > 0 ? 1.1 : 0.9) : 1;
+  };
+  let alignTimer = 0;
+  local.addEventListener('playing', () => setTimeout(align, 300));
+  video.addEventListener('seeked', () => setTimeout(align, 500));
   const sync = () => {
     const c = state.current;
     const on = !!video.webkitCurrentPlaybackTargetIsWireless && player.mode === 'native' && !!player.url && !c?.radio && !c?.external;
     if (on) {
-      if (src !== player.url) { src = player.url; local.src = src; }
+      if (src !== player.url) { src = player.url; behind = 0; local.playbackRate = 1; local.src = src; }
       local.hidden = false;
       if (!video.paused) local.play().catch(() => {});
+      if (!alignTimer) alignTimer = setInterval(align, 2000);
       cc();
     } else if (src) {
       src = ''; local.hidden = true; local.removeAttribute('src'); local.load();
+      clearInterval(alignTimer); alignTimer = 0;
     }
   };
   video.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () => setTimeout(sync, 400));
@@ -891,6 +908,31 @@ function setupAirplayPreview() {
   return { sync, cc, text, tracks, upcoming, lang, active: () => !!src };
 }
 let airplayPreview = null;
+
+// Onthouden dat er via AirPlay gekeken wordt. Sluit iOS de app op de achtergrond af, dan biedt
+// de volgende start aan om op dezelfde zender verder te kijken.
+function rememberAirplay() {
+  const c = state.current;
+  store.set('airplayLast', video.webkitCurrentPlaybackTargetIsWireless && c && !c.external ? { country: c.country, key: c.key, at: Date.now() } : null);
+}
+setInterval(() => { if (video.webkitCurrentPlaybackTargetIsWireless) rememberAirplay(); }, 30 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden && video.webkitCurrentPlaybackTargetIsWireless) rememberAirplay(); });
+addEventListener('pagehide', () => { if (video.webkitCurrentPlaybackTargetIsWireless) rememberAirplay(); });
+
+// Na verder kijken: gaat het beeld niet vanzelf naar de tv, dan licht het AirPlay-icoon op.
+function airplayAgain() {
+  const btn = $('btn-airplay');
+  const check = () => {
+    player.removeEventListener('playing', check);
+    setTimeout(() => {
+      if (video.webkitCurrentPlaybackTargetIsWireless || btn.hidden) return;
+      btn.classList.add('attn');
+      toast(L('Tik op het AirPlay-icoon om weer naar je tv te sturen.', 'Tap the AirPlay icon to send it to your TV again.'));
+      setTimeout(() => btn.classList.remove('attn'), 20 * 1000);
+    }, 1500);
+  };
+  player.addEventListener('playing', check);
+}
 
 function showRadio(c) {
   const card = $('radio-card');
@@ -1396,6 +1438,8 @@ function bind() {
   player.addEventListener('needs-tap', () => { $('spinner').hidden = true; toast(L('Tik op afspelen om te starten.', 'Tap play to start.')); updateTimeline(); });
   player.addEventListener('airplay', (e) => {
     $('btn-airplay').classList.toggle('on', e.detail.wireless);
+    if (e.detail.wireless) $('btn-airplay').classList.remove('attn');
+    rememberAirplay();
     toast(e.detail.wireless
       ? (player.captionsOn
         ? L('AirPlay: beeld, geluid en ondertiteling naar je tv.', 'AirPlay: picture, sound and subtitles to your TV.')
@@ -1589,9 +1633,15 @@ async function start() {
     renderList();
   } else if (c) {
     state.current = c;
-    $('placeholder').innerHTML = `<p>${L('Tik op een zender. Laatst bekeken:', 'Tap a channel. Last watched:')} <strong></strong></p>`;
+    // Keek je via AirPlay en had iOS de app intussen afgesloten: één tik om verder te kijken,
+    // daarna wijst het AirPlay-icoon de weg terug naar de tv.
+    const ap = store.get('airplayLast', null);
+    const again = !!ap && ap.country === c.country && ap.key === c.key && Date.now() - ap.at < 30 * 60 * 1000 && !!video.webkitShowPlaybackTargetPicker;
+    $('placeholder').innerHTML = again
+      ? `<p>${L('Je keek via AirPlay naar', 'You were watching on AirPlay:')} <strong></strong><br><small>${L('Tik om verder te kijken en daarna op AirPlay om weer naar je tv te sturen.', 'Tap to continue, then tap AirPlay to send it to your TV again.')}</small></p>`
+      : `<p>${L('Tik op een zender. Laatst bekeken:', 'Tap a channel. Last watched:')} <strong></strong></p>`;
     $('placeholder').querySelector('strong').textContent = c.name;
-    $('placeholder').onclick = () => tune(c);
+    $('placeholder').onclick = () => { tune(c); if (again) airplayAgain(); };
     renderList();
   }
 
@@ -1600,14 +1650,22 @@ async function start() {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
       document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     }).catch(() => {});
-    // Nieuwe versie actief: eenmalig herladen zodat de nieuwe code draait.
+    // Nieuwe versie actief: eenmalig herladen zodat de nieuwe code draait. Nooit tijdens het
+    // kijken, AirPlay of casten: herladen verbreekt de verbinding met de tv. Dan wacht het tot
+    // er niets speelt en de app op de achtergrond staat, of tot de volgende keer dat de app start.
     let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || reloaded) return;
+    let pending = false;
+    const busy = () => player.mode !== 'idle' || !!video.webkitCurrentPlaybackTargetIsWireless || !!castApi?.connected || player.remoteConnected;
+    const reloadNow = () => {
       reloaded = true;
       try { sessionStorage.setItem('zapp.reloaded', '1'); } catch { /* genegeerd */ }
       location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      if (busy()) pending = true; else reloadNow();
     });
+    document.addEventListener('visibilitychange', () => { if (pending && !reloaded && document.hidden && !busy()) reloadNow(); });
   }
 }
 

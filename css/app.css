@@ -147,6 +147,8 @@ video::cue { background: rgba(0, 0, 0, .72); color: #fff; font-weight: 600; }
 video { width: 100%; height: 100%; display: block; background: #000; }
 .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted);
   background: radial-gradient(circle at 30% 20%, #1d2230, #000 70%); }
+.placeholder > p { max-width: 34ch; margin: 0; padding: 0 20px; text-align: center; line-height: 1.45; }
+.placeholder > p small { display: block; margin-top: 6px; font-size: 13px; }
 .spinner { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; margin: -21px;
   border: 3px solid rgba(255,255,255,.2); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -646,7 +648,8 @@ body:has(#install-banner:not([hidden])) { padding-bottom: calc(140px + var(--saf
 @keyframes hint-nudge { 50% { transform: translate(3px, -3px); } }
 .vpn-btn.attn { color: #5ad48a; animation: vpn-attn 1.6s ease-out infinite; }
 @keyframes vpn-attn { 0% { box-shadow: 0 0 0 0 rgba(90,212,138,.55); } 70% { box-shadow: 0 0 0 10px rgba(90,212,138,0); } 100% { box-shadow: 0 0 0 0 rgba(90,212,138,0); } }
-@media (prefers-reduced-motion: reduce) { .vpn-btn.attn, .vpn-hint-arrow { animation: none; } }
+.icon-btn.attn { color: #5ad48a; animation: vpn-attn 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .vpn-btn.attn, .icon-btn.attn, .vpn-hint-arrow { animation: none; } }
 /* Tv-modus: het beeld vult het scherm (voor spiegelen naar de tv), met de ondertiteling van de app */
 body.tv-mode { overflow: hidden; }
 body.tv-mode .player-wrap { position: fixed; inset: 0; z-index: 300; }

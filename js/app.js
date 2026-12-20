@@ -13,7 +13,7 @@ import { MOODS, moodList, moodPick } from './mood.js';
 import { showRecap, closeRecap } from './gemist.js';
 import { openMultiview } from './multiview.js';
 import { setupSamen } from './samen.js';
-import { setupSeason, seasonIcons, seasonQuips, season } from './seizoen.js';
+import { setupSeason, seasonIcons, seasonQuips, seasonMood, season } from './seizoen.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
 import { L, locale, getLang, setLang, hasChosen, askLanguage, applyStatic, onLangChange } from './i18n.js';
 
@@ -36,7 +36,7 @@ const state = {
   query: '',
   epg: {},
   guideKey: null,
-  mood: store.get('mood', season() === 'kerst' ? 'xmas' : 'laugh'),
+  mood: store.get('mood', seasonMood() || 'laugh'),
 };
 // Storingen (wat andere kijkers melden) en samen kijken: ingevuld in start().
 let storing = { isDown: () => false, report() {}, failCard() {}, diagnose() {}, refresh() {} };
@@ -71,7 +71,10 @@ let castApi = null;
 // ---------- Zenderdata ----------
 
 // Lijsten in rustige hoofdgroepen; een groep met meer lijsten toont daaronder subcategorieën.
+// In de kerstperiode (6 t/m 31 december) staat 🎄 Kerst vooraan: kerstfilm- en kerstmuziekzenders.
+const xmasTime = () => season() === 'kerst' || season() === 'oud';
 const GROUPS = () => [
+  ...(xmasTime() ? [{ id: 'xmas', icon: '🎄', label: L('Kerst', 'Xmas'), lists: ['xmas'] }] : []),
   { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'odd', 'chill', 'comedy', 'adultswim', 'reality', 'games'] },
   { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['blue', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home'] },
   { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies', 'oneshow', 'series', 'm_action', 'm_romance', 'm_classic', 'm_family'] },
@@ -89,7 +92,7 @@ function listReady(code) { return FIXED_LISTS.has(code) || (state.lineups[code]?
 
 function tabs() {
   const names = {
-    free: '✨ Mix', odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🌀 Trippy', comedy: '😂 Comedy', reality: '🎭 Reality',
+    xmas: L('🎄 Kerst', '🎄 Xmas'), free: '✨ Mix', odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🌀 Trippy', comedy: '😂 Comedy', reality: '🎭 Reality',
     games: L('🎲 Spelshows', '🎲 Game shows'),
     kids: L('🧸 Alles', '🧸 All'), k_small: L('👶 Peuters', '👶 Toddlers'), k_toons: L('🦸 Tekenfilms', '🦸 Cartoons'), k_anime: '🍥 Anime & manga',
     sport: L('🏅 Alles', '🏅 All'), sp_foot: L('⚽ Voetbal', '⚽ Football'), sp_fight: L('🥊 Vechtsport', '🥊 Combat'),
@@ -207,15 +210,18 @@ function currentList() {
 const favKey = (c) => `${c.country}:${c.key}`;
 
 // Eigen logo (tv-logos, gemaakt voor een donkere achtergrond) gaat voor; anders het logo uit iptv-org.
-const logoOf = (c) => LOGOS[c.key] || c.logo || '';
+const logoOf = (c) => (!c.retitled && LOGOS[c.key]) || c.logo || '';
 
 function renderTabs() {
   const nav = $('country-tabs');
   nav.hidden = state.view !== 'tv' && state.view !== 'guide' && state.view !== 'mood';
   if (state.view === 'mood') {
     const moods = MOODS(L);
-    nav.innerHTML = `<div class="groups moods" style="--n:${moods.length}">${moods.map((m) => `<button class="group${m.id === state.mood ? ' active' : ''}" data-mood="${m.id}" role="tab" aria-selected="${m.id === state.mood}"><span class="gi">${m.icon}</span><span class="gl">${m.label}</span></button>`).join('')}</div>`;
+    // Een seizoensstemming van vorig seizoen bestaat niet meer: dan de eerste.
+    if (!moods.some((m) => m.id === state.mood)) state.mood = moods[0].id;
+    nav.innerHTML = `<div class="groups moods${moods.length > 8 ? ' many' : ''}" style="--n:${moods.length}">${moods.map((m) => `<button class="group${m.id === state.mood ? ' active' : ''}" data-mood="${m.id}" role="tab" aria-selected="${m.id === state.mood}"><span class="gi">${m.icon}</span><span class="gl">${m.label}</span></button>`).join('')}</div>`;
     nav.querySelectorAll('[data-mood]').forEach((b) => (b.onclick = () => { state.mood = b.dataset.mood; store.set('mood', state.mood); render(); }));
+    centerActiveGroup(nav);
     return;
   }
   const current = groupOf(state.country);
@@ -234,7 +240,8 @@ function renderTabs() {
     ? `<div class="subtabs">${tabs().filter((t) => t.group === current.id).map((t) => `<button class="tab${t.code === state.country ? ' active' : ''}" data-code="${t.code}" role="tab" aria-selected="${t.code === state.country}">${t.label}</button>`).join('')}</div>`
     : '';
   const n = GROUPS().length;
-  nav.innerHTML = `<div class="groups" style="--n:${n}">${groups}</div>${subs}`;
+  nav.innerHTML = `<div class="groups${n > 8 ? ' many' : ''}" style="--n:${n}">${groups}</div>${subs}`;
+  centerActiveGroup(nav);
   nav.querySelectorAll('.group').forEach((b) => (b.onclick = () => {
     const g = GROUPS().find((x) => x.id === b.dataset.group);
     if (g.id === current.id && g.lists.length > 1) return;
@@ -251,6 +258,12 @@ function renderTabs() {
 let stickTopPx = 0;
 const stickTop = () => stickTopPx;
 const sentinelTop = () => $('tabs-sentinel')?.getBoundingClientRect().top ?? 0;
+// Smalle telefoons met negen groepen (zoals in de kerstperiode): de rij scrolt, de gekozen in beeld.
+function centerActiveGroup(nav) {
+  const row = nav.querySelector('.groups.many');
+  const a = row?.querySelector('.group.active');
+  if (a && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2);
+}
 function centerActiveSub() {
   const nav = $('country-tabs');
   const row = nav.querySelector('.subtabs');
@@ -329,6 +342,21 @@ function renderList() {
     li.querySelector('button').onclick = () => moodGo();
     ul.appendChild(li);
   }
+  // Kerst: wijs ook de zenders aan waar nu elders een kerstfilm of kerstshow op is.
+  let xmasMore = null;
+  if (state.view === 'tv' && state.country === 'xmas' && !q) {
+    const mood = MOODS(L).find((m) => m.id === 'xmas');
+    const own = new Set(list.map((c) => c.key));
+    const more = mood ? moodList(mood, { lineups: state.lineups, epg: state.epg, nowNext, hhmm, isDown: storing.isDown, needsVpn, L })
+      .filter((x) => x.score >= 3 && !own.has(x.c.key)).length : 0;
+    if (more) {
+      const li = document.createElement('li');
+      li.className = 'mood-pick xmas-more';
+      li.innerHTML = `<button class="pill">🎄 ${L(`Nu op ${more} andere zenders iets in kerstsfeer`, `Something festive on ${more} other channels now`)}</button>`;
+      li.querySelector('button').onclick = () => { state.view = 'mood'; state.mood = 'xmas'; store.set('mood', 'xmas'); render(); window.scrollTo({ top: 0 }); };
+      xmasMore = li;
+    }
+  }
   if (!list.length) {
     ul.innerHTML = `<li class="empty">${state.view === 'fav'
       ? L('Nog geen favorieten. Tik op het hartje bij een zender.', 'No favourites yet. Tap the heart next to a channel.')
@@ -386,6 +414,7 @@ function renderList() {
     ul.appendChild(li);
     if (state.view === 'guide' && state.guideKey === favKey(c)) ul.appendChild(renderGuide(c));
   }
+  if (xmasMore) ul.appendChild(xmasMore);
 }
 
 // ---------- Realtime programma ----------
@@ -1461,9 +1490,11 @@ function moreMenu() {
   if (top + box.height > innerHeight - 8) top = Math.max(8, btn.top - box.height - 6);
   menu.style.left = `${Math.max(8, Math.min(btn.right - box.width, innerWidth - box.width - 8))}px`;
   menu.style.top = `${top}px`;
+  const off = (e) => { if (!menu.contains(e.target)) { menu.hidden = true; document.removeEventListener('click', off); } };
   menu.querySelectorAll('[data-more]').forEach((b) => (b.onclick = (e) => {
     e.stopPropagation();
     menu.hidden = true;
+    document.removeEventListener('click', off);
     const id = b.dataset.more;
     if (id === 'mv') startMultiview();
     else if (id === 'samen') samen?.start();
@@ -1472,9 +1503,7 @@ function moreMenu() {
       showRecap({ stage: $('stage'), player, server: ccServer(), L, lang: getLang(), channel: c, prog: nn?.now?.title, desc: nn?.now?.desc });
     } else if (id === 'help') storing.diagnose(c);
   }));
-  setTimeout(() => document.addEventListener('click', function off(e) {
-    if (!menu.contains(e.target)) { menu.hidden = true; document.removeEventListener('click', off); }
-  }), 0);
+  setTimeout(() => document.addEventListener('click', off), 0);
 }
 for (const ev of ['scroll', 'resize']) addEventListener(ev, () => { const m = $('more-menu'); if (m && !m.hidden) m.hidden = true; }, { passive: true });
 
@@ -1514,6 +1543,8 @@ function samenApply({ ch, behind, paused }) {
     toast(L(`Samen: ${c.name}`, `Together: ${c.name}`));
     const once = () => { player.removeEventListener('playing', once); setTimeout(align, 1200); };
     player.addEventListener('playing', once);
+    // Speelt de zender niet, dan ook later niet alsnog uitlijnen op een andere zender.
+    setTimeout(() => player.removeEventListener('playing', once), 30e3);
   } else align();
 }
 
@@ -1653,7 +1684,7 @@ function bind() {
     const c = state.current;
     if (!c || c.external) return;
     // Alleen melden als het niet aan deze kant ligt (geen internet of de VPN staat verkeerd).
-    if (navigator.onLine) storing.report(c, false);
+    if (navigator.onLine && !needsVpn(c)) storing.report(c, false);
     $('osd').hidden = true;
     storing.failCard(c);
   });

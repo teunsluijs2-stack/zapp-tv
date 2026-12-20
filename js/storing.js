@@ -71,8 +71,9 @@ export function setupStoring(x) {
     });
   }
 
-  function altButtons(c) {
-    return alternatives(c).map((z, i) => {
+  // Knoppen voor precies deze lijst (de klik-handlers gebruiken dezelfde volgorde).
+  function altButtons(list) {
+    return list.map((z, i) => {
       const logo = x.logoOf(z);
       const now = x.nowNext(state.epg[z.country], z.key)?.now?.title || '';
       return `<button class="alt" data-alt="${i}">${logo ? `<img alt="" src="${esc(encodeURI(logo))}" referrerpolicy="no-referrer">` : `<span class="alt-i">${esc(x.initials(z.name))}</span>`}
@@ -91,15 +92,14 @@ export function setupStoring(x) {
       <div class="fail-ico" aria-hidden="true">📡</div>
       <h3>${esc(L(`${c.name} speelt nu niet`, `${c.name} is not playing right now`))}</h3>
       <p class="fail-why">${esc(why)}</p>
-      ${alts.length ? `<p class="fail-try">${esc(L('Kijk zolang naar:', 'Watch this instead:'))}</p><div class="fail-alts">${altButtons(c).join('')}</div>` : ''}
+      ${alts.length ? `<p class="fail-try">${esc(L('Kijk zolang naar:', 'Watch this instead:'))}</p><div class="fail-alts">${altButtons(alts).join('')}</div>` : ''}
       <div class="fail-actions"><button class="pill" data-retry>${esc(L('Opnieuw proberen', 'Try again'))}</button>
         <button class="pill" data-help>${esc(L('Werkt niet? Controleer', 'Not working? Check'))}</button></div>
     </div>`;
     ph.hidden = false;
     ph.onclick = null;
     fixLogos(ph);
-    const altsNow = alts;
-    ph.querySelectorAll('[data-alt]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); x.tune(altsNow[+b.dataset.alt]); }; });
+    ph.querySelectorAll('[data-alt]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); x.tune(alts[+b.dataset.alt]); }; });
     ph.querySelector('[data-retry]').onclick = (e) => { e.stopPropagation(); x.tune(c); };
     ph.querySelector('[data-help]').onclick = (e) => { e.stopPropagation(); diagnose(c); };
   }
@@ -231,7 +231,7 @@ export function setupStoring(x) {
         box.appendChild(p);
         const grid = document.createElement('div');
         grid.className = 'fail-alts';
-        grid.innerHTML = altButtons(c).join('');
+        grid.innerHTML = altButtons(alts).join('');
         fixLogos(grid);
         grid.querySelectorAll('[data-alt]').forEach((b) => { b.onclick = () => { close(); x.tune(alts[+b.dataset.alt]); }; });
         box.appendChild(grid);

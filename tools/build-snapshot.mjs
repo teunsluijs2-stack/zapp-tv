@@ -23,7 +23,8 @@ const all = await buildLineups(get, undefined, undefined, console.log);
 for (const [code, { lineup }] of Object.entries(all)) {
   for (const ch of lineup) {
     const base = ch.id.split('@')[0];
-    ch.logo = ch.logo || logos.get(ch.id) || logos.get(base) || '';
+    // Een zender met een seizoensnaam (GREAT! christmas) krijgt niet het logo van zijn gewone naam.
+    ch.logo = ch.logo || (ch.retitled ? '' : logos.get(ch.id) || logos.get(base)) || '';
   }
   snapshot.countries[code] = lineup;
   console.log(code, lineup.length, lineup.map((c) => c.name).join(', '));

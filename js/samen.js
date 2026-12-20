@@ -74,16 +74,19 @@ export function setupSamen(x) {
   function connect() {
     const s = x.server();
     if (!s || left) return;
-    try { ws = new WebSocket(`${s.replace(/^http/, 'ws')}/samen?k=${code}`); } catch { return retry(); }
-    ws.onopen = () => {
+    let sock;
+    try { sock = new WebSocket(`${s.replace(/^http/, 'ws')}/samen?k=${code}`); } catch { return retry(); }
+    ws = sock;
+    sock.onopen = () => {
       tries = 0;
       clearInterval(ping);
       ping = setInterval(() => send({ t: 'ping' }), 25e3);
       // Eerste in de kamer? Dan bepaalt jouw zender wat iedereen ziet.
       setTimeout(() => { if (n <= 1) local(); }, 800);
     };
-    ws.onmessage = onMessage;
-    ws.onclose = () => { clearInterval(ping); if (!left) retry(); };
+    sock.onmessage = (ev) => { if (ws === sock) onMessage(ev); };
+    // Alleen de huidige verbinding telt: een oude (na wisselen van kamer) sluit stil.
+    sock.onclose = () => { if (ws !== sock) return; clearInterval(ping); ws = null; if (!left) retry(); };
   }
 
   function retry() {

@@ -109,6 +109,8 @@ export function numberEntry({ onNumber, onTyping }) {
     },
     back() { buf = buf.slice(0, -1); onTyping(buf); clearTimeout(timer); if (buf) timer = setTimeout(commit, 1500); },
     commit,
+    /** Wissen zonder te zappen (cijferblok gesloten). */
+    cancel() { clearTimeout(timer); buf = ''; },
     get text() { return buf; },
   };
 }
@@ -124,7 +126,8 @@ export function openNumpad(stage, { L, onNumber }) {
   pad.innerHTML = `<div class="np-top"><span class="np-show" aria-live="polite">-</span><button class="np-close" aria-label="${L('Sluiten', 'Close')}">✕</button></div>
     <div class="np-keys">${keys.map((k) => `<button data-k="${k}" class="${k === 'ok' ? 'ok' : ''}">${k === 'del' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`).join('')}</div>`;
   const show = pad.querySelector('.np-show');
-  const close = () => pad.remove();
+  // Dicht is dicht: een half ingetikt nummer zapt daarna niet alsnog.
+  const close = () => { entry.cancel(); pad.remove(); };
   const entry = numberEntry({
     onTyping: (t) => { show.textContent = t || '-'; },
     onNumber: (n) => { close(); onNumber(n); },

@@ -49,6 +49,9 @@ const SPORT_FILES = [CAT('sports'), CAT('outdoor')];
 // Eén show non-stop. Namen van FAST-kanalen die één programma uitzenden.
 const ONE_SHOW = /bob ross|doctor who|midsomer|murder,? she wrote|little house|saved by the bell|21 jump|dawson|lassie|leave it to beaver|lone ranger|death valley days|alfred hitchcock|carol burnett|johnny carson|conan|graham norton|silent witness|mcleod|van helsing|portlandia|anger management|are we there yet|walking dead|hell'?s kitchen|kitchen nightmares|masterchef|great british (menu|bak)|come dine|four in a bed|hotel inspector|homes under|location,? location|a new life in the sun|escape to the country|bargain hunt|cash in the attic|antiques road|repair shop|this old house|tiny house nation|property brothers|million dollar listing|top gear|top chef|project runway|survivor|fear factor|wipeout|ninja warrior|america'?s got talent|american idol|america says|family feud|deal or no deal|let'?s make a deal|tipping point|pointless|8 out of 10 cats|funniest home videos|\bafv\b|mr\.? bean(?! anim)|duck dynasty|ice road|ax men|wicked tuna|highway thru hell|storage wars|hardcore pawn|operation repo|hoarders|intervention|undercover boss|bad girls club|don'?t tell the bride|dog the bounty|ghost hunters|most haunted|unsolved mysteries|deadly women|first 48|60 days in|alaska state troopers|live pd|on patrol|dr\.? phil|dr\.? g\b|divorce court|judge|untold stories of the er|ancient aliens|modern marvels|mythbusters|river monsters|robot wars|monster jam|bondi|jack hann?a|osbournes|hot ones|mst3k|mystery science|rifftrax|the chat show|forensic files|cops\b|baywatch|star trek|bonanza|gunsmoke|matlock|columbo|perry mason|frasier|cheers|three's company|happy days|i love lucy/i;
 const SERIES = /^(?!.*(movie|cinevault|unsolved|xplored|million dollar|housewives|top chef|bravo vault))(?=.*(drama|sitcom|series|serie|novela|k ?drama|britbox|acorn|mhz|cw (forever|gold)|vault|tv ?land|shout! tv|classic tv|tv classics|retro tv|throwback|western bound|comedy (central|vault|gold)|sony one|viki|telenovela|demand drama|dramas?\b))/i;
+const XMAS_NAME = /christmas|xmas|hallmark movies|holiday (hits|movie|classic|music|favou?rite)|holidayscape|navidad|weihnacht|kerst|\bnoel\b|yule|jingle/i;
+const XMAS_URL = /christmas|xmas|holidaymovie/i;
+const XMAS_RETITLE = [[/greatchristmas/i, 'GREAT! christmas'], [/holidaymoviefavorites/i, 'Holiday Movie Favorites']];
 const NEWS_OK = /^(?!.*(trailers|miracle channel|radijas|gurbaani))/i;
 const news = (code, match, id) => ({ code, max: 40, open: true, excl: 'news', files: [{ file: CAT('news'), match: [NEWS_OK, ...(match ? [match] : [])], id }] });
 
@@ -64,6 +67,12 @@ export const COUNTRIES = [
   { code: 'movies', label: 'Films', flag: '🎬', max: 70,
     files: [CATEGORY('movies'), ...['us_samsung', 'us_vizio', 'us_tubi', 'us_roku', 'us_xumo',
       'uk_samsung', 'au_samsung', 'de_rakuten'].map((file) => ({ file, match: MOVIE_WORDS }))] },
+
+  // Kerst: kerstfilm- en kerstmuziekzenders (in de app zichtbaar van 6 tot en met 31 december).
+  // GREAT! romance heet in de playlist nog zo, maar zendt in de kerstperiode GREAT! christmas uit;
+  // zulke zenders herkennen we aan hun stream. Amerikaanse kerstzenders staan achteraan, met label.
+  { code: 'xmas', label: 'Kerst', flag: '🎄', max: 30, open: true, theme: true, geo: 'all',
+    files: [CAT('movies'), CAT('music'), CAT('family'), 'ca_stingray', ...FAST].map((file) => ({ file, match: XMAS_NAME, url: XMAS_URL, retitle: XMAS_RETITLE })) },
 
   // Thema's (Ontdek en Docu), films, muziek en nieuws in subcategorieën. Ze komen uit
   // de categorie-playlists van iptv-org en de FAST-platforms. Lijsten met dezelfde
@@ -151,14 +160,22 @@ export const playlistFiles = (country) => (country.files || [country.code]).map(
 
 /** Haalt en combineert alle playlists van een lijst. `getText(url)` levert tekst. */
 export async function fetchEntries(country, getText) {
-  const parts = await Promise.allSettled(playlistFiles(country).map(async ({ file, match, id }) => {
+  const parts = await Promise.allSettled(playlistFiles(country).map(async ({ file, match, id, url, retitle }) => {
     const entries = parseM3U(file === 'radio' ? RADIO_M3U : await getText(PLAYLIST_URL(file)));
     const tests = [].concat(match || []);
     // Playlists van een FAST-platform (Samsung TV Plus, Xumo, Roku, Plex, Tubi, Vizio, Rakuten)
     // bevatten alleen de officiële zenders van dat platform, ook als ze via een algemeen CDN lopen.
     const trusted = FAST_FILE.test(file);
-    return entries.filter((e) => tests.every((r) => r.test(e.title)) && (!id || id.test(e.id || '')))
-      .map((e) => (trusted ? { ...e, trusted } : e));
+    // `url`: ook zenders waarvan de stream past (een seizoensnaam staat soms alleen in de URL);
+    // `retitle`: [[stream, naam]] geeft zo'n zender de naam die hij nu draagt.
+    // Het land uit de bestandsnaam (us_samsung) labelt zenders zonder tvg-id die alleen daar spelen.
+    const cc = (file.match(/^([a-z]{2})_/) || [])[1];
+    const named = (e) => {
+      const r = (retitle || []).find(([re]) => re.test(e.url));
+      return r ? { ...e, title: e.title.replace(/^[^([]*/, `${r[1]} `), logo: '', retitled: true } : e;
+    };
+    return entries.filter((e) => (tests.every((r) => r.test(e.title)) || (url && url.test(e.url))) && (!id || id.test(e.id || '')))
+      .map((e) => ({ ...named(e), ...(trusted ? { trusted } : {}), ...(cc ? { cc } : {}) }));
   }));
   if (parts.every((p) => p.status === 'rejected')) throw parts[0].reason;
   return parts.flatMap((p) => (p.status === 'fulfilled' ? p.value : []));
@@ -397,8 +414,10 @@ export function selectLineup(cc, entries, max = COUNTRIES.find((c) => c.code ===
       quality: e.quality,
       part247: !e.tags.includes('Not 24/7'),
       ...(country?.radio ? { radio: true } : {}),
-      ...(e.tags.includes('Geo-blocked') ? { geo: (e.id.match(/\.([a-z]{2})(@|$)/) || [])[1] || 'xx' } : {}),
+      ...(e.tags.includes('Geo-blocked') ? { geo: (e.id.match(/\.([a-z]{2})(@|$)/) || [])[1] || e.cc || 'xx' } : {}),
       logo: e.logo,
+      // Draagt nu een andere naam (en dus een ander logo) dan normaal: geen eigen logo tonen.
+      ...(e.retitled ? { retitled: true } : {}),
       // Streams met CORS eerst: die spelen in elke browser, ook met terugspoelen.
       urls: [...new Set(alternatives.map((a) => a.url))].sort((a, b) => nocors.has(a) - nocors.has(b)),
     });

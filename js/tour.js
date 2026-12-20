@@ -18,6 +18,9 @@ const ICON = {
   cast: '<svg viewBox="0 0 24 24"><path d="M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M3 7V5h18v14h-5"/></svg>',
   shuffle: '<svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
   news: '<svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></svg>',
+  mood: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0M9.2 9.6h.01M14.8 9.6h.01"/></svg>',
+  swipe: '<svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></svg>',
 };
 
 // Scrolt de tabbladen zo dat `el` helemaal in beeld is.
@@ -25,6 +28,12 @@ async function showTab(el) {
   const tabs = $('country-tabs');
   if (el) tabs.scrollTo({ left: Math.max(0, el.offsetLeft + el.offsetWidth - tabs.clientWidth + 16), behavior: reduced() ? 'auto' : 'smooth' });
   await wait(350);
+}
+
+// De eerste zender in de lijst met iets in de gids (anders de eerste zender).
+function rowWithGuide() {
+  const rows = [...document.querySelectorAll('#channel-list .channel')];
+  return rows.find((li) => li.querySelector('.ch-now') && !li.querySelector('.ch-now').hidden) || rows[0] || null;
 }
 
 function channelRow(name) {
@@ -43,14 +52,25 @@ function clickTab(code) {
   tab(code)?.click();
 }
 
-// Zorgt dat een element zichtbaar is onder de vaste speler en boven de onderbalk.
+// Wat bovenin vast in beeld staat: de speler (op de telefoon) en tijdens scrollen de categoriebalk.
+function coveredTop() {
+  const wide = matchMedia('(min-width: 900px)').matches;
+  let top = wide ? document.querySelector('.topbar').getBoundingClientRect().bottom : $('player-wrap').getBoundingClientRect().bottom;
+  const nav = $('country-tabs');
+  if (!nav.hidden && nav.classList.contains('stuck')) top = Math.max(top, nav.getBoundingClientRect().bottom);
+  return top;
+}
+
+// Zorgt dat een element zichtbaar is onder wat bovenin vast staat en boven de onderbalk.
+// Twee keer meten: na het scrollen kan de categoriebalk vast zijn gaan staan en de rij afdekken.
 async function bringIntoView(el, room = 230) {
   if (!el) return;
-  const top = $('player-wrap').getBoundingClientRect().bottom + 12;
-  const bottom = innerHeight - (document.querySelector('.bottombar')?.offsetHeight || 0) - room;
-  const r = el.getBoundingClientRect();
-  if (r.top < top || r.top > bottom) {
-    window.scrollBy({ top: r.top - top, behavior: reduced() ? 'auto' : 'smooth' });
+  for (let pass = 0; pass < 2; pass++) {
+    const top = coveredTop() + 12;
+    const bottom = innerHeight - (document.querySelector('.bottombar')?.offsetHeight || 0) - room;
+    const r = el.getBoundingClientRect();
+    if (r.top >= top && r.top <= Math.max(top, bottom)) return;
+    window.scrollBy({ top: r.top - top, behavior: reduced() || pass ? 'auto' : 'smooth' });
     await scrollSettled();
   }
 }
@@ -137,33 +157,43 @@ export function createTour({ isStandalone, openInstall } = {}) {
     {
       icon: ICON.clock,
       title: L('Wat is er nu op?', "What's on now?"),
-      text: L('Bij elke zender zie je wat er nu op is en wat daarna komt.',
-        'Each channel shows what is on now and what comes next.'),
-      prep: async () => { window.scrollTo({ top: 0 }); await scrollSettled(); await bringIntoView(document.querySelector('#channel-list .channel')); },
-      target: () => document.querySelector('#channel-list .channel'),
+      text: L('Bij elke zender zie je wat er nu op is, hoe ver het programma is en wat daarna komt.',
+        'Each channel shows what is on now, how far along it is and what comes next.'),
+      prep: async () => { window.scrollTo({ top: 0 }); await scrollSettled(); await bringIntoView(rowWithGuide()); },
+      target: () => rowWithGuide(),
     },
     {
       icon: ICON.guide,
       title: L('De tv-gids', 'The TV guide'),
-      text: L('Tik op een zender voor de programmering. Met ▶ kijk je direct, met Vanaf begin vanaf het begin.',
-        'Tap a channel for its schedule. ▶ watches right away, Start over plays from the beginning.'),
+      text: L('In de Gids tik je op een zender voor de programmering van de hele dag. Met ▶ kijk je direct, met Vanaf begin vanaf het begin.',
+        'In the Guide, tap a channel for the whole day\'s schedule. ▶ watches right away, Start over plays from the beginning.'),
       prep: async () => {
         clickNav('guide');
-        await wait(120);
-        document.querySelector('#channel-list .channel')?.click();
+        await wait(150);
+        rowWithGuide()?.click();
         await wait(200);
-        await bringIntoView(document.querySelector('#channel-list .channel'), 300);
+        await bringIntoView(document.querySelector('#channel-list .guide')?.previousElementSibling, 300);
       },
       target: () => {
-        const row = document.querySelector('#channel-list .channel');
         const guide = document.querySelector('#channel-list .guide');
-        return [row, guide].filter(Boolean);
+        return [guide?.previousElementSibling, guide].filter(Boolean);
       },
       maxH: 230,
       after: () => {
-        if (document.querySelector('#channel-list .guide')) document.querySelector('#channel-list .channel')?.click();
+        const guide = document.querySelector('#channel-list .guide');
+        if (guide) guide.previousElementSibling?.click();
         clickNav('tv');
       },
+    },
+    {
+      icon: ICON.mood,
+      title: L('Stemming', 'Mood'),
+      text: L('Weet je niet wat je wilt zien, maar wel hoe je je voelt? Kies onderin Stemming en dan bijvoorbeeld Lachen of Rustig. Tony zoekt in de gids wat daar nu bij past.',
+        'Not sure what to watch, but you know how you feel? Pick Mood at the bottom, then for example Laugh or Relax. Tony finds what fits right now in the guide.'),
+      prep: async () => { clickNav('mood'); window.scrollTo({ top: 0 }); await scrollSettled(); },
+      target: () => document.querySelector('.nav-btn[data-view="mood"]'),
+      pad: 2,
+      after: () => clickNav('tv'),
     },
     {
       icon: ICON.lock,
@@ -181,21 +211,30 @@ export function createTour({ isStandalone, openInstall } = {}) {
       after: () => clickTab('free'),
     },
     {
-      icon: ICON.airplay,
-      title: L('AirPlay naar je tv', 'AirPlay to your TV'),
-      text: L('Op iPhone, iPad of Mac: tik op dit icoon en kies je Apple TV of AirPlay-tv.',
-        'On iPhone, iPad or Mac: tap this icon and choose your Apple TV or AirPlay TV.'),
+      icon: ICON.swipe,
+      title: L('Zappen', 'Zapping'),
+      text: L('Veeg over het beeld omhoog of omlaag voor de volgende of vorige zender. Tik op het zendernummer linksboven voor een cijferblok.',
+        'Swipe up or down on the picture for the next or previous channel. Tap the channel number at the top left for a number pad.'),
       prep: async () => { window.scrollTo({ top: 0 }); demoOn(); await scrollSettled(); },
-      target: () => $('btn-airplay'),
+      target: () => $('stage'),
+      pad: 2,
+    },
+    {
+      icon: ICON.airplay,
+      title: L('Naar je tv', 'To your TV'),
+      text: L('Tik op het AirPlay-icoon (iPhone, iPad, Mac) of het cast-icoon (Android, computer) en kies je tv.',
+        'Tap the AirPlay icon (iPhone, iPad, Mac) or the cast icon (Android, computer) and choose your TV.'),
+      prep: async () => { demoOn(); await wait(100); },
+      target: () => [$('btn-airplay'), castButton()], // wat niet in beeld is, telt niet mee (rectOf)
       pad: 4,
     },
     {
-      icon: ICON.cast,
-      title: L('Casten naar je tv', 'Cast to your TV'),
-      text: L('Op Android en de computer: tik op dit icoon en kies je Chromecast of smart-tv.',
-        'On Android and computers: tap this icon and choose your Chromecast or smart TV.'),
+      icon: ICON.more,
+      title: L('Meer', 'More'),
+      text: L('Onder ⋯ vind je Meerbeeld (tot vier zenders tegelijk), Samen kijken met vrienden op afstand, Wat heb ik gemist? en Werkt niet?.',
+        'Under ⋯ you find Multiview (up to four channels at once), Watch together with friends remotely, What did I miss? and Not working?.'),
       prep: async () => { demoOn(); await wait(100); },
-      target: () => castButton(),
+      target: () => $('btn-more'),
       pad: 4,
       after: () => demoOff(),
     },

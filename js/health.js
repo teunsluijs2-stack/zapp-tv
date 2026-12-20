@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-20T10:01:26.075Z",
+ "checkedAt": "2026-12-20T10:34:39.128Z",
  "dead": [
   "https://0f846627524f4dd2995e93581379db82.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenActionMovies-1/playlist.m3u8",
   "https://123tv-mx1.flex-cdn.net/index.m3u8",
@@ -29,6 +29,7 @@ export default {
   "https://dai.google.com/linear/hls/pa/event/jeTDC610T-OSPdiWhcl0Pg/stream/67b84198-17c3-4469-9294-92447e1ef8bf:CHS/variant/8abba06fc58700dc51d38101ab44d8fd/bandwidth/2121077.m3u8",
   "https://df1aa472ff5b4780a8d91fe319778b4d.mediatailor.us-east-1.amazonaws.com/v1/master/44f73ba4d03e9607dcd9bebdcb8494d86964f1d8/Samsung-at_RakutenTVShows-1/playlist.m3u8",
   "https://dgwfm675921lp.cloudfront.net/playlist.m3u8",
+  "https://di-yx2saj20.vo.lswcdn.net/sportitalia/smil:sisolocalcio.smil/playlist.m3u8",
   "https://docurama-plex-ingest.cinedigm.com/playlist.m3u8",
   "https://dpg-eventstreams.akamaized.net/hlnlivesrt-xmr/streamx/hlnlivesrt_720p.m3u8",
   "https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8",
@@ -72,8 +73,6 @@ export default {
   "https://stream.hc2tv.bj/2/live/stream.m3u8",
   "https://stream.rwenzoritv.com:3232/live/rwenzoritvlive.m3u8",
   "https://stream.uagit.tv/gittv.m3u8",
-  "https://takeoff.jetstre.am/?account=atvijf&file=live&output=playlist.m3u8&protocol=https&service=wowza&type=live",
-  "https://takeoff.jetstre.am/?account=nhnieuws&file=live&output=playlist.m3u8&protocol=https&service=wowza&type=live",
   "https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8",
   "https://telejato.liberotratto.com/hls/0/stream.m3u8",
   "https://tip.stream.tanasuh.tv:4434/live/smil:tanasuhtv.smil/playlist.m3u8",
@@ -86,23 +85,25 @@ export default {
   "https://zfmzoetermeer.nl/live/master.m3u8"
  ],
  "nocors": [
-  "https://aenetworks-insidecrime-rakuten.amagi.tv/playlist.m3u8",
   "https://bamcahaunttvrakuten.amagi.tv/playlist.m3u8",
   "https://bbstv.ug/hls/ch01/index.m3u8",
   "https://bein-xtra-bein.amagi.tv/playlist.m3u8",
+  "https://bein-xtra-xumo.amagi.tv/playlist.m3u8",
+  "https://d1eg24xrsfr6kv.cloudfront.net/tg/tg/tg.m3u8",
   "https://d3i6upqaqzosi1.cloudfront.net/tg/jr_us/tg_jr_us.m3u8",
   "https://ekusheyserver.com/etvlivesn.m3u8",
   "https://elche7tv.gestec-video.com/hls/canal2.m3u8",
-  "https://foxsoul-vizio.amagi.tv/playlist.m3u8",
   "https://gusto-xumo.amagi.tv/playlist.m3u8",
   "https://hncfree-samsungau.amagi.tv/playlist.m3u8",
   "https://jamieoliver-xumo.amagi.tv/playlist.m3u8",
   "https://lds-realcrime-samsungau.amagi.tv/playlist.m3u8",
   "https://lds-realwild-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-realwild-samsungau.amagi.tv/playlist.m3u8",
+  "https://lds-realwild-vizio.amagi.tv/playlist.m3u8",
   "https://lds-timeline-plex.amagi.tv/playlist.m3u8",
   "https://lds-timeline-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-wonder-plex.amagi.tv/playlist.m3u8",
+  "https://lds-wonder-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-wonder-samsungau.amagi.tv/playlist.m3u8",
   "https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8",
   "https://lightning-now90s-samsungnz.amagi.tv/playlist.m3u8",
@@ -131,7 +132,6 @@ export default {
   "https://streaming.meteonews.net/hls/stream.m3u8",
   "https://tennischannelintl-rakuten.amagi.tv/playlist.m3u8",
   "https://tvdirecto.teleelx.es/stream/teleelx.m3u8",
-  "https://uptv-aspiretvlife-klowdtv.amagi.tv/playlist.m3u8",
   "https://zoomoo-samsungau.amagi.tv/playlist.m3u8"
  ]
 };

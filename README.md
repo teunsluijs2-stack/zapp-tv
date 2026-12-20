@@ -1,5 +1,7 @@
 # Tony TV
 
+**Zap de wereld rond. Gratis.**
+
 Een gratis web-app (PWA) voor iPhone en Android met live tv en een tv-gids voor Nederland, het Verenigd Koninkrijk en de Verenigde Staten, plus nieuws- en filmzenders van over de hele wereld. In het Nederlands en het Engels. Pauzeren, terugspoelen en een programma vanaf het begin kijken, streamen naar je tv via AirPlay of Chromecast. Het ontwerp is gebaseerd op Ziggo GO: donker thema, genummerde zenders, zappen met vegen, favorieten en een gids per zender.
 
 Alles in de app is gratis en legaal. Er worden geen betaalde diensten gebruikt.

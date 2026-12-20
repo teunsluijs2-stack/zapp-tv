@@ -1,7 +1,7 @@
 {
   "name": "Tony TV",
   "short_name": "Tony TV",
-  "description": "Gratis live tv uit Nederland, het Verenigd Koninkrijk en de Verenigde Staten, plus nieuws en films van over de hele wereld.",
+  "description": "Zap de wereld rond. Gratis live tv, nieuws, films en radio, met tv-gids.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

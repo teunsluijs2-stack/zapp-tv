@@ -113,8 +113,8 @@ export function createTour({ isStandalone, openInstall } = {}) {
       kind: 'card',
       hero: true,
       title: L('Welkom bij Tony TV!', 'Welcome to Tony TV!'),
-      text: L('Gratis live tv, nieuws en films van over de hele wereld. In één minuut zie je hoe het werkt.',
-        'Free live TV, news and movies from around the world. In one minute you see how it works.'),
+      text: L('Zap de wereld rond, gratis: live tv, nieuws, films en radio. In één minuut zie je hoe het werkt.',
+        'Zap around the world, for free: live TV, news, movies and radio. In one minute you see how it works.'),
       next: L('Laten we beginnen', "Let's start"),
     },
     {

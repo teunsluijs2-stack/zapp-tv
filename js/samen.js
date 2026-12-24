@@ -39,7 +39,7 @@ export function setupSamen(x) {
     el.className = 'samen-float';
     el.textContent = e;
     el.style.left = `${10 + Math.random() * 75}%`;
-    x.stage.appendChild(el);
+    (x.layer?.() || x.stage).appendChild(el);
     setTimeout(() => el.remove(), 2600);
   }
 

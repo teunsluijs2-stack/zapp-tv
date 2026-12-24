@@ -60,6 +60,20 @@ export const EPISODES = [
   { id: 'Eurosport 1', from: 'Eurosport Nederland', handles: ['eurosport_nl'] },
 ];
 
+// Makers met een eigen kanaal: niet live, wel altijd iets te zien. Hun nieuwste video's spelen achter elkaar.
+export const MAKERS = [
+  { id: 'notillgrowers', handles: ['notillgrowers'], name: 'No-Till Growers', lists: ['green'], aliases: ['No Till Growers'] },
+  { id: 'huwrichards', handles: ['huwrichards'], name: 'Huw Richards', lists: ['green'], aliases: ['Hugh Richards'] },
+  { id: 'selfsufficientme', handles: ['selfsufficientme'], name: 'Self Sufficient Me', lists: ['green'], aliases: ['Selfsufficientme'] },
+  { id: 'mossybottom', handles: ['mossybottom'], name: 'Mossy Bottom', lists: ['green'], aliases: [] },
+  { id: 'paulsellers', handles: ['paul.sellers'], name: 'Paul Sellers', lists: ['green'], aliases: ['Woodworking'] },
+  { id: 'erikgrankvist', handles: ['erikgrankvist'], name: 'Erik Grankvist', lists: ['green', 'chill'], aliases: ['Erik Grandqvist'] },
+  { id: 'primitivetechnology', handles: ['primitivetechnology9550'], name: 'Primitive Technology', lists: ['green', 'chill'], aliases: [] },
+  { id: 'weltgeist', handles: ['weltgeistyt'], name: 'Weltgeist', lists: ['mind'], aliases: [] },
+  { id: 'academyofideas', handles: ['academyofideas'], name: 'Academy of Ideas', lists: ['mind'], aliases: [] },
+  { id: 'einzelganger', handles: ['einzelgänger'], name: 'Einzelgänger', lists: ['mind'], aliases: ['Einzelganger'] },
+].map((m) => ({ ...m, lang: 'en', old: true, min: 240 }));
+
 const FILE = new URL('../js/ytlive.js', import.meta.url);
 const HEADERS = {
   'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
@@ -85,7 +99,7 @@ const clean = (t) => t.normalize('NFKC').replace(/#\S+|@\S+/g, '').replace(/\p{E
   .split(/\s*[|\u2014]\s*/).map((p) => p.replace(/^\W*(live(stream)?( now)?|watch now)\b[\s:!–—-]*(24\/7\b[\s:!]*)?/i, '').trim()).filter(Boolean)[0]?.replace(/^from the /i, '').replace(/\s+([!?])/g, '$1').replace(/\s+/g, ' ').slice(0, 70) || '';
 
 async function page(handle, tab, lang) {
-  const res = await get(`https://www.youtube.com/@${handle}/${tab}`, lang);
+  const res = await get(`https://www.youtube.com/@${encodeURIComponent(handle)}/${tab}`, lang);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const m = (await res.text()).match(/var ytInitialData = (\{.*?\});<\/script>/s);
   const data = m && JSON.parse(m[1]);
@@ -118,8 +132,8 @@ function videosIn(node, out = []) {
 
 async function episodes(ch) {
   const perHandle = await Promise.all(ch.handles.map(async (h) => {
-    const all = videosIn(await page(h, 'videos', 'nl'))
-      .filter((x) => x.sec >= (ch.min || 480) && !/\b([3-9]|\d\d) (years|jaar) /.test(x.age) && !/trailer|teaser/i.test(x.title));
+    const all = videosIn(await page(h, 'videos', ch.lang || 'nl'))
+      .filter((x) => x.sec >= (ch.min || 480) && (ch.old || !/\b([3-9]|\d\d) (years|jaar) /.test(x.age)) && !/trailer|teaser/i.test(x.title));
     const good = [];
     for (const x of all.slice(0, 14)) if (await embeddable(x.v, h)) good.push({ v: x.v, t: clean(x.title) });
     return good;
@@ -165,6 +179,7 @@ async function run(list, fn, before, word) {
 }
 const live = await run(CHANNELS, check, old?.default, 'live');
 const eps = await run(EPISODES, episodes, old?.episodes, "video's");
-const slim = (l) => `[\n${l.map(({ handle, handles, min, start, ...c }) => JSON.stringify(c)).join(',\n')}\n]`;
-await writeFile(FILE, `// Gegenereerd door tools/check-youtube.mjs: officiële livestreams en afleveringen op YouTube.\nexport default ${slim(live)};\nexport const episodes = ${slim(eps)};\n`);
-console.log(`YouTube: ${live.filter((c) => c.videos.length).length}/${live.length} kanalen live, ${eps.filter((c) => c.videos.length).length}/${eps.length} zenders met afleveringen`);
+const makers = await run(MAKERS, episodes, old?.makers, "video's");
+const slim = (l) => `[\n${l.map(({ handle, handles, min, start, lang, old: _, ...c }) => JSON.stringify(c)).join(',\n')}\n]`;
+await writeFile(FILE, `// Gegenereerd door tools/check-youtube.mjs: officiële livestreams en afleveringen op YouTube.\nexport default ${slim(live)};\nexport const episodes = ${slim(eps)};\nexport const makers = ${slim(makers)};\n`);
+console.log(`YouTube: ${live.filter((c) => c.videos.length).length}/${live.length} kanalen live, ${eps.filter((c) => c.videos.length).length}/${eps.length} zenders met afleveringen, ${makers.filter((c) => c.videos.length).length}/${makers.length} makers`);

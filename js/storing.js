@@ -27,7 +27,7 @@ export function setupStoring(x) {
 
   function report(c, ok) {
     const s = x.server();
-    if (!s || !c?.key || c.external) return;
+    if (!s || !c?.key || (c.external && !c.yt)) return;
     const k = `${c.key}|${ok}`;
     if (Date.now() - (sent.get(k) || 0) < 10 * 60e3) return;
     sent.set(k, Date.now());
@@ -41,7 +41,7 @@ export function setupStoring(x) {
     clearTimeout(okTimer);
     const c = state.current;
     if (!isDown(c)) return;
-    okTimer = setTimeout(() => { if (state.current === c && !x.player.video.paused) report(c, true); }, 10e3);
+    okTimer = setTimeout(() => { if (state.current === c && !(x.yt?.()?.video || x.player.video).paused) report(c, true); }, 10e3);
   });
   x.player.addEventListener('loading', () => clearTimeout(okTimer));
 
@@ -51,7 +51,7 @@ export function setupStoring(x) {
 
   // Vergelijkbare zenders die nu kunnen spelen: eerst uit dezelfde lijst, liefst met iets op de gids.
   function alternatives(c, n = 3) {
-    const ok = (z) => z && z !== c && z.key !== c.key && z.urls?.length && !z.external && !isDown(z) && !x.needsVpn(z) && !!z.radio === !!c.radio;
+    const ok = (z) => z && z !== c && z.key !== c.key && (z.yt?.live.length || z.yt?.maker || (z.urls?.length && !z.external)) && !isDown(z) && !x.needsVpn(z) && !!z.radio === !!c.radio;
     const now = Date.now() / 1000;
     const score = (z) => (x.nowNext(state.epg[z.country], z.key, now)?.now ? 1 : 0) + Math.random() * 0.9;
     let pool = (state.lineups[c.country] || []).filter(ok);
@@ -192,6 +192,19 @@ export function setupStoring(x) {
           down: L(`De omroep is niet bereikbaar${n}`, `The broadcaster cannot be reached${n}`),
         }[r];
         set(r === 'ok' || r === 'nocors' ? 'ok' : r === 'slow' ? 'warn' : 'bad', text);
+      }
+      // Livestream op YouTube: wat zegt de speler zelf?
+      const y = c.yt && x.yt?.();
+      if (c.yt) {
+        const set = row(L('Livestream op YouTube…', 'Live stream on YouTube…'));
+        for (let i = 0; y && !y.known && i < 10; i++) await new Promise((r) => setTimeout(r, 400));
+        if (!y) set('bad', L('YouTube speelt deze zender nu niet', 'YouTube is not playing this channel right now'));
+        else if (!y.known) set('bad', L('YouTube is niet bereikbaar', 'YouTube cannot be reached'));
+        else if (y.playing) set('ok', L('YouTube stuurt beeld', 'YouTube is sending a picture'));
+        else set('warn', L('YouTube is bereikbaar, maar speelt nu niet', 'YouTube can be reached, but is not playing now'));
+        if (online && (!y || !y.known)) advice.push(L('Werkt YouTube zelf wel? Een adblocker, een VPN of je netwerk kan YouTube blokkeren.', 'Does YouTube itself work? An ad blocker, a VPN or your network may block YouTube.'));
+        else if (online && !y.playing) advice.push(L('Tik in het beeld om te starten. Vraagt YouTube je in te loggen, open de zender dan op YouTube.', 'Tap the picture to start. If YouTube asks you to sign in, open the channel on YouTube.'));
+        actions.push([L('Open op YouTube', 'Open on YouTube'), () => window.open(y?.link || c.external[0].url, '_blank', 'noopener'), false]);
       }
       const anyOk = results.some((r) => r === 'ok' || r === 'nocors');
       if (online && results.length && !anyOk) {

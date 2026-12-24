@@ -15,7 +15,7 @@ const SEASONAL = { kerst: XMAS, halloween: SPOOKY };
 export const MOODS = (L) => {
   const list = [
   { id: 'laugh', icon: '😂', label: L('Lachen', 'Laugh'), lists: ['comedy', 'adultswim', 'games', 'reality'], words: /comed|funny|laugh|sitcom|stand.?up|prank|fail|gags|bloopers|parody/i },
-  { id: 'relax', icon: '🛋️', label: L('Rustig', 'Relax'), lists: ['chill', 'blue', 'nature', 'travel', 'food', 'home', 'mu_calm'], words: /nature|travel|cook|bak|garden|relax|ocean|wild|island|journey|kitchen|home/i },
+  { id: 'relax', icon: '🛋️', label: L('Rustig', 'Relax'), lists: ['chill', 'blue', 'nature', 'travel', 'food', 'home', 'green', 'mu_calm'], words: /nature|travel|cook|bak|garden|relax|ocean|wild|island|journey|kitchen|home/i },
   { id: 'learn', icon: '🧠', label: L('Leren', 'Learn'), lists: ['history', 'space', 'blue', 'nature', 'cars'], words: /histor|scien|documentar|how |secret|ancient|planet|space|war|universe|engineer|discover|invent/i },
   { id: 'thrill', icon: '🔥', label: L('Thrill', 'Thrills'), lists: ['crime', 'm_action', 'odd', 'sp_fight'], words: /murder|crime|killer|detective|horror|thrill|myster|ghost|haunt|fight|case|investigat/i },
   { id: 'love', icon: '💕', label: L('Liefde', 'Love'), lists: ['m_romance', 'series'], words: /love|romance|romantic|wedding|heart|kiss|christmas|bride/i },
@@ -39,7 +39,7 @@ export function moodList(mood, { lineups, epg, nowNext, hhmm, isDown, needsVpn, 
   const out = [];
   for (const code of mood.lists) {
     for (const c of lineups[code] || []) {
-      if (!c.urls?.length || c.external || c.radio || seen.has(c.key)) continue;
+      if (!(c.yt?.live.length || c.yt?.maker || (c.urls?.length && !c.external)) || c.radio || seen.has(c.key)) continue;
       seen.add(c.key);
       const nn = nowNext(epg[c.country], c.key, at);
       let score = 0;

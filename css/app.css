@@ -137,7 +137,7 @@ svg text { fill: currentColor; stroke: none; font-size: 7px; font-weight: 700; }
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .cc-layer span:empty { display: none; }
 .osd:not([hidden]):not(.dim) ~ .cc-layer { bottom: 37%; }
-.stage:fullscreen .cc-layer span { font-size: clamp(20px, 2.6vw, 40px); }
+.player-wrap:fullscreen .cc-layer span { font-size: clamp(20px, 2.6vw, 40px); }
 video::cue { background: rgba(0, 0, 0, .72); color: #fff; font-weight: 600; }
 #btn-fav.on svg { fill: currentColor; } /* alleen het hartje wordt gevuld */
 
@@ -198,7 +198,9 @@ video { width: 100%; height: 100%; display: block; background: #000; }
 }
 
 /* Volledig scherm op iOS gaat via de native speler; elders via deze klasse */
-.stage:fullscreen { max-height: none; aspect-ratio: auto; height: 100%; }
+.player-wrap:fullscreen { display: flex; flex-direction: column; }
+.player-wrap:fullscreen .stage { flex: 1; min-height: 0; max-height: none; aspect-ratio: auto; }
+.player-wrap:fullscreen > :not(.stage):not(.yt-dock) { display: none; }
 
 /* Tabs */
 /* Categorieën: een rustige rij hoofdgroepen (icoon met naam), daaronder de subcategorieën */
@@ -819,18 +821,45 @@ body.tv-mode .cc-layer span { font-size: clamp(18px, 3.4vw, 38px); }
 
 /* ---------- Meerbeeld ---------- */
 .mv-grid { position: absolute; inset: 0; z-index: 6; display: grid; gap: 2px; background: #000; grid-template-columns: 1fr 1fr; }
-.mv-grid[data-n="3"], .mv-grid[data-n="4"] { grid-template-rows: 1fr 1fr; }
-.mv-tile { position: relative; overflow: hidden; background: #000; border: 2px solid transparent; border-radius: 4px; padding: 0; }
+.mv-grid[data-n="3"], .mv-grid[data-n="4"] { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.mv-tile { position: relative; min-width: 0; overflow: hidden; background: #000; border: 2px solid transparent; border-radius: 4px; padding: 0; cursor: pointer; outline-offset: -4px; }
 .mv-tile.on { border-color: var(--accent); }
 .mv-tile video { width: 100%; height: 100%; object-fit: contain; display: block; }
-.mv-name { position: absolute; left: 6px; bottom: 5px; max-width: calc(100% - 34px); padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600;
+.mv-tile video[hidden], .mv-tile:not(.yt) .mv-yt { display: none; }
+.mv-label { position: absolute; left: 6px; right: 6px; bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mv-name { min-width: 0; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 600;
   background: rgba(0,0,0,.6); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mv-sound { position: absolute; right: 6px; bottom: 4px; font-size: 13px; opacity: 0; transition: opacity .2s; }
+.mv-sound { font-size: 13px; opacity: 0; transition: opacity .2s; }
 .mv-tile.on .mv-sound { opacity: 1; }
-.mv-bad { position: absolute; inset: 0; display: none; place-items: center; font-size: 12px; color: var(--muted); }
-.mv-tile.bad .mv-bad { display: grid; }
+.mv-bad, .mv-wait { position: absolute; inset: 0; display: none; place-items: center; font-size: 12px; color: var(--muted); }
+.mv-wait { font-size: 14px; font-weight: 600; color: var(--text); }
+.mv-tile.bad .mv-bad, .mv-tile.wait .mv-wait { display: grid; }
 .mv-close { position: absolute; top: 6px; right: 6px; z-index: 2; background: rgba(0,0,0,.55); }
 .mv-grid[data-n="3"] .mv-tile:first-of-type { grid-row: span 2; }
+/* YouTube: het beeld vrij, de naam eronder. */
+.mv-tile.yt { display: flex; flex-direction: column; }
+.mv-yt { position: relative; flex: 1; min-height: 0; }
+.mv-tile.yt .mv-label { position: static; flex: none; height: 28px; padding: 0 6px; background: var(--panel, #171922); }
+.mv-tile.yt .mv-name { background: none; padding: 0; font-size: 12px; }
+.mv-grid:has(.mv-tile.yt) .mv-close { position: static; grid-column: 1 / -1; order: -2; justify-self: end; width: 34px; height: 30px; background: none; }
+.mv-grid:has(.mv-tile.yt) { grid-template-rows: auto minmax(0, 1fr); }
+.mv-grid[data-n="3"]:has(.mv-tile.yt), .mv-grid[data-n="4"]:has(.mv-tile.yt) { grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
+/* Groot scherm: hoog genoeg voor YouTube-beelden van 200 beeldpunten. */
+.stage.mv-wide { min-height: 510px; max-height: none; }
+/* Klein scherm: het YouTube-beeld over de volle breedte, de rest eronder. */
+.stage.mv-tall { aspect-ratio: auto; max-height: none; }
+.stage.mv-tall > video { display: none; }
+.stage.mv-tall .mv-grid { position: relative; grid-template-columns: repeat(var(--rest), minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: auto; }
+.stage.mv-tall .mv-tile { grid-row: auto; aspect-ratio: 16 / 9; }
+.stage.mv-tall .mv-tile.yt { order: -1; grid-column: 1 / -1; aspect-ratio: auto; }
+.stage.mv-tall .mv-yt { flex: none; aspect-ratio: 16 / 9; min-height: 202px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .stage.mv-tall .mv-grid { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+  .stage.mv-tall .mv-close { grid-column: 2; grid-row: 1; }
+  .stage.mv-tall .mv-tile.yt { grid-column: 1; grid-row: 1 / span 4; }
+  .stage.mv-tall .mv-tile:not(.yt) { grid-column: 2; }
+  .stage.mv-tall .mv-yt { aspect-ratio: auto; height: min(60vh, 420px); }
+}
 
 /* ---------- Samen kijken ---------- */
 .samen-bar { background: linear-gradient(90deg, rgba(120,140,255,.14), rgba(120,140,255,.04)); border-bottom-color: rgba(120,140,255,.2); }
@@ -1067,15 +1096,47 @@ html.kids-mode #country-tabs .groups { display: none; } /* één groep: alleen d
 .stem-picks .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .stem-panel.listening .stem-dot { animation: none; } }
 
-/* Officiële livestream op YouTube in het beeld. */
+/* Livestream op YouTube: het beeld van YouTube blijft vrij, de gewone knoppen staan eronder. */
 .yt-box { position: absolute; inset: 0; z-index: 6; background: #000; }
 .yt-box iframe { width: 100%; height: 100%; border: 0; display: block; }
-.yt-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--panel, #171922); border-bottom: 1px solid var(--line); }
-.yt-bar[hidden] { display: none; }
-.yt-what { flex: 1; min-width: 0; }
-.yt-what b, .yt-what span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.yt-what b { font-size: 14px; }
-.yt-what span { font-size: 12px; color: var(--muted); }
-.yt-acts { display: flex; gap: 6px; flex: none; }
-.yt-acts .pill { padding: 7px 11px; font-size: 13px; white-space: nowrap; }
-@media (max-width: 480px) { .yt-bar { flex-wrap: wrap; } .yt-what { flex-basis: 100%; } }
+.yt-dock { position: relative; background: var(--panel, #171922); border-bottom: 1px solid var(--line); touch-action: pan-y; }
+.yt-dock[hidden] { display: none; }
+.yt-dock .osd { position: static; display: grid; grid-template-columns: minmax(0, 1fr); background: none; opacity: 1; }
+.yt-dock .osd[hidden] { display: none; }
+.yt-dock .osd-top { padding-bottom: 0; }
+.yt-dock .osd-bottom { padding-bottom: 0; }
+.yt-dock .timeline #scrubber { height: 22px; }
+.yt-dock .controls .icon-btn { height: 42px; }
+.yt-dock .controls .icon-btn:disabled { opacity: .3; }
+.yt-dock .osd-prog { display: none; }
+.yt-dock #scrubber { min-width: 0; }
+@media (max-width: 480px) { .yt-dock #btn-pip, .yt-dock .badge.shifted { display: none; } }
+.yt-bar { display: flex; align-items: center; gap: 8px; padding: 2px 14px 8px; }
+.yt-what { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yt-acts { display: flex; gap: 6px; flex: none; max-width: 100%; }
+.yt-dock .controls { gap: 2px; }
+.yt-acts .stuck-pill { position: static; transform: none; }
+.yt-dock .zap-big { top: 6px; padding: 2px 12px; border-radius: 8px; background: #0b0d12; }
+.yt-dock .samen-float { bottom: 20%; }
+.numpad.float { position: fixed; inset: auto 0 0; z-index: 70; padding: 14px 0 calc(16px + var(--safe-bottom)); background: rgba(14,16,22,.97); border-top: 1px solid var(--line); }
+/* Telefoon: de lijstknoppen schuiven mee, zodat er ruimte blijft voor de zenders. */
+@media (max-width: 639px) {
+  body:has(.player-wrap.yt-on) .tabs { position: static; }
+  body:has(.player-wrap.yt-on) .subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+}
+@media (max-width: 480px) { .yt-bar { flex-wrap: wrap; } }
+/* Volledig scherm met YouTube: beeld zo groot mogelijk, één rustige rij knoppen eronder. */
+body.tv-mode .player-wrap.yt-on, .player-wrap.yt-on:fullscreen { display: flex; flex-direction: column; }
+body.tv-mode .player-wrap.yt-on .stage { position: relative; inset: auto; flex: 1; min-height: 0; }
+body.tv-mode .player-wrap.yt-on > :not(.stage):not(.yt-dock) { display: none; }
+body.tv-mode .yt-dock { padding-bottom: var(--safe-bottom); }
+@media (min-width: 640px) {
+  .yt-dock .osd-bottom { display: flex; align-items: center; gap: 14px; }
+  .yt-dock .timeline { flex: 1; order: 2; }
+  body.tv-mode .yt-bar, .player-wrap:fullscreen .yt-bar { display: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body.tv-mode .yt-dock .osd, .player-wrap:fullscreen .yt-dock .osd { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
+  .yt-dock .time-behind, .yt-dock #btn-pip { display: none; }
+  .yt-dock .osd-bottom { gap: 6px; }
+}

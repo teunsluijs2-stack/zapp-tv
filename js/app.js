@@ -3,7 +3,7 @@ import snapshot from './snapshot.js';
 import LOGOS from './logos.js';
 import { Player, setupCast, tidyCaptions, previewTarget } from './player.js';
 import { buildTop30 } from './top30.js';
-import ytlive, { episodes } from './ytlive.js';
+import * as tubeData from './ytlive.js';
 import { ytChannels, openYt } from './yt.js';
 import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
 import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry, connectFor } from './vpn.js';
@@ -13,7 +13,7 @@ import { askTaste } from './taste.js';
 import { setupStoring } from './storing.js';
 import { MOODS, moodList, moodPick } from './mood.js';
 import { showRecap, closeRecap } from './gemist.js';
-import { openMultiview } from './multiview.js';
+import { openMultiview, roomy } from './multiview.js';
 import { setupSamen } from './samen.js';
 import { setupRetro } from './retro.js';
 import { openTeletekst } from './teletekst.js';
@@ -56,7 +56,11 @@ let kidsOn = () => false; // kinderprofiel aan? (ingevuld in bind)
 let kidsAllowed = () => true; // mag deze zender in het kinderprofiel?
 
 const video = $('video');
+const { default: ytlive, episodes = [], makers = [] } = tubeData;
 const player = new Player(video);
+let yt = null; // de YouTube-speler, als die in beeld is
+const P = () => yt || player;
+const V = () => (yt ? yt.video : video);
 player.preferBuffer = store.get('timeshift', true);
 // Ondertitelserver voor AirPlay: een eigen, gratis Cloudflare Worker (worker/ondertitels.js).
 // Vul hier een vast adres in om hem voor iedereen aan te zetten; anders via Instellingen.
@@ -88,7 +92,7 @@ const xmasTime = () => season() === 'kerst' || season() === 'oud';
 const GROUPS = () => (kidsOn() ? [{ id: 'kids', icon: '🧸', label: 'Kids', lists: KIDS_LISTS }] : [
   ...(xmasTime() ? [{ id: 'xmas', icon: '🎄', label: L('Kerst', 'Xmas'), lists: ['xmas'] }] : []),
   { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'bbc', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games'] },
-  { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['live', 'blue', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home'] },
+  { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['live', 'blue', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'green', 'mind'] },
   { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies', 'oneshow', 'series', 'm_action', 'm_romance', 'm_classic', 'm_family'] },
   { id: 'kids', icon: '🧸', label: 'Kids', lists: ['kids', 'k_small', 'k_toons', 'k_anime'] },
   { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sport', 'sp_foot', 'sp_hockey', 'sp_sail', 'sp_fight', 'sp_action', 'sp_odd'] },
@@ -101,7 +105,7 @@ const GROUPS = () => (kidsOn() ? [{ id: 'kids', icon: '🧸', label: 'Kids', lis
 // Een subcategorie met te weinig zenders (bijvoorbeeld na de streamcontrole) blijft verborgen.
 // Live-beelden, ijshockey en zeilen zijn zeldzaam: die lijsten mogen kleiner zijn.
 const FIXED_LISTS = new Set(['free', 'movies', 'music', 'news', 'top', 'nl', 'uk', 'us', 'own']);
-const MIN_LIST = { live: 2, sp_hockey: 1, sp_sail: 1, bbc: 1 };
+const MIN_LIST = { live: 2, sp_hockey: 1, sp_sail: 1, bbc: 1, green: 1, mind: 1 };
 function listReady(code) { return FIXED_LISTS.has(code) || (state.lineups[code]?.length || 0) >= (MIN_LIST[code] || 4); }
 
 function tabs() {
@@ -117,6 +121,7 @@ function tabs() {
     live: '🛰️ Live', nature: L('🌿 Natuur', '🌿 Nature'), history: L('🏛️ Geschiedenis', '🏛️ History'), space: L('🚀 Wetenschap', '🚀 Science'),
     crime: L('🔎 Misdaad', '🔎 Crime'), cars: L('🏎️ Auto & techniek', '🏎️ Cars & tech'), food: L('🍳 Eten', '🍳 Food'),
     travel: L('✈️ Reizen', '✈️ Travel'), home: L('🏡 Wonen & stijl', '🏡 Home & style'),
+    green: L('🌱 Tuin & ambacht', '🌱 Garden & craft'), mind: L('🧠 Filosofie', '🧠 Philosophy'),
     movies: L('🎬 Alles', '🎬 All'), m_action: L('💥 Actie & horror', '💥 Action & horror'), m_romance: L('💕 Romantiek & drama', '💕 Romance & drama'),
     m_classic: L('🤠 Westerns & klassiekers', '🤠 Westerns & classics'), m_family: L('👨‍👩‍👧 Familie', '👨‍👩‍👧 Family'),
     music: L('🎵 Alles', '🎵 All'), mu_pop: '⭐ Pop', mu_retro: '📼 Retro', mu_urban: '🎧 Hip-hop & R&B',
@@ -136,9 +141,10 @@ function rebuildTop() {
   noGuide.clear();
   for (const c of state.lineups.top) if (c.yt?.live.length) noGuide.add(c.key);
   // Officiële livestreams op YouTube achteraan in hun lijst.
-  for (const code of new Set(ytlive.flatMap((y) => y.lists))) {
+  const tube = [...ytlive, ...makers.map((m) => ({ ...m, maker: true }))];
+  for (const code of new Set(tube.flatMap((y) => y.lists))) {
     const list = (state.lineups[code] || []).filter((c) => !c.yt);
-    state.lineups[code] = [...list, ...ytChannels(ytlive, code, list.length + 1, L)];
+    state.lineups[code] = [...list, ...ytChannels(tube, code, list.length + 1, L)];
   }
   // Na verversen zijn de zenderobjecten nieuw: houd de huidige zender gekoppeld.
   if (state.current) {
@@ -501,10 +507,11 @@ function updateLive() {
   const nn = nowNext(state.epg[c.country], c.key, at);
 
   // Speler-OSD: programma direct achter de zendernaam
-  const osdName = nn?.now ? `${c.name} · ${nn.now.title}` : c.name;
+  // Afleveringen op YouTube lopen niet gelijk met de gids: toon dan de titel van de video.
+  const osdName = yt ? `${c.name} · ${yt.title}` : nn?.now ? `${c.name} · ${nn.now.title}` : c.name;
   if ($('osd-name').textContent !== osdName) $('osd-name').textContent = osdName;
   const prog = $('osd-prog');
-  prog.hidden = !nn?.now;
+  prog.hidden = !nn?.now || !!yt;
   if (nn?.now) {
     prog.querySelector('.t').textContent = nn.next ? `${L('Daarna', 'Next')}: ${hhmm(nn.next.start)} ${nn.next.title}` : '';
     prog.querySelector('.m').textContent = `${hhmm(nn.now.start)} - ${hhmm(nn.now.stop)} · ${fmtLeft(nn.remaining)}`;
@@ -524,9 +531,9 @@ function updateLive() {
     lastProgKey = key;
     // Alleen melden bij een echte overgang naar het volgende programma tijdens het kijken.
     const forward = nn?.now && nn.now.start > prevStart;
-    const watching = c.external || !video.paused;
+    const watching = !yt && (c.external || !video.paused);
     if (forward && watching && Date.now() - tunedAt > 8000) toast(L(`Nu op ${c.name}: ${nn.now.title}`, `Now on ${c.name}: ${nn.now.title}`));
-    if ('mediaSession' in navigator) {
+    if ('mediaSession' in navigator && !yt) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: nn?.now?.title || c.name, artist: nn?.now ? c.name : 'Tony TV · live',
         artwork: logoOf(c) ? [{ src: new URL(logoOf(c), location.href).href }] : [],
@@ -747,7 +754,39 @@ function vpnTvSheet(kind) {
 // spiegelen: in het volledige scherm van iOS zelf zou de stream alsnog naar de tv gaan.
 function tvMode(on) {
   document.body.classList.toggle('tv-mode', on);
-  if (on) { showOsd(); toast(L('Draai je telefoon voor een beeldvullende tv. Terug met de knop voor volledig scherm.', 'Turn your phone sideways to fill the TV. Go back with the full screen button.')); }
+  if (on) { showOsd(); toast(yt ? L('Draai je telefoon. Terug met dezelfde knop.', 'Turn your phone sideways. Go back with the same button.') : L('Draai je telefoon voor een beeldvullende tv. Terug met de knop voor volledig scherm.', 'Turn your phone sideways to fill the TV. Go back with the full screen button.')); }
+}
+
+// Een beeld van YouTube kan alleen YouTube of de browser zelf losmaken.
+function ytPip() {
+  toast(matchMedia('(hover: hover)').matches
+    ? L('Klik twee keer met rechts op het beeld en kies Beeld-in-beeld.', 'Right-click the picture twice and choose Picture in picture.')
+    : L('Zet het beeld met de knop van YouTube op volledig scherm; daar vind je beeld-in-beeld, als je telefoon dat toelaat.', 'Use the YouTube button for full screen; picture-in-picture is there, if your phone allows it.'));
+}
+
+// Een YouTube-zender naar de tv: dat doet YouTube zelf, met zijn eigen cast- en AirPlay-knop.
+function ytTvSheet() {
+  if (!yt) return;
+  const ios = !!video.webkitShowPlaybackTargetPicker && matchMedia('(pointer: coarse)').matches;
+  const c = state.current;
+  sheetHead(L('Naar je tv', 'To your TV'), L(`${c.name} speelt via YouTube`, `${c.name} plays via YouTube`));
+  const app = `<a class="pill primary sheet-btn" data-ytapp href="${esc(yt.link)}" target="_blank" rel="noopener">${L('Open in YouTube', 'Open in YouTube')}</a>`;
+  $('cast-body').innerHTML = ios ? `
+    <p class="install-lead">${L('AirPlay zit in het beeld van YouTube zelf:', 'AirPlay is in the YouTube picture itself:')}</p>
+    <ol class="install-steps tv-steps">
+      <li><span>${L('Tik in het beeld en dan op de knop voor <b>volledig scherm</b> van YouTube.', 'Tap the picture, then the YouTube <b>full screen</b> button.')}</span></li>
+      <li><span>${L('Tik op het <b>AirPlay-icoon</b> en kies je tv.', 'Tap the <b>AirPlay icon</b> and choose your TV.')}</span></li>
+    </ol>
+    <p class="install-note">${L('Heeft je tv een YouTube-app of Chromecast? Open de zender dan in YouTube en tik daar op het tv-icoon.', 'Does your TV have a YouTube app or Chromecast? Then open the channel in YouTube and tap the TV icon there.')}</p>${app}` : `
+    <p class="install-lead">${L('Bijna elke smart-tv heeft YouTube. Zo gaat deze zender er rechtstreeks heen:', 'Almost every smart TV has YouTube. This sends the channel straight to it:')}</p>
+    <ol class="install-steps tv-steps">
+      <li><span>${L('Tik hieronder op <b>Open in YouTube</b>; de zender gaat daar verder.', 'Tap <b>Open in YouTube</b> below; the channel continues there.')}</span></li>
+      <li><span>${L('Tik daar op het <b>tv-icoon</b> en kies je tv.', 'Tap the <b>TV icon</b> there and choose your TV.')}</span></li>
+    </ol>${app}
+    <p class="install-note">${L('Zie je in het beeld van YouTube al een tv-icoon? Dan kun je ook meteen daarop tikken.', 'Do you already see a TV icon in the YouTube picture? Then you can tap that straight away.')}</p>`;
+  // Het beeld gaat verder in YouTube: hier dan niet ook nog geluid.
+  $('cast-body').querySelector('[data-ytapp]').addEventListener('click', () => setTimeout(() => { yt?.video.pause(); $('cast-sheet').hidden = true; }, 400));
+  $('cast-sheet').hidden = false;
 }
 
 function castSheet(kind) {
@@ -858,6 +897,7 @@ function setupCasting() {
     renderCast();
   });
   $('btn-cast').onclick = () => {
+    if (yt) { ytTvSheet(); return; }
     // Tijdens casten: de castbalk (weer) tonen, met Pauze en Stop.
     if (castApi.connected || player.remoteConnected) { castBarHidden = false; renderCast(); return; }
     // VPN aan op de telefoon: de tv kijkt niet via de VPN, dus eerst de keuze spiegelen of direct.
@@ -1047,18 +1087,21 @@ function tune(c) {
   // Zelf een zender gekozen: Tony zapt niet meer voor je.
   if (autoz.on && !autoz.busy) autoZap(false);
   // Meerbeeld open: de zender komt in de gekozen tegel.
-  if (multiview?.open && !c.external) { multiview.replace(c); renderList(); return; }
+  if (multiview?.open && plays(c)) { multiview.replace(c); renderList(); return; }
+  multiview?.destroy(); multiview = null;
   closeRecap();
   stuckOff();
   surprising = false;
   state.current = c;
   tunedAt = Date.now();
   store.set('last', { country: c.country, key: c.key });
-  ytOff();
+  if (!c.yt) ytOff();
   if (c.external) {
     showRadio(null); showVpnHint(null);
     if (c.yt) showYt(c); else showExternal(c);
-    renderCast(); renderList(); return;
+    renderCast(); renderList();
+    if (c.yt) { samen?.local(); afstand?.local(); }
+    return;
   }
   $('placeholder').onclick = null;
   $('placeholder').hidden = true;
@@ -1082,13 +1125,13 @@ function tune(c) {
 
 // ---------- Verras me: een willekeurige zender uit Ontdek, Films en NL regio ----------
 
-const SURPRISE_LISTS = ['free', 'live', 'bbc', 'blue', 'oneshow', 'sp_odd', 'sp_hockey', 'sp_sail', 'odd', 'chill', 'comedy', 'reality', 'games', 'sport', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'movies', 'nl'];
+const SURPRISE_LISTS = ['free', 'live', 'bbc', 'blue', 'oneshow', 'sp_odd', 'sp_hockey', 'sp_sail', 'odd', 'chill', 'comedy', 'reality', 'games', 'sport', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'green', 'mind', 'movies', 'nl'];
 const surpriseRecent = [];
 let surpriseRetries = 0; // speelt de gekozen zender niet, dan meteen een andere
 
 function surprise(auto = false) {
   if (!auto) surpriseRetries = 0;
-  const pool = (kidsOn() ? KIDS_LISTS : SURPRISE_LISTS).flatMap((cc) => (state.lineups[cc] || []).filter((c) => c.urls?.length && !c.external && !storing.isDown(c)));
+  const pool = (kidsOn() ? KIDS_LISTS : SURPRISE_LISTS).flatMap((cc) => (state.lineups[cc] || []).filter((c) => plays(c, true) && !storing.isDown(c) && kidsAllowed(c)));
   if (!pool.length) { toast(L('Even geduld, de zenderlijst wordt nog geladen.', 'One moment, the channel list is still loading.')); return; }
   const id = (c) => `${c.country}:${c.key}`;
   const fresh = pool.filter((c) => c !== state.current && !surpriseRecent.includes(id(c)));
@@ -1109,41 +1152,111 @@ function surprise(auto = false) {
 let surprising = false;
 video.addEventListener('playing', () => { surprising = false; });
 
-// Beveiligde zender: niet afspeelbaar in Tony TV, wel via de officiële app.
-// Een officiële livestream op YouTube, in het beeld van Tony TV.
-let yt = null;
-function ytOff() { yt?.destroy(); yt = null; $('yt-bar').hidden = true; }
+// ---------- Livestreams op YouTube ----------
+// `yt` is de YouTube-speler als die in beeld is (js/yt.js). Hij heeft dezelfde functies als de gewone
+// speler; P() en V() geven steeds de speler die nu speelt, dus alle knoppen werken op allebei.
+// De knoppen (#osd) staan bij YouTube onder het beeld: over die speler mag niets heen liggen.
+function dock(on) {
+  const stage = $('stage'), osd = $('osd');
+  if (on === (osd.parentNode !== stage)) return;
+  if (on) $('yt-dock').prepend(osd); else stage.insertBefore(osd, $('cc-layer'));
+  $('yt-dock').hidden = !on;
+  $('player-wrap').classList.toggle('yt-on', on);
+}
+function ytOff() {
+  if (!yt) return;
+  yt.destroy();
+  yt = null;
+  clearTimeout(ytMuted);
+  dock(false);
+  $('cc-menu').hidden = true;
+  document.querySelector('body > .numpad')?.remove();
+}
+let ytMuted = 0;
 function showYt(c, eps = !c.yt.live.length) {
-  ytOff();
   player.stop();
-  if (castApi?.connected) toast(L(`${c.name} speelt via YouTube; cast vanuit de YouTube-app.`, `${c.name} plays via YouTube; cast from the YouTube app.`));
+  // De tv kan YouTube niet via deze verbinding spelen: stop daar de vorige zender, met uitleg.
+  if (castApi?.connected) {
+    castApi.stop();
+    setTimeout(() => toast(L(`${c.name} gaat via YouTube naar je tv: tik op het tv-icoon.`, `${c.name} goes to your TV via YouTube: tap the TV icon.`)), 900);
+  }
   $('spinner').hidden = true;
-  $('osd').hidden = true;
   $('placeholder').hidden = true;
   $('placeholder').onclick = null;
-  const videos = eps ? c.yt.eps : c.yt.live;
+  const cc = store.get('cc', false);
+  const opts = {
+    stage: $('stage'), videos: eps ? c.yt.eps : c.yt.live, live: !eps, title: c.name, lang: getLang(),
+    cc: cc ? ccLang() : '', soft: autoz.busy,
+    on: (kind, x) => ytEvent(c, kind, x),
+    onFail: () => {
+      ytOff();
+      if (state.current !== c) return;
+      if (!eps && c.yt.eps.length && !autoz.on) { showYt(c, true); return; }
+      player.dispatchEvent(new CustomEvent('failed', { detail: { code: 'yt', eps } }));
+    },
+  };
+  if (yt) yt.load(opts); else yt = openYt(opts);
+  dock(true);
+  $('osd').hidden = false;
+  $('osd').classList.remove('dim');
+  $('osd-number').textContent = c.number;
+  $('btn-fav').classList.toggle('on', state.favorites.has(favKey(c)));
+  ytBar(c, eps);
+  applyCc();
+  updateCc();
+  updateTimeline();
+  updateLive();
+  stuckWatch();
+}
+// Regel onder de knoppen: wat dit is, en de andere keuzes.
+function ytBar(c, eps) {
   const bar = $('yt-bar');
-  const say = (v) => { bar.querySelector('b').textContent = v.t || c.name; };
-  yt = openYt({
-    stage: $('stage'), videos, title: c.name, lang: getLang(), onVideo: say,
-    onFail: () => { ytOff(); if (state.current === c) { if (!eps && c.yt.eps.length) showYt(c, true); else showExternal(c); } },
-  });
-  // Balk onder het beeld: wat dit is, en de andere keuzes.
-  bar.innerHTML = '<div class="yt-what"><b></b><span></span></div><div class="yt-acts"></div>';
-  say(videos[0]);
-  bar.querySelector('span').textContent = eps
+  bar.innerHTML = '<span class="yt-what"></span><div class="yt-acts"></div>';
+  bar.firstChild.textContent = c.yt.maker ? L('Nieuwste video\'s, via YouTube', 'Latest videos, via YouTube') : eps
     ? L(`Niet live: van ${c.yt.from}, via YouTube`, `Not live: from ${c.yt.from}, via YouTube`)
-    : L('Officiële livestream op YouTube', 'Official live stream on YouTube');
-  const add = (label, fn) => { const b = document.createElement('button'); b.className = 'pill'; b.textContent = label; b.onclick = fn; bar.querySelector('.yt-acts').appendChild(b); };
-  if (yt.many) add(L('Volgende', 'Next'), () => yt?.next());
+    : L('Officieel, via YouTube', 'Official, via YouTube');
+  const add = (label, fn) => { const b = document.createElement('button'); b.className = 'pill small'; b.textContent = label; b.onclick = fn; bar.querySelector('.yt-acts').appendChild(b); };
+  if (yt.many) add(eps ? L('Volgende video', 'Next video') : L('Andere stream', 'Other stream'), () => yt?.next());
   if (!eps && c.yt.eps.length) add(L('Nederlands', 'Dutch episodes'), () => showYt(c, true));
   if (eps && c.yt.live.length) add('Live', () => showYt(c, false));
   const npo = c.external.find((a) => a.label === 'NPO Start');
   if (npo) add(npo.button, () => window.open(npo.url, '_blank', 'noopener'));
-  bar.hidden = false;
-  updateLive();
 }
+// Wat de YouTube-speler meldt, gaat via dezelfde weg als bij de gewone speler.
+let ytState = '';
+function ytEvent(c, kind, x) {
+  if (!yt || state.current !== c) return;
+  if (kind === 'state') {
+    if (yt.playing) { surprising = false; moodRetry = false; }
+    const now = yt.playing ? 'playing' : yt.video.paused ? 'pause' : '';
+    if (now && now !== ytState) player.dispatchEvent(new Event(now));
+    ytState = now || ytState;
+    updateTimeline();
+    samenSoon();
+    afstand?.local();
+  } else if (kind === 'time') { if (!scrubbing) updateTimeline(); }
+  else if (kind === 'seek') { updateTimeline(); samenSoon(); }
+  else if (kind === 'volume') { if (!yt.video.muted) clearTimeout(ytMuted); afstand?.local(); }
+  else if (kind === 'captions') { applyCc(); updateCc(); if (!$('cc-menu').hidden) ccMenu(); }
+  else if (kind === 'video') { ytState = ''; updateLive(); updateCc(); updateTimeline(); }
+  else if (kind === 'blocked') {
+    stuckOff();
+    updateTimeline();
+    toast(x ? L('Zonder geluid gestart: zet het geluid aan in het beeld.', 'Started without sound: switch the sound on in the picture.')
+      : L('Tik in het beeld om te starten. Daarna gaat zappen tussen YouTube-zenders vanzelf.', 'Tap the picture to start. After that, zapping between YouTube channels works by itself.'));
+  }
+}
+// Pauze of spoelen tijdens samen kijken: de anderen gaan mee.
+let samenT = 0;
+function samenSoon() { clearTimeout(samenT); samenT = setTimeout(() => samen?.local(), 700); }
+// Zit er iets over het beeld (nummer, emoji), dan bij YouTube over de balk eronder.
+const layer = () => (yt ? $('yt-dock') : $('stage'));
+// Zapbeeld: sneeuw en het nummer. Niet bij een YouTube-zender; daar staat het nummer onder het beeld.
+const zapFx = (c) => { if (!c?.yt) zapEffect($('stage'), c); };
+// Speelt deze zender hier in beeld? `live`: als zender op zich (dus geen vervangende afleveringen).
+const plays = (c, live = false) => !!c && (c.yt ? !live || c.yt.live.length > 0 || c.yt.maker : !!c.urls?.length && !c.external);
 
+// Beveiligde zender: niet afspeelbaar in Tony TV, wel via de officiële app.
 function showExternal(c) {
   player.stop();
   if (castApi?.connected) toast(L(`${c.name} kan niet naar je tv; open de officiële app en cast vanuit daar.`, `${c.name} cannot go to your TV; open the official app and cast from there.`));
@@ -1222,6 +1335,7 @@ function watchNow(c, startAt) {
 // niet helemaal, dan naar het vroegste punt dat de stream of de buffer heeft.
 function restartProgramme(startAt) {
   const c = state.current;
+  if (yt) { if (!yt.startOver(Infinity)) toast(L('Terugspoelen kan niet bij deze livestream.', 'This live stream cannot be rewound.')); return; }
   if (!c || c.external) return;
   if (castApi?.connected || player.remoteConnected) {
     toast(L('Vanaf begin werkt niet tijdens casten.', 'Start over does not work while casting.'));
@@ -1251,7 +1365,7 @@ function zap(step) {
   if (!list.length) return;
   const i = state.current ? list.findIndex((c) => favKey(c) === favKey(state.current)) : -1;
   const c = list[(i + step + list.length) % list.length];
-  zapEffect($('stage'), c);
+  zapFx(c);
   retro?.click();
   tune(c);
 }
@@ -1262,21 +1376,27 @@ function tuneNumber(n) {
   // Geheime codes: 1980 = oude tv, 1950 = zwart-wit.
   if (retro?.code(n)) return;
   const c = zapList().find((x) => x.number === n);
-  if (!c) { showBig($('stage'), n, L('Geen zender', 'No channel')); return; }
-  zapEffect($('stage'), c);
+  if (!c) { showBig(layer(), n, L('Geen zender', 'No channel')); return; }
+  zapFx(c);
   retro?.click();
   tune(c);
 }
-const keyNumber = numberEntry({ onNumber: tuneNumber, onTyping: (t) => { if (t) showBig($('stage'), `${t}-`); } });
+// Cijferblok over het beeld; bij YouTube onder in het scherm.
+function openPad(onNumber) {
+  const pad = openNumpad(yt ? document.body : $('stage'), { L, onNumber });
+  pad.classList.toggle('float', !!yt);
+}
+const keyNumber = numberEntry({ onNumber: tuneNumber, onTyping: (t) => { if (t) showBig(layer(), `${t}-`); } });
 
 // ---------- Ondertiteling (als de zender die meestuurt) ----------
 
 function updateCc() {
-  const has = player.captionTracks().length > 0;
+  // YouTube vertelt pas na het laden welke ondertitels er zijn: de knop staat er dan altijd.
+  const has = !!yt || player.captionTracks().length > 0;
   const btn = $('btn-cc');
   btn.hidden = !has;
-  btn.classList.toggle('on', has && player.captionsOn);
-  btn.setAttribute('aria-pressed', String(has && player.captionsOn));
+  btn.classList.toggle('on', has && P().captionsOn);
+  btn.setAttribute('aria-pressed', String(has && P().captionsOn));
   $('cc-layer').hidden = !player.captionsOn || player.mode === 'idle';
   if ($('cc-layer').hidden) $('cc-layer').firstElementChild.textContent = '';
 }
@@ -1291,12 +1411,22 @@ const CC_NAMES = { nl: 'Nederlands', en: 'English', es: 'Español', de: 'Deutsch
 let paintCc = () => {};
 // Ondertiteling aan of uit zonder menu (teletekst 888, spraak, afstandsbediening). null = de zender heeft geen ondertiteling.
 let ccToggle = () => null;
+// Zwevende menu's gaan dicht bij echt scrollen, niet bij een verschuiving van niets.
+let menuY = 0;
+// Onderrand voor zo'n menu: boven de knoppenbalk van de app (niet in volledig scherm).
+const menuFloor = () => {
+  const nav = document.querySelector('.bottombar').getBoundingClientRect();
+  const full = document.fullscreenElement || document.body.classList.contains('tv-mode');
+  return (!full && nav.height && nav.top > innerHeight / 2 ? nav.top : innerHeight) - 8;
+};
+const moved = (ev) => ev === 'resize' || Math.abs(scrollY - menuY) > 6;
+let ccMenu = () => {}; // opent (of ververst) het CC-menu
 
 // Sporen van de zender zoals die zelf ze levert (tijdens AirPlay: de tweede speler, met de originele stream).
-const ccTracks = () => (airplayPreview?.active() ? airplayPreview.tracks() : player.captionTracks());
+const ccTracks = () => (yt ? yt.captionTracks() : airplayPreview?.active() ? airplayPreview.tracks() : player.captionTracks());
 const haveLangs = () => new Set(ccTracks().map((t) => (t.lang || '').slice(0, 2)));
 // Vertalen naar taal l kan als de server werkt en er een spoor in een andere taal is.
-const canTr = (l) => !!player.ccServer && ccTracks().some((t) => !(t.lang || '').startsWith(l));
+const canTr = (l) => (yt ? yt.canTranslate(l) : !!player.ccServer) && ccTracks().some((t) => !(t.lang || '').startsWith(l));
 function ccChoice() {
   const pref = ccPref();
   const lang = pref.slice(0, 2);
@@ -1316,6 +1446,8 @@ function ccSource() {
 function applyCc() {
   const pref = ccPref();
   const lang = pref.slice(0, 2);
+  // YouTube tekent en vertaalt de ondertitels zelf, in zijn eigen beeld.
+  if (yt) return yt.setCaptions(store.get('cc', false), ccSource(), ccChoice().tr ? ccChoice().lang : '');
   // Voor de tv (AirPlay via de ondertitelserver): t=1 altijd vertalen, t=a alleen als de zender de taal niet heeft.
   player.tvChoice = { lang, t: lang === 'nl' || lang === 'en' ? (pref.endsWith('-t') ? '1' : 'a') : '' };
   const r = player.setCaptions(store.get('cc', false), ccSource());
@@ -1329,11 +1461,11 @@ function applyCc() {
 const cleanCue = (t) => String(t || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const tr = { done: new Map(), queue: new Map(), busy: false, until: 0, warned: false };
 // Welke taal heeft de tekst die de telefoon nu toont? (tijdens AirPlay: de tweede speler)
-const shownLang = () => (airplayPreview?.active() ? airplayPreview.lang() : player.captionLang);
+const shownLang = () => (yt ? yt.captionLang : airplayPreview?.active() ? airplayPreview.lang() : player.captionLang);
 function translating() {
   const c = ccChoice();
   const l = shownLang();
-  return player.captionsOn && c.tr && !!player.ccServer && l != null && !l.startsWith(c.lang);
+  return P().captionsOn && c.tr && (!!yt || !!player.ccServer) && l != null && !l.startsWith(c.lang);
 }
 const trKey = (to, k) => `${to}|${k}`;
 function trWant(k) {
@@ -1401,8 +1533,9 @@ function setupCaptions() {
   // CC: een menu met per taal de ondertiteling van de zender en de vertaling van Tony TV.
   const menu = $('cc-menu');
   const zender = () => state.current?.name || L('de zender', 'the channel');
+  const by = () => (yt ? 'YouTube' : 'Tony TV');
   const current = () => {
-    if (!player.captionsOn) return 'off';
+    if (!P().captionsOn) return 'off';
     const c = ccChoice();
     if (c.tr && translating()) return `${c.lang}-t`;
     return (shownLang() || '').slice(0, 2) || 'und';
@@ -1420,9 +1553,11 @@ function setupCaptions() {
     if (on) {
       const c = ccChoice();
       const shown = (shownLang() || '').slice(0, 2);
+      // YouTube meldt de ondertitels pas even na het aanzetten.
+      if (yt && !shown) { toast(L('Ondertiteling aan. Heeft deze uitzending die, dan zie je hem zo.', 'Subtitles on. If this broadcast has them, they appear shortly.')); showOsd(); return; }
       const name = CC_NAMES[c.tr ? c.lang : shown] || (t?.label && !/^(cc\d|captions?|subtitles?|unknown)$/i.test(t.label) ? t.label : L('ondertiteling', 'subtitles'));
       msg = c.tr
-        ? L(`Ondertiteling: ${name}, automatisch vertaald door Tony TV`, `Subtitles: ${name}, automatically translated by Tony TV`)
+        ? L(`Ondertiteling: ${name}, automatisch vertaald door ${by()}`, `Subtitles: ${name}, automatically translated by ${by()}`)
         : L(`Ondertiteling: ${name}, geleverd door ${zender()}`, `Subtitles: ${name}, provided by ${zender()}`);
       if (t?.reload) msg += L('. Je tv laadt de zender even opnieuw.', '. Your TV briefly reloads the channel.');
       else if (video.webkitCurrentPlaybackTargetIsWireless) msg += L('. Gaat mee naar je tv via AirPlay.', '. Sent to your TV over AirPlay.');
@@ -1431,23 +1566,29 @@ function setupCaptions() {
     showOsd();
   };
   ccToggle = (on) => {
-    if (!ccTracks().length) return null;
-    const want = on === undefined ? !player.captionsOn : !!on;
+    if (!yt && !ccTracks().length) return null;
+    const want = on === undefined ? !P().captionsOn : !!on;
     choose(want ? 'und' : 'off');
-    return player.captionsOn;
+    return P().captionsOn;
   };
   $('btn-cc').onclick = (e) => {
     e.stopPropagation();
     if (!menu.hidden) { menu.hidden = true; return; }
+    yt?.askCaptions();
+    ccMenu();
+  };
+  ccMenu = () => {
     const have = haveLangs();
     const z = esc(zender());
     const cur = current();
-    const noTr = player.ccServer ? L('geen ondertiteling om te vertalen', 'no subtitles to translate') : L('ondertitelserver nodig (Instellingen)', 'needs the subtitle server (Settings)');
+    const none = yt && !have.size;
+    const no = none ? L('deze uitzending heeft geen ondertitels', 'this broadcast has no subtitles') : L('niet bij deze zender', 'not on this channel');
+    const noTr = yt ? (none ? no : L('YouTube vertaalt deze niet', 'YouTube does not translate these')) : player.ccServer ? L('geen ondertiteling om te vertalen', 'no subtitles to translate') : L('ondertitelserver nodig (Instellingen)', 'needs the subtitle server (Settings)');
     const items = [
-      { v: 'en', label: `English - provided by ${z}`, ok: have.has('en'), why: L('niet bij deze zender', 'not on this channel') },
-      { v: 'en-t', label: 'English - automatically translated by Tony TV', ok: canTr('en'), why: noTr },
-      { v: 'nl', label: `Nederlands - geleverd door ${z}`, ok: have.has('nl'), why: L('niet bij deze zender', 'not on this channel') },
-      { v: 'nl-t', label: 'Nederlands - automatisch vertaald door Tony TV', ok: canTr('nl'), why: noTr },
+      { v: 'en', label: `English - provided by ${z}`, ok: have.has('en'), why: no },
+      { v: 'en-t', label: `English - automatically translated by ${by()}`, ok: canTr('en'), why: noTr },
+      { v: 'nl', label: `Nederlands - geleverd door ${z}`, ok: have.has('nl'), why: no },
+      { v: 'nl-t', label: `Nederlands - automatisch vertaald door ${by()}`, ok: canTr('nl'), why: noTr },
       ...[...have].filter((l) => l && l !== 'nl' && l !== 'en').map((l) => ({ v: l, label: `${CC_NAMES[l] || l} - ${L('geleverd door', 'provided by')} ${z}`, ok: true })),
     ];
     if (have.has('') && ![...have].some((l) => l)) items.push({ v: 'und', label: `${L('Ondertiteling', 'Subtitles')} - ${L('geleverd door', 'provided by')} ${z}`, ok: true });
@@ -1467,13 +1608,14 @@ function setupCaptions() {
     const box = menu.getBoundingClientRect();
     const left = Math.max(8, Math.min(btn.right - box.width, innerWidth - box.width - 8));
     let top = btn.bottom + 6;
-    if (top + box.height > innerHeight - 8) top = Math.max(8, btn.top - box.height - 6);
+    if (top + box.height > menuFloor()) top = Math.max(8, yt ? menuFloor() - box.height : btn.top - box.height - 6);
     menu.style.left = `${left}px`; menu.style.top = `${top}px`;
+    menuY = scrollY;
     showOsd();
   };
   document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true; });
   // Het menu zweeft op een vaste plek: bij scrollen of draaien dicht.
-  for (const ev of ['scroll', 'resize']) addEventListener(ev, () => { if (!menu.hidden) menu.hidden = true; }, { passive: true });
+  for (const ev of ['scroll', 'resize']) addEventListener(ev, () => { if (!menu.hidden && moved(ev)) menu.hidden = true; }, { passive: true });
 }
 
 // ---------- Wat vind je leuk? ----------
@@ -1508,21 +1650,28 @@ function fmt(sec) {
 
 let scrubbing = false;
 function updateTimeline() {
-  const r = player.range();
+  const r = P().range();
   const scrub = $('scrubber');
-  const live = player.isLive();
+  const live = P().isLive();
   scrub.disabled = !r;
-  if (r && !scrubbing) scrub.value = Math.round(((video.currentTime - r.start) / (r.end - r.start)) * 1000);
-  const behind = player.behindLive();
+  if (r && !scrubbing) scrub.value = Math.round(((V().currentTime - r.start) / (r.end - r.start)) * 1000);
+  const behind = P().behindLive();
   $('time-behind').textContent = live ? (r ? `-${fmt(r.end - r.start)}` : 'Live') : `-${fmt(behind)}`;
   $('time-behind').title = live ? L('Zoveel kun je terugspoelen', 'How far you can rewind') : L('Achter op live', 'Behind live');
+  // Een video die niet live is: hoe ver je bent, en geen Live-knop.
+  const file = !!yt && !yt.live;
+  if (file) { $('time-behind').textContent = r ? `${fmt(V().currentTime)} / ${fmt(r.end)}` : ''; $('time-behind').title = ''; }
   const badge = $('osd-badge');
   badge.textContent = live ? 'LIVE' : L('UITGESTELD', 'DELAYED');
   badge.className = 'badge ' + (live ? 'live' : 'shifted');
+  if (file) { badge.textContent = 'VIDEO'; badge.className = 'badge shifted'; }
+  $('btn-live').hidden = file;
+  $('btn-restart').hidden = !!yt && !file;
+  $('btn-back').disabled = $('btn-fwd').disabled = !!yt && !r;
   $('btn-live').classList.toggle('is-live', live);
-  $('btn-play').setAttribute('aria-label', video.paused ? L('Afspelen', 'Play') : L('Pauzeren', 'Pause'));
-  $('btn-play').querySelector('.i-pause').style.display = video.paused ? 'none' : '';
-  $('btn-play').querySelector('.i-play').style.display = video.paused ? '' : 'none';
+  $('btn-play').setAttribute('aria-label', V().paused ? L('Afspelen', 'Play') : L('Pauzeren', 'Pause'));
+  $('btn-play').querySelector('.i-pause').style.display = V().paused ? 'none' : '';
+  $('btn-play').querySelector('.i-play').style.display = V().paused ? '' : 'none';
 }
 
 let osdTimer;
@@ -1530,7 +1679,7 @@ function showOsd() {
   const osd = $('osd');
   osd.classList.remove('dim');
   clearTimeout(osdTimer);
-  osdTimer = setTimeout(() => { if (!video.paused && !scrubbing) osd.classList.add('dim'); }, 4000);
+  osdTimer = setTimeout(() => { if (!V().paused && !scrubbing) osd.classList.add('dim'); }, 4000);
 }
 
 let toastTimer;
@@ -1561,7 +1710,7 @@ const AUTOZAP_MS = 3 * 60e3;
 const autoz = { on: false, due: 0, timer: 0, tick: 0, busy: false, fails: 0, recent: [], from: '' };
 const autoZapOn = () => autoz.on;
 function autoZapPick() {
-  const ok = (c) => c && c.urls?.length && !c.external && !storing.isDown(c) && !needsVpn(c) && (!state.current || favKey(c) !== favKey(state.current))
+  const ok = (c) => plays(c, true) && !storing.isDown(c) && !needsVpn(c) && (!state.current || favKey(c) !== favKey(state.current))
     && !autoz.recent.includes(favKey(c)) && kidsAllowed(c);
   if (state.view === 'mood' && !kidsOn()) {
     const mood = MOODS(L).find((m) => m.id === state.mood) || MOODS(L)[0];
@@ -1583,7 +1732,7 @@ function autoZapNext(first = false) {
   autoz.recent.push(favKey(pick.c));
   if (autoz.recent.length > 8) autoz.recent.shift();
   autoz.busy = true;
-  zapEffect($('stage'), pick.c);
+  zapFx(pick.c);
   retro?.click();
   tune(pick.c);
   autoz.busy = false;
@@ -1637,8 +1786,8 @@ function voice(alts) {
   const all = Object.values(state.lineups).flat().filter((c) => (c.urls?.length || c.external) && kidsAllowed(c));
   // Dezelfde zender staat in meer lijsten: neem degene die hier direct speelt.
   const byName = new Map();
-  const plays = (c) => (c.urls?.length && !needsVpn(c) && !storing.isDown(c) ? 2 : c.yt ? 1 : 0);
-  for (const c of all) { const o = byName.get(c.name); if (!o || plays(c) > plays(o)) byName.set(c.name, c); }
+  const how = (c) => (storing.isDown(c) ? 0 : c.yt ? (plays(c, true) ? 2 : 1) : c.urls?.length && !needsVpn(c) ? 3 : 0);
+  for (const c of all) { const o = byName.get(c.name); if (!o || how(c) > how(o)) byName.set(c.name, c); }
   const pool = [...byName.values()];
   const rank = new Map();
   for (const m of cmds) {
@@ -1652,17 +1801,17 @@ function voice(alts) {
       if (q) for (const r of rankChannels(q, pool)) if (!rank.has(r.c)) rank.set(r.c, { c: r.c, score: Math.min(68, r.score) });
     }
   }
-  const ranked = [...rank.values()].sort((x, y) => y.score - x.score || plays(y.c) - plays(x.c));
+  const ranked = [...rank.values()].sort((x, y) => y.score - x.score || how(y.c) - how(x.c));
   const top = ranked[0];
   // Is het eerste alternatief geen duidelijke zender, dan telt een opdracht uit een later alternatief.
   const cmd = cmds[0].act === 'channel' && !(top?.score >= 72) ? cmds.find((m) => m.act !== 'channel') || cmds[0] : cmds[0];
   const ok = { ok: true };
   if (cmd.act === 'zap') { zap(cmd.n); return ok; }
-  if (cmd.act === 'pause') { if (remote) act('play'); else if (yt) yt.pause(); else video.pause(); return ok; }
-  if (cmd.act === 'play') { if (remote) act('play'); else if (yt) yt.play(); else video.play().catch(() => {}); return ok; }
+  if (cmd.act === 'pause') { if (remote) act('play'); else V().pause(); return ok; }
+  if (cmd.act === 'play') { if (remote) act('play'); else V().play().catch(() => {}); return ok; }
   if (cmd.act === 'live') { act('live'); return ok; }
-  if (cmd.act === 'mute') { if (yt && !remote) yt.mute(true); else if (remote || !video.muted) act('mute'); return ok; }
-  if (cmd.act === 'unmute') { if (yt && !remote) yt.mute(false); else if (remote || video.muted) act('mute'); return ok; }
+  if (cmd.act === 'mute') { if (remote || !V().muted) act('mute'); return ok; }
+  if (cmd.act === 'unmute') { if (remote || V().muted) act('mute'); return ok; }
   if (cmd.act === 'vol') { act('vol', { n: cmd.n }); return ok; }
   if (cmd.act === 'cc') {
     if (remote) { act('cc'); return ok; }
@@ -1681,12 +1830,12 @@ function voice(alts) {
   }
   if (cmd.act === 'what') {
     const c = state.current;
-    const now = c && nowNext(state.epg[c.country], c.key, viewerTime(c))?.now?.title;
+    const now = c && (yt ? yt.title : nowNext(state.epg[c.country], c.key, viewerTime(c))?.now?.title);
     toast(!c ? L('Er staat nu geen zender aan.', 'No channel is on right now.') : now ? `${c.name}: ${now}` : L(`Je kijkt naar ${c.name}.`, `You are watching ${c.name}.`));
     return ok;
   }
   const go = (c) => {
-    if (!remote) { zapEffect($('stage'), c); retro?.click(); }
+    if (!remote) { zapFx(c); retro?.click(); }
     tune(c);
     if (!remote) toast(`🎙️ ${c.name}`);
     return ok;
@@ -1696,7 +1845,7 @@ function voice(alts) {
   if (list && !(top?.score >= 100) && (cmd.open || !cmd.mood)) {
     state.view = 'tv'; state.country = list; state.query = ''; $('search').value = '';
     render(); window.scrollTo({ top: 0 });
-    const first = !cmd.open && currentList().find((c) => plays(c) === 2);
+    const first = !cmd.open && currentList().find((c) => how(c) >= 2);
     if (first) return go(first);
     return ok;
   }
@@ -1728,7 +1877,7 @@ function listByName(q) {
   if (want.length < 3) return null;
   const all = tabs().filter((t) => !kidsOn() || KIDS_LISTS.includes(t.code));
   return (all.find((t) => plain(t.label) === want)
-    || all.find((t) => t.code === ({ film: 'movies', films: 'movies', movies: 'movies', nieuws: 'news', news: 'news', muziek: 'music', music: 'music', sport: 'sport', sports: 'sport', kinderen: 'kids', kids: 'kids', hockey: 'sp_hockey', icehockey: 'sp_hockey', zeilen: 'sp_sail', sailing: 'sp_sail', regionaal: 'nl', formule1: 'cars' }[want])))?.code || null;
+    || all.find((t) => t.code === ({ film: 'movies', films: 'movies', movies: 'movies', nieuws: 'news', tuin: 'green', tuinieren: 'green', moestuin: 'green', ambacht: 'green', garden: 'green', gardening: 'green', filosofie: 'mind', philosophy: 'mind', news: 'news', muziek: 'music', music: 'music', sport: 'sport', sports: 'sport', kinderen: 'kids', kids: 'kids', hockey: 'sp_hockey', icehockey: 'sp_hockey', zeilen: 'sp_sail', sailing: 'sp_sail', regionaal: 'nl', formule1: 'cars' }[want])))?.code || null;
 }
 
 // Niets meer kijken (kinderprofiel: tijd is op, of een zender die er niet in hoort).
@@ -1770,13 +1919,14 @@ function stuckWatch() {
   stuckOff();
   stuckTimer = setTimeout(() => {
     const c = state.current;
-    if (!c || c.external || !video.paused && video.readyState > 2) return;
+    if (!c || (c.external && !yt) || yt?.blocked || !V().paused && V().readyState > 2) return;
     const b = document.createElement('button');
     b.id = 'stuck';
     b.className = 'pill small stuck-pill';
     b.textContent = L('Duurt lang? Controleer', 'Taking long? Check');
     b.onclick = (e) => { e.stopPropagation(); stuckOff(); storing.diagnose(c); };
-    $('stage').appendChild(b);
+    // Bij YouTube onder het beeld.
+    if (yt) $('yt-bar').querySelector('.yt-acts').prepend(b); else $('stage').appendChild(b);
   }, 15e3);
 }
 
@@ -1793,6 +1943,7 @@ function moreMenu() {
     player.captionTracks().length && !kidsOn() && ['recap', '✨', L('Wat heb ik gemist?', 'What did I miss?'), L('De laatste 5 minuten in het kort', 'The last 5 minutes in brief')],
     ['autozap', '🔀', autoz.on ? L('Stop met zappen', 'Stop zapping') : L('Tony zapt voor je', 'Tony zaps for you'), L('Elke 3 minuten een andere zender', 'A different channel every 3 minutes')],
     !kidsOn() && ['tekst', '📟', L('Teletekst', 'Teletext'), L('De gids zoals vroeger', 'The guide, old style')],
+    yt && ['pip', '⧉', L('Beeld-in-beeld', 'Picture-in-picture'), L('Verder kijken in een klein beeld', 'Keep watching in a small picture')],
     ['help', '🔧', L('Werkt niet?', 'Not working?'), L('Controleer zender, internet en VPN', 'Check channel, internet and VPN')],
   ].filter(Boolean);
   menu.innerHTML = items.map(([id, ico, t, sub]) => `<button class="more-item" data-more="${id}" role="menuitem"><span class="mi" aria-hidden="true">${ico}</span><span><b>${t}</b><small>${sub}</small></span></button>`).join('');
@@ -1803,9 +1954,10 @@ function moreMenu() {
   const btn = $('btn-more').getBoundingClientRect();
   const box = menu.getBoundingClientRect();
   let top = btn.bottom + 6;
-  if (top + box.height > innerHeight - 8) top = Math.max(8, btn.top - box.height - 6);
+  if (top + box.height > menuFloor()) top = Math.max(8, yt ? menuFloor() - box.height : btn.top - box.height - 6);
   menu.style.left = `${Math.max(8, Math.min(btn.right - box.width, innerWidth - box.width - 8))}px`;
   menu.style.top = `${top}px`;
+  menuY = scrollY;
   const off = (e) => { if (!menu.contains(e.target)) { menu.hidden = true; document.removeEventListener('click', off); } };
   menu.querySelectorAll('[data-more]').forEach((b) => (b.onclick = (e) => {
     e.stopPropagation();
@@ -1820,28 +1972,33 @@ function moreMenu() {
     } else if (id === 'tekst') teletekst();
     else if (id === 'remote') afstand?.pair();
     else if (id === 'autozap') autoZap(!autoz.on);
+    else if (id === 'pip') ytPip();
     else if (id === 'help') storing.diagnose(c);
   }));
   setTimeout(() => document.addEventListener('click', off), 0);
 }
-for (const ev of ['scroll', 'resize']) addEventListener(ev, () => { const m = $('more-menu'); if (m && !m.hidden) m.hidden = true; }, { passive: true });
+for (const ev of ['scroll', 'resize']) addEventListener(ev, () => { const m = $('more-menu'); if (m && !m.hidden && moved(ev)) m.hidden = true; }, { passive: true });
 
 function startMultiview() {
   const c = state.current;
   if (!c) return;
   // De huidige zender, dan je favorieten, anders de buren in de lijst.
-  const ok = (z) => z && z.urls?.length && !z.external && !z.radio && !storing.isDown(z) && !needsVpn(z) && favKey(z) !== favKey(c);
+  const ok = (z) => plays(z) && !z.radio && !storing.isDown(z) && !needsVpn(z) && favKey(z) !== favKey(c);
   const favs = Object.values(state.lineups).flat().filter((z) => state.favorites.has(favKey(z)) && ok(z));
   const list = state.lineups[c.country] || [];
   const i = list.findIndex((z) => favKey(z) === favKey(c));
-  const near = [1, -1, 2, -2, 3].map((d) => list[(i + d + list.length) % list.length]).filter(ok);
+  const near = list.map((z, j) => [z, Math.abs(j - i)]).sort((x, y) => x[1] - y[1]).map(([z]) => z).filter(ok);
   const seen = new Set([favKey(c)]);
-  const more = [...favs, ...near].filter((z) => !seen.has(favKey(z)) && seen.add(favKey(z))).slice(0, 3);
+  // Op een telefoon past één YouTube-beeld: dat moet van YouTube minstens 200 beeldpunten hoog blijven.
+  let tubes = c.yt ? 1 : 0;
+  const room = roomy($('stage')) ? 4 : 1;
+  const more = [...favs, ...near].filter((z) => !seen.has(favKey(z)) && seen.add(favKey(z)) && (!z.yt || ++tubes <= room)).slice(0, 3);
   if (!more.length) { toast(L('Geen andere zenders om erbij te zetten.', 'No other channels to add.')); return; }
+  ytOff();
   player.stop();
   $('osd').hidden = true;
   closeRecap();
-  multiview = openMultiview({ stage: $('stage'), channels: [c, ...more], L, onClose: (sel) => { multiview = null; if (sel) tune(sel); } });
+  multiview = openMultiview({ stage: $('stage'), channels: [c, ...more], L, lang: getLang(), onClose: (sel) => { multiview = null; if (sel) tune(sel); } });
   toast(L('Meerbeeld: tik op een beeld voor het geluid. Een zender in de lijst komt in het gekozen beeld.', 'Multiview: tap a picture for its sound. A channel from the list goes into the chosen picture.'));
 }
 
@@ -1855,26 +2012,26 @@ function remoteNow() {
   const nn = c && !c.external ? nowNext(state.epg[c.country], c.key, viewerTime(c)) : null;
   return {
     ch: c ? { country: c.country, key: c.key, name: c.name, number: c.number } : null,
-    prog: nn?.now?.title || '', next: nn?.next?.title || '', paused: video.paused, muted: video.muted, vol: video.volume,
-    cc: player.captionsOn, hasCc: ccTracks().length > 0, list: c ? listName(c.country) : '',
+    prog: yt ? yt.title : nn?.now?.title || '', next: nn?.next?.title || '', paused: V().paused, muted: V().muted, vol: V().volume,
+    cc: P().captionsOn, hasCc: !!yt || ccTracks().length > 0, list: c ? listName(c.country) : '',
   };
 }
 // Afstandsbediening: een opdracht van de telefoon uitvoeren op dit scherm.
 function remoteCmd(m) {
   const n = Number(m.n) || 0;
-  if (m.c === 'tune') { const c = findCh(m.ch); if (c) { zapEffect($('stage'), c); retro?.click(); watchNow(c); } }
+  if (m.c === 'tune') { const c = findCh(m.ch); if (c) { zapFx(c); retro?.click(); watchNow(c); } }
   else if (m.c === 'zap') zap(n < 0 ? -1 : 1);
   else if (m.c === 'num') { if (n > 0) tuneNumber(n); }
-  else if (m.c === 'play') { if (castApi?.connected) castApi.togglePause(); else if (state.current) player.togglePlay(); }
-  else if (m.c === 'mute') { video.muted = !video.muted; toast(video.muted ? L('🔇 Geluid uit', '🔇 Muted') : L('🔈 Geluid aan', '🔈 Sound on')); }
+  else if (m.c === 'play') { if (castApi?.connected) castApi.togglePause(); else if (state.current) P().togglePlay(); }
+  else if (m.c === 'mute') { V().muted = !V().muted; toast(V().muted ? L('🔇 Geluid uit', '🔇 Muted') : L('🔈 Geluid aan', '🔈 Sound on')); }
   else if (m.c === 'vol') {
-    video.muted = false;
-    video.volume = Math.max(0, Math.min(1, Math.round((video.volume + n / 100) * 10) / 10));
-    toast(`🔊 ${Math.round(video.volume * 100)}%`);
+    V().muted = false;
+    V().volume = Math.max(0, Math.min(1, Math.round((V().volume + n / 100) * 10) / 10));
+    toast(`🔊 ${Math.round(V().volume * 100)}%`);
   } else if (m.c === 'cc') { if (ccToggle() === null) toast(L('Deze zender heeft geen ondertiteling.', 'This channel has no subtitles.')); }
-  else if (m.c === 'live') player.goLive();
-  else if (m.c === 'back') player.seekBy(-30);
-  else if (m.c === 'fwd') player.seekBy(30);
+  else if (m.c === 'live') P().goLive();
+  else if (m.c === 'back') P().seekBy(-30);
+  else if (m.c === 'fwd') P().seekBy(30);
   else if (m.c === 'surprise') surprise();
   else if (m.c === 'mood') { if (MOODS(L).some((z) => z.id === m.q)) { state.mood = m.q; store.set('mood', m.q); } moodGo(); }
   else if (m.c === 'autozap') autoZap(!autoZapOn());
@@ -1888,8 +2045,12 @@ function samenApply({ ch, behind, paused }) {
   multiview?.destroy();
   multiview = null;
   const align = () => {
-    if (paused) video.pause(); else video.play().catch(() => {});
-    if (Math.abs(player.behindLive() - behind) > 4) { if (behind > 3) player.startOver(behind); else player.goLive(); }
+    if (yt && !yt.live) { // losse video's: alleen samen pauzeren en verder kijken
+      if (paused) V().pause(); else V().play();
+      return;
+    }
+    if (paused) V().pause(); else V().play().catch(() => {});
+    if (Math.abs(P().behindLive() - behind) > (yt ? 15 : 4)) { if (behind > 3) P().startOver(behind); else P().goLive(); if (paused) V().pause(); }
   };
   if (!state.current || favKey(state.current) !== favKey(c)) {
     if (state.view !== 'tv' && state.view !== 'guide') { state.view = 'tv'; render(); }
@@ -1908,7 +2069,7 @@ function bind() {
   // Kinderprofiel eerst: dat bepaalt wat er verder te zien is.
   kids = setupKids({
     L, store, toast, stopWatching,
-    playing: () => !!state.current && !video.paused && player.mode !== 'idle',
+    playing: () => !!state.current && !V().paused && (!!yt || player.mode !== 'idle'),
     onChange: (on) => {
       if (on) {
         autoZap(false); samen?.leave(true); afstand?.stop(true); multiview?.destroy(); multiview = null;
@@ -1938,30 +2099,29 @@ function bind() {
     toast(L('Zenderlijst bijgewerkt.', 'Channel list updated.'));
   };
 
-  $('btn-play').onclick = () => { player.togglePlay(); showOsd(); };
-  $('btn-back').onclick = () => { player.seekBy(-30); showOsd(); };
-  $('btn-fwd').onclick = () => { player.seekBy(30); showOsd(); };
-  $('btn-live').onclick = () => { player.goLive(); showOsd(); };
+  $('btn-play').onclick = () => { P().togglePlay(); showOsd(); };
+  $('btn-back').onclick = () => { P().seekBy(-30); showOsd(); };
+  $('btn-fwd').onclick = () => { P().seekBy(30); showOsd(); };
+  $('btn-live').onclick = () => { P().goLive(); showOsd(); };
   $('btn-restart').onclick = () => { restartProgramme(); showOsd(); };
   $('btn-prev').onclick = () => zap(-1);
   $('btn-more').onclick = (e) => { e.stopPropagation(); moreMenu(); showOsd(); };
   storing = setupStoring({
     state, player, L, toast, tune, favKey, server: ccServer, needsVpn, vpnActive, inCountry, flagOf, nowNext, tvHasVpn, logoOf, initials,
+    yt: () => yt,
     connectFor: (geo) => connectFor(geo, toast),
     casting: () => !!(castApi?.connected || player.remoteConnected || video.webkitCurrentPlaybackTargetIsWireless),
     onChange: () => { if (state.view !== 'settings') renderList(); },
   });
   samen = setupSamen({
     server: ccServer, L, toast, stage: $('stage'), bar: $('samen-bar'), apply: samenApply,
-    current: () => state.current, behind: () => player.behindLive(), paused: () => video.paused,
+    current: () => state.current, behind: () => P().behindLive(), paused: () => V().paused, layer,
   });
-  // Pauze of spoelen tijdens samen kijken: de anderen gaan mee.
-  let samenT = 0;
-  for (const ev of ['pause', 'play', 'seeked']) video.addEventListener(ev, () => { clearTimeout(samenT); samenT = setTimeout(() => samen?.local(), 700); });
+  for (const ev of ['pause', 'play', 'seeked']) video.addEventListener(ev, samenSoon);
   // Telefoon als afstandsbediening (dit scherm wordt bediend, of deze telefoon bedient een scherm).
   afstand = setupAfstand({
     server: ccServer, L, toast, stage: $('stage'), bar: $('remote-bar'), now: remoteNow, onCmd: remoteCmd,
-    numpad: (fn) => openNumpad($('stage'), { L, onNumber: fn }),
+    numpad: (fn) => openPad(fn),
     onNow: (m) => {
       const c = findCh(m?.ch);
       if ((c || null) !== state.current) { state.current = c || null; renderList(); }
@@ -1986,11 +2146,12 @@ function bind() {
       const muted = video.muted;
       const playing = !video.paused;
       const y = yt;
+      const loud = y && !y.video.muted;
       video.muted = true;
-      y?.mute(true);
+      if (loud) y.video.muted = true;
       return () => {
         video.muted = muted;
-        if (y && y === yt) y.mute(false);
+        if (loud && y === yt) y.video.muted = false;
         // iOS zet het beeld soms stil zodra de microfoon aangaat.
         if (playing && video.paused && state.current && !state.current.external) video.play().catch(() => {});
       };
@@ -1998,7 +2159,7 @@ function bind() {
   });
   // Vegen over het beeld om te zappen; tik op het zendernummer voor het cijferblok.
   setupSwipe($('stage'), { onZap: zap, enabled: () => !!state.current && !document.querySelector('.mv-grid') });
-  $('osd-number').onclick = (e) => { e.stopPropagation(); openNumpad($('stage'), { L, onNumber: tuneNumber }); };
+  $('osd-number').onclick = (e) => { e.stopPropagation(); openPad(tuneNumber); };
   $('osd-number').setAttribute('role', 'button');
   $('osd-number').title = L('Tik een zendernummer in', 'Type a channel number');
   $('btn-next').onclick = () => zap(1);
@@ -2007,8 +2168,8 @@ function bind() {
   const scrub = $('scrubber');
   scrub.addEventListener('input', () => { scrubbing = true; showOsd(); });
   scrub.addEventListener('change', () => {
-    const r = player.range();
-    if (r) player.seekTo(r.start + (scrub.value / 1000) * (r.end - r.start));
+    const r = P().range();
+    if (r) P().seekTo(r.start + (scrub.value / 1000) * (r.end - r.start));
     scrubbing = false;
   });
 
@@ -2017,23 +2178,28 @@ function bind() {
   retro.onChange = () => { if (state.view === 'settings') renderSettings(); };
   stage.addEventListener('click', (e) => { if (e.target === video || e.target === stage || e.target.id === 'osd') showOsd(); });
   let sx = null;
-  stage.addEventListener('touchstart', (e) => (sx = e.touches[0].clientX), { passive: true });
-  stage.addEventListener('touchend', (e) => {
-    if (sx == null || e.target.closest('.timeline')) return;
-    const dx = e.changedTouches[0].clientX - sx; sx = null;
-    if (Math.abs(dx) > 80) zap(dx < 0 ? 1 : -1);
-  });
+  // Zijwaarts vegen zapt ook; bij YouTube op de balk onder het beeld (het beeld is van YouTube).
+  for (const el of [stage, $('yt-dock')]) {
+    el.addEventListener('touchstart', (e) => (sx = e.touches[0].clientX), { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (sx == null || e.target.closest('.timeline, .mv-grid')) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 80) zap(dx < 0 ? 1 : -1);
+    });
+  }
 
   $('btn-full').onclick = () => {
     if (document.body.classList.contains('tv-mode')) { tvMode(false); return; }
+    if (yt && !document.fullscreenEnabled) { tvMode(true); return; } // iPhone: het beeld van YouTube zo groot mogelijk
     if (video.webkitEnterFullscreen && !document.fullscreenEnabled) video.webkitEnterFullscreen();
     else if (document.fullscreenElement) document.exitFullscreen();
-    else stage.requestFullscreen?.();
+    else $('player-wrap').requestFullscreen?.();
   };
 
   if (document.pictureInPictureEnabled || video.webkitSupportsPresentationMode) {
     $('btn-pip').hidden = false;
     $('btn-pip').onclick = () => {
+      if (yt) { ytPip(); return; }
       if (video.webkitSetPresentationMode && !document.pictureInPictureEnabled) {
         video.webkitSetPresentationMode(video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
       } else if (document.pictureInPictureElement) document.exitPictureInPicture();
@@ -2046,6 +2212,7 @@ function bind() {
   if (window.WebKitPlaybackTargetAvailabilityEvent && video.webkitShowPlaybackTargetPicker) {
     $('btn-airplay').hidden = false;
     $('btn-airplay').onclick = () => {
+      if (yt) { ytTvSheet(); return; }
       // VPN aan: de tv haalt de zender zelf op, buiten de VPN om. Dan eerst de keuze spiegelen of direct.
       if (vpnActive() && !tvHasVpn() && !video.webkitCurrentPlaybackTargetIsWireless) { vpnTvSheet('ios'); return; }
       player.airplay();
@@ -2093,7 +2260,7 @@ function bind() {
   });
   player.addEventListener('failed', (e) => {
     $('spinner').hidden = true;
-    if (castApi?.connected) return; // de tv speelt; een fout van de telefoon-speler is dan niet relevant
+    if (castApi?.connected && e.detail?.code !== 'yt') return; // de tv speelt; een fout van de telefoon-speler is dan niet relevant
     if (needsVpn(state.current)) { showVpnHint(state.current); return; }
     // Tony zapt: een zender die niet speelt stilletjes overslaan (maximaal 3 keer achter elkaar).
     if (autoz.on && e.detail?.code !== 'nohls' && autoz.fails < 3) { autoz.fails++; autoZapNext(true); return; }
@@ -2103,7 +2270,9 @@ function bind() {
     stuckOff();
     if (e.detail?.code === 'nohls') { toast(L('Deze browser kan geen HLS afspelen.', 'This browser cannot play HLS.')); return; }
     const c = state.current;
-    if (!c || c.external) return;
+    if (!c || (c.external && !c.yt)) return;
+    // Afleveringen die niet spelen: de andere wegen naar deze zender tonen.
+    if (e.detail?.eps) { showExternal(c); return; }
     // Alleen melden als het niet aan deze kant ligt (geen internet of de VPN staat verkeerd).
     if (navigator.onLine && !needsVpn(c)) storing.report(c, false);
     $('osd').hidden = true;
@@ -2179,9 +2348,9 @@ function bind() {
     if (e.key === 'Enter' && keyNumber.text) { e.preventDefault(); keyNumber.commit(); return; }
     if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); zap(-1); }
     else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); zap(1); }
-    else if (e.key === ' ') { e.preventDefault(); player.togglePlay(); }
-    else if (e.key === 'ArrowLeft') player.seekBy(-10);
-    else if (e.key === 'ArrowRight') player.seekBy(10);
+    else if (e.key === ' ') { e.preventDefault(); P().togglePlay(); }
+    else if (e.key === 'ArrowLeft') P().seekBy(-10);
+    else if (e.key === 'ArrowRight') P().seekBy(10);
     else if ((e.key === 'o' || e.key === 'O') && !e.ctrlKey && !e.metaKey && !e.altKey) retro?.cycle();
     else if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey && !kidsOn()) teletekst();
   });
@@ -2189,10 +2358,10 @@ function bind() {
   if ('mediaSession' in navigator) {
     navigator.mediaSession.setActionHandler('previoustrack', () => zap(-1));
     navigator.mediaSession.setActionHandler('nexttrack', () => zap(1));
-    navigator.mediaSession.setActionHandler('seekbackward', () => player.seekBy(-30));
-    navigator.mediaSession.setActionHandler('seekforward', () => player.seekBy(30));
-    navigator.mediaSession.setActionHandler('play', () => video.play().catch(() => {}));
-    navigator.mediaSession.setActionHandler('pause', () => video.pause());
+    navigator.mediaSession.setActionHandler('seekbackward', () => P().seekBy(-30));
+    navigator.mediaSession.setActionHandler('seekforward', () => P().seekBy(30));
+    navigator.mediaSession.setActionHandler('play', () => V().play().catch(() => {}));
+    navigator.mediaSession.setActionHandler('pause', () => V().pause());
   }
 }
 
@@ -2400,7 +2569,7 @@ async function start() {
     // er niets speelt en de app op de achtergrond staat, of tot de volgende keer dat de app start.
     let reloaded = false;
     let pending = false;
-    const busy = () => player.mode !== 'idle' || !!video.webkitCurrentPlaybackTargetIsWireless || !!castApi?.connected || player.remoteConnected;
+    const busy = () => !!yt || !!multiview || player.mode !== 'idle' || !!video.webkitCurrentPlaybackTargetIsWireless || !!castApi?.connected || player.remoteConnected;
     const reloadNow = () => {
       reloaded = true;
       try { sessionStorage.setItem('zapp.reloaded', '1'); } catch { /* genegeerd */ }

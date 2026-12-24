@@ -64,11 +64,14 @@ async function openStream(src) {
   return out;
 }
 
+// Het gratis NHL-kanaal heeft in de playlist het id van de betaalzender NHL Network: andere programma's.
+const NO_ID = new Set(['NHLNetwork.us@SD']);
+
 // Doelzenders per lijst: key -> namen om op te matchen.
 function targets() {
   const t = Object.fromEntries(LISTS.map((l) => [l, new Map()]));
   for (const l of LISTS) {
-    for (const c of snapshot.countries[l] || []) t[l].set(c.key, [c.name, c.id]);
+    for (const c of snapshot.countries[l] || []) t[l].set(c.key, NO_ID.has(c.id) ? [c.name] : [c.name, c.id]);
   }
   for (const c of NL_TOP30) t.top.set(topKey(c.name), [c.name, ...c.aliases]);
   return t;

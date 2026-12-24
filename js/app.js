@@ -85,11 +85,11 @@ let castApi = null;
 const xmasTime = () => season() === 'kerst' || season() === 'oud';
 const GROUPS = () => (kidsOn() ? [{ id: 'kids', icon: '🧸', label: 'Kids', lists: KIDS_LISTS }] : [
   ...(xmasTime() ? [{ id: 'xmas', icon: '🎄', label: L('Kerst', 'Xmas'), lists: ['xmas'] }] : []),
-  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games'] },
+  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'bbc', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games'] },
   { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['live', 'blue', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home'] },
   { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies', 'oneshow', 'series', 'm_action', 'm_romance', 'm_classic', 'm_family'] },
   { id: 'kids', icon: '🧸', label: 'Kids', lists: ['kids', 'k_small', 'k_toons', 'k_anime'] },
-  { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sport', 'sp_foot', 'sp_fight', 'sp_action', 'sp_odd'] },
+  { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sport', 'sp_foot', 'sp_hockey', 'sp_sail', 'sp_fight', 'sp_action', 'sp_odd'] },
   { id: 'music', icon: '🎵', label: L('Muziek', 'Music'), lists: ['music', 'mu_live', 'mu_radio', 'mu_pop', 'mu_dance', 'mu_retro', 'mu_urban', 'mu_rock', 'mu_jazz', 'mu_calm', 'mu_latin'] },
   { id: 'news', icon: '📰', label: L('Nieuws', 'News'), lists: ['news', 'nw_eu', 'nw_am', 'nw_asia', 'nw_mea', 'nw_biz', 'nw_weather'] },
   { id: 'world', icon: '🌍', label: L('Landen', 'World'), lists: ['top', 'nl', 'de', 'be', 'es', 'uk', 'us', 'ca', 'in', 'af', 'me'] },
@@ -97,17 +97,17 @@ const GROUPS = () => (kidsOn() ? [{ id: 'kids', icon: '🧸', label: 'Kids', lis
 ]).map((g) => ({ ...g, lists: g.lists.filter(listReady) }));
 
 // Een subcategorie met te weinig zenders (bijvoorbeeld na de streamcontrole) blijft verborgen.
-// Live-beelden zijn zeldzaam: die lijst mag kleiner zijn.
+// Live-beelden, ijshockey en zeilen zijn zeldzaam: die lijsten mogen kleiner zijn.
 const FIXED_LISTS = new Set(['free', 'movies', 'music', 'news', 'top', 'nl', 'uk', 'us', 'own']);
-const MIN_LIST = { live: 2 };
+const MIN_LIST = { live: 2, sp_hockey: 1, sp_sail: 1, bbc: 1 };
 function listReady(code) { return FIXED_LISTS.has(code) || (state.lineups[code]?.length || 0) >= (MIN_LIST[code] || 4); }
 
 function tabs() {
   const names = {
-    xmas: L('🎄 Kerst', '🎄 Xmas'), free: '✨ Mix', odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🐌 Slow TV', comedy: '😂 Comedy', reality: '🎭 Reality',
+    xmas: L('🎄 Kerst', '🎄 Xmas'), free: '✨ Mix', odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🐌 Slow TV', bbc: '🇬🇧 BBC', comedy: '😂 Comedy', reality: '🎭 Reality',
     games: L('🎲 Spelshows', '🎲 Game shows'),
     kids: L('🧸 Alles', '🧸 All'), k_small: L('👶 Peuters', '👶 Toddlers'), k_toons: L('🦸 Tekenfilms', '🦸 Cartoons'), k_anime: '🍥 Anime & manga',
-    sport: L('🏅 Alles', '🏅 All'), sp_foot: L('⚽ Voetbal', '⚽ Football'), sp_fight: L('🥊 Vechtsport', '🥊 Combat'),
+    sport: L('🏅 Alles', '🏅 All'), sp_foot: L('⚽ Voetbal', '⚽ Football'), sp_hockey: L('🏒 IJshockey', '🏒 Ice hockey'), sp_sail: L('⛵ Zeilen', '⛵ Sailing'), sp_fight: L('🥊 Vechtsport', '🥊 Combat'),
     sp_action: L('🏄 Actie & motor', '🏄 Action & motor'), sp_odd: L('🎳 Bijzonder', '🎳 Unusual'),
     oneshow: L('🔁 Eén show', '🔁 One show'), series: '📺 Series',
     mu_live: L('🎤 Concerten', '🎤 Concerts'), mu_radio: '📻 Radio', mu_dance: '💃 Dance', mu_calm: L('🌙 Rustig', '🌙 Calm'),
@@ -130,7 +130,7 @@ function tabs() {
 const groupOf = (code) => GROUPS().find((g) => g.lists.includes(code)) || GROUPS()[0];
 
 function rebuildTop() {
-  state.lineups.top = buildTop30(state.lineups.own || [], state.lineups.nl || []);
+  state.lineups.top = buildTop30(state.lineups.own || [], state.lineups.nl || [], state.lineups.de || []);
   // Na verversen zijn de zenderobjecten nieuw: houd de huidige zender gekoppeld.
   if (state.current) {
     const k = favKey(state.current);
@@ -343,7 +343,7 @@ function renderList() {
   if (state.view === 'settings') return renderSettings();
 
   const q = state.query.trim().toLowerCase();
-  let list = currentList().filter((c) => !q || c.name.toLowerCase().includes(q) || String(c.number) === q);
+  let list = currentList().filter((c) => !q || c.name.toLowerCase().includes(q) || c.aliases?.some((a) => a.toLowerCase().includes(q)) || String(c.number) === q);
   // Zenders met een gemelde storing zakken naar het eind (niet in de gids: daar telt de volgorde van de omroep).
   if (state.view !== 'guide') list = [...list.filter((c) => !storing.isDown(c)), ...list.filter((c) => storing.isDown(c))];
   ul.innerHTML = '';
@@ -400,7 +400,7 @@ function renderList() {
       c.radio && state.view === 'fav' ? L('Radio', 'Radio') : '',
       c.external ? (c.external.length ? c.external.map((a) => a.sub).join(' · ') : `<span class="warn">${L('geen gratis stream', 'no free stream')}</span>`) : '',
       c.via === 'own' ? L('Speelt hier via je eigen playlist', 'Plays here via your own playlist') : '',
-      c.via === 'free' ? L('Speelt hier via de gratis stream', 'Plays here via the free stream') : '',
+      c.via === 'free' && !c.geo ? L('Speelt hier via de gratis stream', 'Plays here via the free stream') : '',
     ].filter(Boolean).join(' · ');
     li._ch = c;
     // In de gids: direct naar de stream (of naar de officiële pagina van een beveiligde zender).
@@ -1066,7 +1066,7 @@ function tune(c) {
 
 // ---------- Verras me: een willekeurige zender uit Ontdek, Films en NL regio ----------
 
-const SURPRISE_LISTS = ['free', 'live', 'blue', 'oneshow', 'sp_odd', 'odd', 'chill', 'comedy', 'reality', 'games', 'sport', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'movies', 'nl'];
+const SURPRISE_LISTS = ['free', 'live', 'bbc', 'blue', 'oneshow', 'sp_odd', 'sp_hockey', 'sp_sail', 'odd', 'chill', 'comedy', 'reality', 'games', 'sport', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'movies', 'nl'];
 const surpriseRecent = [];
 let surpriseRetries = 0; // speelt de gekozen zender niet, dan meteen een andere
 
@@ -1114,11 +1114,14 @@ function showExternal(c) {
   ph.querySelector('h3').dataset.name = c.name;
   const hasLiveFree = c.external.some((a) => a.label === 'NPO Start');
   const hasTrial = c.external.some((a) => a.label === 'NLZiet');
+  const tips = freeTips(c, 3);
   ph.querySelector('.ext-text').textContent = hasLiveFree
     ? L('Beveiligde stream: speelt in de gratis NPO Start-app. Van daaruit kun je naar je tv streamen.', 'Protected stream: plays in the free NPO Start app. From there you can stream to your TV.')
     : hasTrial
       ? L('Geen gratis livestream. Gratis terugkijken in KIJK, of live in NLZiet (proefperiode, daarna betaald).', 'No free live stream. Free catch-up on KIJK, or live on NLZiet (trial, paid afterwards).')
-      : L('Alleen te zien met een betaald abonnement. De programmering staat wel in de Gids.', 'Only available with a paid subscription. The schedule is in the Guide.');
+      : tips.length
+        ? L('Alleen met een betaald abonnement. Deze gratis zenders lijken erop.', 'Paid subscription only. These free channels are similar.')
+        : L('Alleen te zien met een betaald abonnement. De programmering staat wel in de Gids.', 'Only available with a paid subscription. The schedule is in the Guide.');
   c.external.forEach((a, i) => {
     const el = document.createElement('a');
     el.href = a.url; el.target = '_blank'; el.rel = 'noopener';
@@ -1126,7 +1129,23 @@ function showExternal(c) {
     el.textContent = a.button;
     ph.querySelector('.ext-actions').appendChild(el);
   });
+  for (const t of tips) {
+    const el = document.createElement('button');
+    el.className = 'pill';
+    el.textContent = `▶ ${t.name}`;
+    el.onclick = (e) => { e.stopPropagation(); tune(t); };
+    ph.querySelector('.ext-actions').appendChild(el);
+  }
   updateLive();
+}
+
+// Gratis zenders die op een betaalzender lijken (zie `tips` in top30.js) en hier nu spelen.
+function freeTips(c, max) {
+  const all = Object.entries(state.lineups).filter(([l]) => l !== 'top').flatMap(([, v]) => v || []);
+  const same = (a, b) => a === b || a.replace(/ (us|uk|au)$/, '') === b;
+  return (c.tips || [])
+    .map((n) => all.find((z) => same(z.name.toLowerCase(), n.toLowerCase()) && z.urls?.length && !z.external && !needsVpn(z) && !storing.isDown(z)))
+    .filter(Boolean).slice(0, max);
 }
 
 // Gids: direct naar de stream, eventueel vanaf het begin van het programma.

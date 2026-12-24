@@ -40,6 +40,9 @@ const withUrl = (app, url) => Object.create(app, { url: { value: url, enumerable
 // RTL-zenders en themazenders hebben geen gratis legale livestream.
 const ROUTES = { npo: ['npo'], talpa: ['kijk', 'nlziet'], rtl: [], pakket: [] };
 
+// tips: gratis zenders in Tony TV die erop lijken (de eerste die het doen, worden getoond).
+const DISCO = ['Mythbusters', 'Curiosity Now', 'Wonder', 'InWonder', 'Cosmic Frontiers'];
+
 // aliases: namen waaronder de zender in een M3U-playlist kan staan.
 export const NL_TOP30 = [
   { name: 'NPO 1', app: 'npo', live: 'npo1', aliases: ['NPO1', 'Nederland 1'] },
@@ -59,8 +62,8 @@ export const NL_TOP30 = [
   { name: 'Comedy Central', app: 'pakket', aliases: ['Comedy Central NL'] },
   { name: 'Paramount Network', app: 'pakket', aliases: ['Paramount Network NL', 'Spike'] },
   { name: 'TLC', app: 'pakket', aliases: ['TLC NL'] },
-  { name: 'Discovery Channel', app: 'pakket', aliases: ['Discovery', 'Discovery NL'] },
-  { name: 'National Geographic', app: 'pakket', aliases: ['National Geographic Channel', 'Nat Geo', 'NatGeo'] },
+  { name: 'Discovery Channel', app: 'pakket', aliases: ['Discovery', 'Discovery NL'], tips: DISCO },
+  { name: 'National Geographic', app: 'pakket', aliases: ['National Geographic Channel', 'Nat Geo', 'NatGeo'], tips: ['Love Nature', 'BBC Earth', 'INWILD', 'WaterBear', 'Real Wild', 'WildEarth'] },
   { name: '24Kitchen', app: 'pakket', aliases: ['24 Kitchen'] },
   { name: 'Nickelodeon', app: 'pakket', aliases: ['Nickelodeon NL', 'Nick'] },
   { name: 'Disney Channel', app: 'pakket', aliases: ['Disney Channel NL'] },
@@ -72,6 +75,13 @@ export const NL_TOP30 = [
   { name: 'Ziggo Sport', app: 'pakket', aliases: ['Ziggo Sport 1', 'Ziggo Sport Select'] },
   { name: 'Eurosport 1', app: 'pakket', aliases: ['Eurosport', 'Eurosport 1 NL'] },
   { name: 'AT5', app: 'pakket', aliases: [], freeId: 'AT5' },
+  // Geen vrije stream van de omroep: alleen zichtbaar als de zender in je eigen playlist staat.
+  { name: 'BBC One', app: 'pakket', aliases: ['BBC 1', 'BBC1', 'BBC One London'], ownOnly: true },
+  { name: 'BBC Two', app: 'pakket', aliases: ['BBC 2', 'BBC2'], ownOnly: true },
+  { name: 'Cartoon Network', app: 'pakket', aliases: ['Cartoon Network NL', 'CN'], ownOnly: true },
+  { name: 'Discovery Science', app: 'pakket', aliases: ['Discovery Science NL', 'Science Channel'], ownOnly: true },
+  // ZDF: de eigen livestream van de omroep, alleen in Duitsland te zien.
+  { name: 'ZDF', app: 'pakket', aliases: ['ZDF DE'], freeId: 'ZDF', freeList: 'de' },
 ];
 
 const norm = (s) => s.toLowerCase()
@@ -83,9 +93,9 @@ export const topKey = (name) => 'top:' + norm(name);
 
 /**
  * Bouwt de Top 30-lijst. `own` is je eigen playlist, `regional` de gratis
- * NL-lijst (voor AT5).
+ * NL-lijst (voor AT5), `german` de Duitse lijst (voor ZDF).
  */
-export function buildTop30(own = [], regional = []) {
+export function buildTop30(own = [], regional = [], german = []) {
   const ownByName = new Map();
   for (const c of own) {
     const k = norm(c.name);
@@ -94,15 +104,15 @@ export function buildTop30(own = [], regional = []) {
   return NL_TOP30.map((t, i) => {
     const base = {
       key: topKey(t.name), id: '', name: t.name, quality: '', part247: true,
-      logo: '', number: i + 1, country: 'top',
+      logo: '', number: i + 1, country: 'top', aliases: t.aliases, ...(t.tips ? { tips: t.tips } : {}),
     };
     for (const n of [t.name, ...t.aliases]) {
       const hit = ownByName.get(norm(n));
       if (hit) return { ...base, logo: hit.logo, urls: hit.urls, via: 'own' };
     }
     if (t.freeId) {
-      const free = regional.find((c) => c.id.split('.')[0] === t.freeId);
-      if (free) return { ...base, logo: free.logo, urls: free.urls, via: 'free' };
+      const free = (t.freeList === 'de' ? german : regional).find((c) => c.id.split('.')[0] === t.freeId);
+      if (free) return { ...base, logo: free.logo, urls: free.urls, via: 'free', ...(free.geo ? { geo: free.geo } : {}) };
     }
     // NPO: direct naar de live-pagina van deze zender (npo.nl/start/live/<zender>),
     // zodat je alleen nog op afspelen hoeft te tikken.
@@ -112,6 +122,7 @@ export function buildTop30(own = [], regional = []) {
       if (r === 'nlziet' && t.slug) return withUrl(APPS.nlziet, `https://www.nlziet.nl/nl/zender/${t.slug}/`);
       return APPS[r];
     });
-    return { ...base, urls: [], external: apps, aliases: t.aliases };
-  });
+    if (t.ownOnly) return null;
+    return { ...base, urls: [], external: apps };
+  }).filter(Boolean).map((c, i) => ({ ...c, number: i + 1 }));
 }

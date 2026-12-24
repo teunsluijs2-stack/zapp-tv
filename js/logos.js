@@ -96,8 +96,12 @@ export default {
  "beINSPORTSXTRA.us@SD": "logos/bein-sports-xtra-us.webp",
  "top:24kitchen": "logos/24-kitchen-nl.webp",
  "top:at5": "logos/at5-nl.webp",
+ "top:bbcone": "logos/bbc-one-uk.webp",
+ "top:bbctwo": "logos/bbc-two-uk.webp",
+ "top:cartoonnetwork": "logos/cartoon-network-nl.webp",
  "top:comedycentral": "logos/comedy-central-nl.webp",
  "top:discoverychannel": "logos/discovery-channel-nl.webp",
+ "top:discoveryscience": "logos/discovery-science-nl.webp",
  "top:disneychannel": "logos/disney-channel-nl.webp",
  "top:espn1": "logos/espn-nl.webp",
  "top:eurosport1": "logos/eurosport-1-nl.webp",
@@ -123,5 +127,6 @@ export default {
  "top:tlc": "logos/tlc-nl.webp",
  "top:veronica": "logos/veronica-nl.webp",
  "top:viaplaytv": "logos/viaplay-tv-hz-nl.webp",
+ "top:zdf": "logos/zdf-de.webp",
  "top:ziggosport": "logos/ziggo-sport-nl.webp"
 };

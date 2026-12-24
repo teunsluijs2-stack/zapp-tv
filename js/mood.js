@@ -21,7 +21,7 @@ export const MOODS = (L) => {
   { id: 'love', icon: '💕', label: L('Liefde', 'Love'), lists: ['m_romance', 'series'], words: /love|romance|romantic|wedding|heart|kiss|christmas|bride/i },
   { id: 'music', icon: '🎵', label: L('Muziek', 'Music'), lists: ['mu_live', 'mu_pop', 'mu_dance', 'mu_retro', 'mu_urban', 'mu_rock'], words: /live|concert|festival|hits|session/i },
   { id: 'kids', icon: '🧸', label: 'Kids', lists: ['k_small', 'k_toons', 'k_anime', 'kids'], words: null },
-  { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sp_foot', 'sport', 'sp_odd', 'sp_action'], words: /\blive\b|vs\.?|match|final|highlights|game/i },
+  { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sp_foot', 'sp_hockey', 'sport', 'sp_odd', 'sp_action'], words: /\blive\b|vs\.?|match|final|highlights|game/i },
   ];
   const s = season();
   if (SEASONAL[s]) list.unshift(SEASONAL[s](L));

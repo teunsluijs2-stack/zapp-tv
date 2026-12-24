@@ -15,7 +15,7 @@ export const PLAYLIST_URL = (file) => (file.startsWith('https://') ? file
   : `https://raw.githubusercontent.com/iptv-org/iptv/master/streams/${file}.m3u`);
 const MOVIE_WORDS = /movie|film|cinema|kino|western|horror|thriller|cine\b|ciné/i;
 const CAT = (c) => CATEGORY(c);
-const FAST_FILE = /^([a-z]{2}_(samsung|xumo|roku|plex|tubi|vizio|rakuten|stingray|stirr)|radio|official)$/;
+const FAST_FILE = /^([a-z]{2}_(samsung|xumo|roku|plex|tubi|vizio|rakuten|stingray|stirr|firetv|sofast)|radio|official)$/;
 const NATURE = /nature|wildlife|inwild|real wild|terra mater|\bearth\b|animal|planet|ocean|\bpets?\b|outdoor|safari|bird|\bfish|\bzoos?\b|marine|reef|forest/i;
 const ODD = /paranormal|ghost|myster|ufo|alien|weird|strange|odd|bounty|pawn|tiny house|awesome|fail|retro|arcade|game ?show|bob ross|chess|poker|magic|unsolved|monster|truck|auction|storage|whisperer|mst3k|mystery science|doctor who|bigfoot|conspir|crime|jail|survivor|wipeout|wheel|jeopardy|price is|antique|hoarder|ripley|unexplained|cryptid|haunt|science fiction|sci-fi|cult|b-movie|anime|cartoon|kung ?fu|wrestling|strongman|lumberjack|rodeo|bull|dog show|cat video|pet collective/i;
 const VARIANT = /(\s+(au|br|de|es|fr|it|uk|us|usa|ca|en|italy|poland|polska|france|germany|deutschland|spain|españa|brasil|brazil|international|intl|australia|canada|latino|latam|mexico|alto adige|sudtirol|south tyrol|moldova|turkiye|east|west|asia|europe|emea|live event|sd|hd|pol))+$/i;
@@ -35,7 +35,7 @@ const MOVIE_FAST = ['us_samsung', 'us_vizio', 'us_tubi', 'us_roku', 'us_xumo', '
 // Bouwstenen voor de lijsten hieronder. `all` = bronnen waarvan elke zender meetelt.
 function theme(code, cats, match, excl, { all = [], geo = false, max = 40, not = null } = {}) {
   return { code, max, open: true, theme: true, excl, geo, not,
-    files: [...all, ...[...cats, ...FAST].filter((f) => !all.includes(f)).map((file) => ({ file, match }))] };
+    files: [...all, ...[...cats, ...FAST].filter((f) => !all.includes(f)).map((file) => (file.file ? file : { file, match }))] };
 }
 const movie = (code, genre, genreOnly = false) => ({ code, max: 40, open: true, theme: true, excl: 'movies',
   files: [{ file: CAT('movies'), match: genre }, ...MOVIE_FAST.map((file) => ({ file, match: [genreOnly ? MOVIE_LIKE : MOVIE_WORDS, genre] }))] });
@@ -57,6 +57,15 @@ const XMAS_RETITLE = [[/greatchristmas/i, 'GREAT! christmas'], [/holidaymoviefav
 // hier zelf op. Werkt een stream niet, dan haalt de streamcontrole hem weg.
 const LIVE = /space live|wildearth|peer tv south tyrol|\bnasa\b/i;
 const OFFICIAL_M3U = '#EXTM3U\n#EXTINF:-1 tvg-id="NASATV.us@Public",NASA TV\nhttps://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8';
+// Officiële gratis zenders die niet (of zonder landlabel) in de gebruikte lijsten staan.
+// Superyacht TV zendt 24/7 gratis uit vanuit Monaco. Discovery is in Italië sinds oktober 2025
+// een gratis zender; Warner Bros. Discovery geeft de livestream alleen in Italië vrij.
+const OFFICIAL_SAIL = '#EXTINF:-1 tvg-id="SuperyachtTV.mc@SD",Superyacht TV\nhttps://sy.wns.live/hls/stream.m3u8';
+const OFFICIAL_DISC = '#EXTINF:-1 tvg-id="DiscoveryChannel.it@SD",Discovery Channel Italy [Geo-blocked]\nhttps://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/DISCOVERYCHANNEL/CMAF/index.m3u8';
+// IJshockey (FloHockey 24/7 en het gratis kanaal van de NHL) en zeilen.
+const HOCKEY = /hockey|\bnhl\b/i;
+const SAIL = /sailing|sailgp|nautical channel|yacht|boating/i;
+const BBC = /\bbbc\b|doctor who classic|antiques roadshow uk/i;
 // Slow TV: beelden zonder haast (haardvuur, natuur zonder commentaar, vliegen en rijden door mooie landschappen).
 const SLOW = /fireplace|cozy vibes|nature moments|naturescape|zenlife|dronetv|fun roads|aquarium|slow ?tv|scenic|yule ?log|train ride|cab ?ride|ocean vibes|window seat/i;
 const NEWS_OK = /^(?!.*(trailers|miracle channel|radijas|gurbaani))/i;
@@ -86,6 +95,8 @@ export const COUNTRIES = [
   // `excl` delen geen zenders: de eerste lijst (in deze volgorde) die past, krijgt hem.
   // Adult Swim: de officiële streams van Warner Bros. Discovery (alleen te zien in de VS).
   theme('adultswim', ['us', CAT('animation'), CAT('comedy')], /adult ?swim/i, 'themes', { geo: 'all' }),
+  // BBC: alle officiële gratis kanalen van BBC Studios. Zonder `excl`: ze blijven ook in hun thema staan.
+  theme('bbc', [], BBC, undefined, { max: 20 }),
   // Live (Docu) en Slow TV (Ontdek, code 'chill') vóór de andere thema's, zodat zij deze zenders krijgen.
   theme('live', ['official', CAT('relax'), CAT('travel'), CAT('outdoor')], LIVE, 'themes', { max: 12 }),
   theme('chill', [CAT('relax'), CAT('travel'), 'us', 'ca_stingray'], SLOW, 'themes', { max: 20 }),
@@ -95,7 +106,10 @@ export const COUNTRIES = [
   theme('k_small', KIDS_FILES, /baby|toddler|preschool|junior|jr\b|teletubb|cocomelon|blippi|super simple|little (baby|kids|ones)|baby shark|moonbug|pinkfong|looloo|ryan|ms\.? rachel|sesame|barney|caillou|bluey|peppa|paw patrol|pocoyo|rainbow ruby|duck ?tv|zoo ?moo|nursery|rhyme|einstein|all babies|kidoodle|tiny ?pop|sensical|mattel|strawberry|happy ?kids/i, 'kids'),
   theme('k_toons', KIDS_FILES, /cartoon|toon|anim(?!e|al)|lego|ninjago|pok[eé]mon|sonic|transformers|power rangers|turtles|garfield|smurf|spongebob|scooby|looney|tom and jerry|mr\.? bean anim|kartoon|botflix|pbs kids|barbie|rabbids|slugterra|dennis|hot wheels|kids|kidz/i, 'kids', { not: /lassie|ninja kidz|ssundee|mr ?beast|mark rober|ben azelart|pocket\.?watch|brat tv|dhar mann|video game heroes/i }),
   theme('games', [CAT('entertainment'), CAT('classic')], /game ?show|quiz|jeopardy|wheel of|price is|family feud|deal or no|millionaire|buzzr|name game|poker|chess|bingo|let'?s make a deal|match game|press your luck/i, 'themes'),
-  theme('sport', SPORT_FILES, /^(?!.*shooting)(?=.*(sport|red bull|strongman|fifa|golazo|soccer|football|futbol|calcio|pickleball|surf|skate|fight|boxing|wrestl|\bwwe\b|\btna\b|\bufc\b|\bpfl\b|extreme|golf|tennis|racing|nfl|nba|mlb|nhl|pga|olymp|athlet|\bski|bike|climb|marathon|stadium|ocho|poker|billiard|bowling|darts|rugby|cricket|motogp|nascar|nhra|x games|rally|fite\b|grappl|overtime|team usa))/i, 'themes', { max: 50 }),
+  theme('sport', [...SPORT_FILES, { file: 'us_sofast', match: SAIL }], /^(?!.*shooting)(?=.*(sport|hockey|nautical channel|red bull|strongman|fifa|golazo|soccer|football|futbol|calcio|pickleball|surf|skate|fight|boxing|wrestl|\bwwe\b|\btna\b|\bufc\b|\bpfl\b|extreme|golf|tennis|racing|nfl|nba|mlb|nhl|pga|olymp|athlet|\bski|bike|climb|marathon|stadium|ocho|poker|billiard|bowling|darts|rugby|cricket|motogp|nascar|nhra|x games|rally|fite\b|grappl|overtime|team usa))/i, 'themes', { max: 56 }),
+  // IJshockey en zeilen eerst: kleine lijsten die anders in Actie & motor zouden opgaan.
+  theme('sp_hockey', [...SPORT_FILES, 'us_firetv'], HOCKEY, 'sport', { max: 12 }),
+  theme('sp_sail', ['us_sofast', 'official', ...SPORT_FILES], SAIL, 'sport', { max: 12 }),
   // Sport per soort (Alles = 'sport'). Officiële clubzenders: Real Madrid TV, Inter TV, Porto Canal, Top Barça.
   theme('sp_foot', [...SPORT_FILES, 'it', 'pt', 'es'], /golazo|fifa|soccer|(?<!american )football(?! ?(league|nfl))|futbol|fútbol|calcio|real madrid|inter tv \(italy|porto canal|top bar[cç]a|tudn|bein|laliga|la liga|uefa|solocalcio|soccer anthems/i, 'sport', { geo: 'priority' }),
   theme('sp_fight', SPORT_FILES, /wrestl|\bwwe\b|\btna\b|fight|combat|\bmma\b|\bufc\b|boxing|kickbox|\bpfl\b|glory|bellator|top rank|grappl|fite\b|swerve/i, 'sport'),
@@ -109,7 +123,7 @@ export const COUNTRIES = [
   theme('blue', [CAT('outdoor'), CAT('documentary'), CAT('relax')], /^(?!.*tank)(?=.*(bbc earth|planet|\bearth\b|\bocean|\bsea\b|marine|reef|shark|whale|dolphin|underwater|deep|aquarium|waterbear|earth ?touch|terra mater))/i, 'themes'),
   theme('nature', [CAT('outdoor'), CAT('documentary')], NATURE, 'themes'),
   theme('history', [CAT('documentary'), CAT('culture'), CAT('classic'), CAT('education')], /histor|ancient|war\b|wwii|military|archive|heritage|biograph|antique|roadshow|medieval|egypt|civiliz|museum/i, 'themes', { not: /torque|ax men|deal zone|alone by|ice road/i }),
-  theme('space', [CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosm(o|ic)|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes', { not: /mystery science|motores/i }),
+  theme('space', [{ file: 'official', match: /^discovery channel italy/i }, { file: 'sa', match: /^asharq discovery/i }, CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosm(o|ic)|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes', { not: /mystery science|motores/i, geo: 'priority' }),
   theme('home', [CAT('lifestyle')], /\bhome|house|garden|diy|renovat|design|decor|fixer|property|real estate|craft|fashion|beauty|style|wellness|yoga|fitness|makeover/i, 'themes', { not: /little house|housewives|funniest|home videos/i }),
   theme('reality', [CAT('entertainment'), CAT('lifestyle'), CAT('series')], /reality|housewives|survivor|bachelor|love island|big brother|pawn|storage|hoarder|tiny house|dance moms|project runway|whisperer|vanderpump|kardashian|ice road|ax men|deadliest|gold rush|wicked tuna|duck dynasty|jersey shore|bad girls|real\b|four in a bed|come dine|undercover boss|wife swap|deal zone|alone by history/i, 'themes', { not: /real america'?s voice/i }),
   theme('comedy', [CAT('comedy')], /comed|laugh|funny|gags|stand.?up|sitcom|prank|snl|dry ?bar|riff|chat show|mr bean|afv|funniest/i, 'themes', { all: [CAT('comedy')] }),
@@ -170,7 +184,7 @@ export const playlistFiles = (country) => (country.files || [country.code]).map(
 /** Haalt en combineert alle playlists van een lijst. `getText(url)` levert tekst. */
 export async function fetchEntries(country, getText) {
   const parts = await Promise.allSettled(playlistFiles(country).map(async ({ file, match, id, url, retitle }) => {
-    const entries = parseM3U(file === 'radio' ? RADIO_M3U : file === 'official' ? OFFICIAL_M3U : await getText(PLAYLIST_URL(file)));
+    const entries = parseM3U(file === 'radio' ? RADIO_M3U : file === 'official' ? [OFFICIAL_M3U, OFFICIAL_SAIL, OFFICIAL_DISC].join('\n') : await getText(PLAYLIST_URL(file)));
     const tests = [].concat(match || []);
     // Playlists van een FAST-platform (Samsung TV Plus, Xumo, Roku, Plex, Tubi, Vizio, Rakuten)
     // bevatten alleen de officiële zenders van dat platform, ook als ze via een algemeen CDN lopen.
@@ -249,7 +263,10 @@ export const PRIORITY = {
     'AdultSwimDreamCorpLLC', 'AdultSwimOffTheAir', 'AdultSwimInfomercials', 'AdultSwimLastStreamOnTheLeft', 'AdultSwimBlackJesus',
     'AdultSwimYourPrettyFaceIsGoingToHell'],
   nature: ['WaterBear', 'BBCEarth', 'PBSNature', 'LoveNature', 'SamsungWildlife', 'WildEarth', 'NatureTime', 'EarthTouch'],
-  space: ['NASA', 'NASATV', 'NASAPlus', 'CuriosityNow', 'PBSScience', 'Mythbusters'],
+  space: ['NASA', 'NASATV', 'NASAPlus', 'CuriosityNow', 'PBSScience', 'Mythbusters', 'AsharqDiscovery', 'DiscoveryChannel.it@SD'],
+  bbc: ['BBCNews.uk@NorthAmerica', 'BBCEarth', 'BBCDrama', 'TopGear', 'DoctorWhoClassic', 'BBCFood', 'BBCHomeGarden', 'AntiquesRoadshowUK'],
+  sp_hockey: ['FloHockey', 'NHLNetwork'],
+  sp_sail: ['NauticalChannel', 'YachtingTV', 'SuperyachtTV'],
   live: ['NASATV', 'SpaceLivepoweredbysen', 'WildEarth', 'PeerTVSouthTyrol'],
   chill: ['StingrayNaturescape', 'DroneTV', 'FunRoads', 'ZenLIFEbyStingray'],
   free: [
@@ -310,7 +327,7 @@ const BLOCKED_HOSTS = [
   /duckdns\.org$/, /bozztv\.com$/, /mjunoon\.tv$/, /tamashaweb\.com$/, /ottlive\.co\.in$/,
   /legitpro\.co\.in$/, /livelegitpro\.in$/, /tangotv\.in$/, /free\.hr$/, /bitred\.cl$/,
   /^raw\.githubusercontent\.com$/, /^github\.com$/, /rumble\.com$/, /playontv\.in$/,
-  /hopslan\.com$/, /anixa\.tv$/, /muzkurd\.com$/, /tinyurl\.com$/, /ddns\.net$/, /dpdns\.org$/, /goprimetime\.info$/,
+  /hopslan\.com$/, /thatsoretro\.com$/, /klowdtv\.com$/, /anixa\.tv$/, /muzkurd\.com$/, /tinyurl\.com$/, /ddns\.net$/, /dpdns\.org$/, /goprimetime\.info$/,
 ];
 
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
@@ -352,7 +369,7 @@ export function parseM3U(text) {
   return out;
 }
 
-const NAME_FIXES = { 'NH Niews': 'NH Nieuws', 'L1mburg TV': 'L1 Limburg' };
+const NAME_FIXES = { 'NH Niews': 'NH Nieuws', 'L1mburg TV': 'L1 Limburg', 'NHL Network': 'NHL', 'Asharq Discovery': 'Asharq Discovery (AR)' };
 
 function cleanName(title) {
   const tags = [];

@@ -62,7 +62,8 @@ export function bestChannel(q, channels) {
     const name = norm(c.name);
     const nameT = name.replace(/ /g, '');
     let s = 0;
-    if (name === want || nameT === tight) s = 100;
+    // Ook de andere schrijfwijzen: "BBC 2" is BBC Two.
+    if (name === want || nameT === tight || c.aliases?.some((a) => norm(a).replace(/ /g, '') === tight)) s = 100;
     else if (tight.length >= 3 && nameT.startsWith(tight)) s = 85 - Math.min(20, nameT.length - tight.length);
     else if (tight.length >= 3 && nameT.includes(tight)) s = 72 - Math.min(20, nameT.length - tight.length);
     else if (nameT.length >= 3 && tight.includes(nameT)) s = 60 + Math.min(20, nameT.length);

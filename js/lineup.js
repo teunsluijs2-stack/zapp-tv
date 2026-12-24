@@ -62,6 +62,16 @@ const OFFICIAL_M3U = '#EXTM3U\n#EXTINF:-1 tvg-id="NASATV.us@Public",NASA TV\nhtt
 // een gratis zender; Warner Bros. Discovery geeft de livestream alleen in Italië vrij.
 const OFFICIAL_SAIL = '#EXTINF:-1 tvg-id="SuperyachtTV.mc@SD",Superyacht TV\nhttps://sy.wns.live/hls/stream.m3u8';
 const OFFICIAL_DISC = '#EXTINF:-1 tvg-id="DiscoveryChannel.it@SD",Discovery Channel Italy [Geo-blocked]\nhttps://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/DISCOVERYCHANNEL/CMAF/index.m3u8';
+// National Geographic Abu Dhabi: vrij te ontvangen zender van Abu Dhabi Media (eigen CDN, Arabisch).
+const OFFICIAL_NATGEO = '#EXTINF:-1 tvg-id="NationalGeographicAbuDhabi.ae@SD",National Geographic Abu Dhabi\nhttps://admdn2.cdn.mangomolo.com/nagtv/smil:nagtv.stream.smil/playlist.m3u8';
+// Cartoonito en Boing: gratis zusterzenders van Cartoon Network, via Mediaset (Italië en Spanje).
+const OFFICIAL_TOONS = `#EXTINF:-1 tvg-id="Cartoonito.it@SD",Cartoonito Italy [Geo-blocked]
+https://live02-seg.msf.cdn.mediaset.net/live/ch-la/la-clr.isml/index.m3u8
+#EXTINF:-1 tvg-id="Boing.it@SD",Boing Italy [Geo-blocked]
+https://live02-seg.msf.cdn.mediaset.net/live/ch-kb/kb-clr.isml/index.m3u8
+#EXTINF:-1 tvg-id="Boing.es@SD",Boing TV Spain
+https://mdslivehls-i.akamaihd.net/hls/live/571647/boing/bitrate_1.m3u8`;
+const TOONS = { file: 'official', match: /^(cartoonito|boing)\b/i };
 // IJshockey (FloHockey 24/7 en het gratis kanaal van de NHL) en zeilen.
 const HOCKEY = /hockey|\bnhl\b/i;
 const SAIL = /sailing|sailgp|nautical channel|yacht|boating/i;
@@ -100,11 +110,11 @@ export const COUNTRIES = [
   // Live (Docu) en Slow TV (Ontdek, code 'chill') vóór de andere thema's, zodat zij deze zenders krijgen.
   theme('live', ['official', CAT('relax'), CAT('travel'), CAT('outdoor')], LIVE, 'themes', { max: 12 }),
   theme('chill', [CAT('relax'), CAT('travel'), 'us', 'ca_stingray'], SLOW, 'themes', { max: 20 }),
-  theme('kids', KIDS_FILES, /kids|kidz|cartoon|anim(?!e|al)|toon|junior|jr\b|baby|lego|pok[eé]mon|moonbug|ryan|sesame|teletubb|paw patrol|peppa|happy ?kids|ninjago|barney|zoo ?moo|duck ?tv|bluey|blippi|super simple|pocoyo|smurf|sonic|barbie|rabbids|slugterra|rainbow ruby|strawberry|dennis and gnasher|kidoodle|sensical|mattel|looloo|einstein|all babies|mr\.? bean anim|hot wheels|kartoon|botflix|pbs kids|tiny ?pop|ssundee|mark rober|mrbeast|ben azelart|pocket\.?watch|brat tv|dhar mann|video game heroes|kids ?tv/i, 'themes', { max: 60 }),
+  theme('kids', [...KIDS_FILES, TOONS], /kids|kidz|cartoon|anim(?!e|al)|toon|junior|jr\b|baby|lego|pok[eé]mon|moonbug|ryan|sesame|teletubb|paw patrol|peppa|happy ?kids|ninjago|barney|zoo ?moo|duck ?tv|bluey|blippi|super simple|pocoyo|smurf|sonic|barbie|rabbids|slugterra|rainbow ruby|strawberry|dennis and gnasher|kidoodle|sensical|mattel|looloo|einstein|all babies|mr\.? bean anim|hot wheels|kartoon|botflix|pbs kids|tiny ?pop|ssundee|mark rober|mrbeast|ben azelart|pocket\.?watch|brat tv|dhar mann|video game heroes|kids ?tv/i, 'themes', { max: 60, geo: 'priority' }),
   // Kids per leeftijd en smaak (Alles = 'kids'). Anime eerst, dan peuters, dan de rest.
   theme('k_anime', [CAT('animation'), CAT('kids'), CAT('entertainment'), CAT('classic')], /anime|manga|crunchy|retro ?crush|yu-?gi|naruto|dragon ?ball|one piece|hunter x|jojo|sailor moon|gundam|japanim|hidive|tokusatsu|kaiju|midnight pulp|ultraman|mr\.? bean anime/i, 'kids', { not: /midnight pulp/i }),
   theme('k_small', KIDS_FILES, /baby|toddler|preschool|junior|jr\b|teletubb|cocomelon|blippi|super simple|little (baby|kids|ones)|baby shark|moonbug|pinkfong|looloo|ryan|ms\.? rachel|sesame|barney|caillou|bluey|peppa|paw patrol|pocoyo|rainbow ruby|duck ?tv|zoo ?moo|nursery|rhyme|einstein|all babies|kidoodle|tiny ?pop|sensical|mattel|strawberry|happy ?kids/i, 'kids'),
-  theme('k_toons', KIDS_FILES, /cartoon|toon|anim(?!e|al)|lego|ninjago|pok[eé]mon|sonic|transformers|power rangers|turtles|garfield|smurf|spongebob|scooby|looney|tom and jerry|mr\.? bean anim|kartoon|botflix|pbs kids|barbie|rabbids|slugterra|dennis|hot wheels|kids|kidz/i, 'kids', { not: /lassie|ninja kidz|ssundee|mr ?beast|mark rober|ben azelart|pocket\.?watch|brat tv|dhar mann|video game heroes/i }),
+  theme('k_toons', [...KIDS_FILES, TOONS], /cartoon|toon|anim(?!e|al)|lego|ninjago|pok[eé]mon|sonic|transformers|power rangers|turtles|garfield|smurf|spongebob|scooby|looney|tom and jerry|mr\.? bean anim|kartoon|botflix|pbs kids|barbie|rabbids|slugterra|dennis|hot wheels|kids|kidz/i, 'kids', { not: /lassie|ninja kidz|ssundee|mr ?beast|mark rober|ben azelart|pocket\.?watch|brat tv|dhar mann|video game heroes/i, geo: 'priority' }),
   theme('games', [CAT('entertainment'), CAT('classic')], /game ?show|quiz|jeopardy|wheel of|price is|family feud|deal or no|millionaire|buzzr|name game|poker|chess|bingo|let'?s make a deal|match game|press your luck/i, 'themes'),
   theme('sport', [...SPORT_FILES, { file: 'us_sofast', match: SAIL }], /^(?!.*shooting)(?=.*(sport|hockey|nautical channel|red bull|strongman|fifa|golazo|soccer|football|futbol|calcio|pickleball|surf|skate|fight|boxing|wrestl|\bwwe\b|\btna\b|\bufc\b|\bpfl\b|extreme|golf|tennis|racing|nfl|nba|mlb|nhl|pga|olymp|athlet|\bski|bike|climb|marathon|stadium|ocho|poker|billiard|bowling|darts|rugby|cricket|motogp|nascar|nhra|x games|rally|fite\b|grappl|overtime|team usa))/i, 'themes', { max: 56 }),
   // IJshockey en zeilen eerst: kleine lijsten die anders in Actie & motor zouden opgaan.
@@ -121,7 +131,7 @@ export const COUNTRIES = [
   theme('travel', [CAT('travel')], /travel|journey|explor|adventure earth|voyage|getaway|destination|wanderlust|drone|globe|places|world ?trip|cruise/i, 'themes'),
   // Blue Planet: oceanen en onze planeet, met BBC Earth (Blue Planet, Planet Earth) voorop.
   theme('blue', [CAT('outdoor'), CAT('documentary'), CAT('relax')], /^(?!.*tank)(?=.*(bbc earth|planet|\bearth\b|\bocean|\bsea\b|marine|reef|shark|whale|dolphin|underwater|deep|aquarium|waterbear|earth ?touch|terra mater))/i, 'themes'),
-  theme('nature', [CAT('outdoor'), CAT('documentary')], NATURE, 'themes'),
+  theme('nature', [{ file: 'official', match: /^national geographic/i }, CAT('outdoor'), CAT('documentary')], NATURE, 'themes'),
   theme('history', [CAT('documentary'), CAT('culture'), CAT('classic'), CAT('education')], /histor|ancient|war\b|wwii|military|archive|heritage|biograph|antique|roadshow|medieval|egypt|civiliz|museum/i, 'themes', { not: /torque|ax men|deal zone|alone by|ice road/i }),
   theme('space', [{ file: 'official', match: /^discovery channel italy/i }, { file: 'sa', match: /^asharq discovery/i }, CAT('science'), CAT('documentary'), CAT('education'), 'us'], /\bspace\b|nasa|cosm(o|ic)|astro|scien(?!tology)|curiosity|wonder|engineer|mythbust|futur|planetarium|physics|smithsonian|nova\b/i, 'themes', { not: /mystery science|motores/i, geo: 'priority' }),
   theme('home', [CAT('lifestyle')], /\bhome|house|garden|diy|renovat|design|decor|fixer|property|real estate|craft|fashion|beauty|style|wellness|yoga|fitness|makeover/i, 'themes', { not: /little house|housewives|funniest|home videos/i }),
@@ -184,7 +194,7 @@ export const playlistFiles = (country) => (country.files || [country.code]).map(
 /** Haalt en combineert alle playlists van een lijst. `getText(url)` levert tekst. */
 export async function fetchEntries(country, getText) {
   const parts = await Promise.allSettled(playlistFiles(country).map(async ({ file, match, id, url, retitle }) => {
-    const entries = parseM3U(file === 'radio' ? RADIO_M3U : file === 'official' ? [OFFICIAL_M3U, OFFICIAL_SAIL, OFFICIAL_DISC].join('\n') : await getText(PLAYLIST_URL(file)));
+    const entries = parseM3U(file === 'radio' ? RADIO_M3U : file === 'official' ? [OFFICIAL_M3U, OFFICIAL_SAIL, OFFICIAL_DISC, OFFICIAL_NATGEO, OFFICIAL_TOONS].join('\n') : await getText(PLAYLIST_URL(file)));
     const tests = [].concat(match || []);
     // Playlists van een FAST-platform (Samsung TV Plus, Xumo, Roku, Plex, Tubi, Vizio, Rakuten)
     // bevatten alleen de officiële zenders van dat platform, ook als ze via een algemeen CDN lopen.
@@ -262,7 +272,9 @@ export const PRIORITY = {
     'AdultSwimMetalocalypse', 'AdultSwimTheVentureBros', 'AdultSwimPrimal', 'AdultSwimTheEricAndreShow', 'AdultSwimChannel5',
     'AdultSwimDreamCorpLLC', 'AdultSwimOffTheAir', 'AdultSwimInfomercials', 'AdultSwimLastStreamOnTheLeft', 'AdultSwimBlackJesus',
     'AdultSwimYourPrettyFaceIsGoingToHell'],
-  nature: ['WaterBear', 'BBCEarth', 'PBSNature', 'LoveNature', 'SamsungWildlife', 'WildEarth', 'NatureTime', 'EarthTouch'],
+  kids: ['Cartoonito.it@SD', 'Boing.it@SD'],
+  k_toons: ['Cartoonito.it@SD', 'Boing.it@SD'],
+  nature: ['NationalGeographicAbuDhabi', 'WaterBear', 'BBCEarth', 'PBSNature', 'LoveNature', 'SamsungWildlife', 'WildEarth', 'NatureTime', 'EarthTouch'],
   space: ['NASA', 'NASATV', 'NASAPlus', 'CuriosityNow', 'PBSScience', 'Mythbusters', 'AsharqDiscovery', 'DiscoveryChannel.it@SD'],
   bbc: ['BBCNews.uk@NorthAmerica', 'BBCEarth', 'BBCDrama', 'TopGear', 'DoctorWhoClassic', 'BBCFood', 'BBCHomeGarden', 'AntiquesRoadshowUK'],
   sp_hockey: ['FloHockey', 'NHLNetwork'],

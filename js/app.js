@@ -3,6 +3,8 @@ import snapshot from './snapshot.js';
 import LOGOS from './logos.js';
 import { Player, setupCast, tidyCaptions, previewTarget } from './player.js';
 import { buildTop30 } from './top30.js';
+import ytlive, { episodes } from './ytlive.js';
+import { ytChannels, openYt } from './yt.js';
 import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
 import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry, connectFor } from './vpn.js';
 import { createTour, zap as zapLogo } from './tour.js';
@@ -16,10 +18,10 @@ import { setupSamen } from './samen.js';
 import { setupRetro } from './retro.js';
 import { openTeletekst } from './teletekst.js';
 import { setupAfstand } from './afstand.js';
-import { setupStem, parseCommand, bestChannel } from './stem.js';
+import { setupStem, parseCommand, rankChannels } from './stem.js';
 import { setupKids, KIDS_LISTS } from './kids.js';
 import { setupSeason, seasonIcons, seasonQuips, seasonMood, season } from './seizoen.js';
-import { loadEpg, nowNext, programmes, hhmm, dayLabel } from './epg.js';
+import { loadEpg, nowNext, programmes, hhmm, dayLabel, noGuide } from './epg.js';
 import { L, locale, getLang, setLang, hasChosen, askLanguage, applyStatic, onLangChange } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -130,7 +132,14 @@ function tabs() {
 const groupOf = (code) => GROUPS().find((g) => g.lists.includes(code)) || GROUPS()[0];
 
 function rebuildTop() {
-  state.lineups.top = buildTop30(state.lineups.own || [], state.lineups.nl || [], state.lineups.de || []);
+  state.lineups.top = buildTop30(state.lineups.own || [], state.lineups.nl || [], state.lineups.de || [], ytlive, episodes);
+  noGuide.clear();
+  for (const c of state.lineups.top) if (c.yt?.live.length) noGuide.add(c.key);
+  // Officiële livestreams op YouTube achteraan in hun lijst.
+  for (const code of new Set(ytlive.flatMap((y) => y.lists))) {
+    const list = (state.lineups[code] || []).filter((c) => !c.yt);
+    state.lineups[code] = [...list, ...ytChannels(ytlive, code, list.length + 1, L)];
+  }
   // Na verversen zijn de zenderobjecten nieuw: houd de huidige zender gekoppeld.
   if (state.current) {
     const k = favKey(state.current);
@@ -216,7 +225,8 @@ function currentList() {
   if (state.view === 'fav') {
     return Object.values(state.lineups).flat().filter((c) => state.favorites.has(favKey(c)) && kidsAllowed(c));
   }
-  return state.lineups[state.country] || [];
+  const list = state.lineups[state.country] || [];
+  return kidsOn() ? list.filter(kidsAllowed) : list;
 }
 
 const favKey = (c) => `${c.country}:${c.key}`;
@@ -398,14 +408,14 @@ function renderList() {
       c.geo ? (vpnWhere() === c.geo ? `<span class="ok">${L('speelt via je VPN', 'plays via your VPN')}</span>`
         : `<span class="warn">🛡️ ${L('alleen in', 'only in')} ${inCountry(c.geo)}</span>`) : '',
       c.radio && state.view === 'fav' ? L('Radio', 'Radio') : '',
-      c.external ? (c.external.length ? c.external.map((a) => a.sub).join(' · ') : `<span class="warn">${L('geen gratis stream', 'no free stream')}</span>`) : '',
+      c.external ? (c.external.length ? c.external.filter((a) => !c.yt || ['YouTube', 'NPO Start'].includes(a.label)).map((a) => a.sub).join(' · ') : `<span class="warn">${L('geen gratis stream', 'no free stream')}</span>`) : '',
       c.via === 'own' ? L('Speelt hier via je eigen playlist', 'Plays here via your own playlist') : '',
       c.via === 'free' && !c.geo ? L('Speelt hier via de gratis stream', 'Plays here via the free stream') : '',
     ].filter(Boolean).join(' · ');
     li._ch = c;
     // In de gids: direct naar de stream (of naar de officiële pagina van een beveiligde zender).
     let go = '';
-    if (state.view === 'guide' && !c.external) {
+    if (state.view === 'guide' && (!c.external || c.yt)) {
       go = `<button class="icon-btn ch-play" aria-label="${L('Kijk nu', 'Watch now')}" title="${L('Kijk nu', 'Watch now')}"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>`;
     } else if (state.view === 'guide' && c.external?.length) {
       go = `<a class="icon-btn ch-play ext" target="_blank" rel="noopener" href="${encodeURI(c.external[0].url)}" aria-label="${c.external[0].button}" title="${c.external[0].button}"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>`;
@@ -552,7 +562,8 @@ function renderGuide(c) {
       row.appendChild(el);
     });
     li.appendChild(row);
-  } else if (!c.external) {
+  }
+  if (!c.external || c.yt) {
     const watch = document.createElement('button');
     watch.className = 'pill primary';
     watch.textContent = L(`Kijk ${c.name}`, `Watch ${c.name}`);
@@ -1043,7 +1054,12 @@ function tune(c) {
   state.current = c;
   tunedAt = Date.now();
   store.set('last', { country: c.country, key: c.key });
-  if (c.external) { showRadio(null); showVpnHint(null); showExternal(c); renderCast(); renderList(); return; }
+  ytOff();
+  if (c.external) {
+    showRadio(null); showVpnHint(null);
+    if (c.yt) showYt(c); else showExternal(c);
+    renderCast(); renderList(); return;
+  }
   $('placeholder').onclick = null;
   $('placeholder').hidden = true;
   $('osd').hidden = false;
@@ -1094,6 +1110,40 @@ let surprising = false;
 video.addEventListener('playing', () => { surprising = false; });
 
 // Beveiligde zender: niet afspeelbaar in Tony TV, wel via de officiële app.
+// Een officiële livestream op YouTube, in het beeld van Tony TV.
+let yt = null;
+function ytOff() { yt?.destroy(); yt = null; $('yt-bar').hidden = true; }
+function showYt(c, eps = !c.yt.live.length) {
+  ytOff();
+  player.stop();
+  if (castApi?.connected) toast(L(`${c.name} speelt via YouTube; cast vanuit de YouTube-app.`, `${c.name} plays via YouTube; cast from the YouTube app.`));
+  $('spinner').hidden = true;
+  $('osd').hidden = true;
+  $('placeholder').hidden = true;
+  $('placeholder').onclick = null;
+  const videos = eps ? c.yt.eps : c.yt.live;
+  const bar = $('yt-bar');
+  const say = (v) => { bar.querySelector('b').textContent = v.t || c.name; };
+  yt = openYt({
+    stage: $('stage'), videos, title: c.name, lang: getLang(), onVideo: say,
+    onFail: () => { ytOff(); if (state.current === c) { if (!eps && c.yt.eps.length) showYt(c, true); else showExternal(c); } },
+  });
+  // Balk onder het beeld: wat dit is, en de andere keuzes.
+  bar.innerHTML = '<div class="yt-what"><b></b><span></span></div><div class="yt-acts"></div>';
+  say(videos[0]);
+  bar.querySelector('span').textContent = eps
+    ? L(`Niet live: van ${c.yt.from}, via YouTube`, `Not live: from ${c.yt.from}, via YouTube`)
+    : L('Officiële livestream op YouTube', 'Official live stream on YouTube');
+  const add = (label, fn) => { const b = document.createElement('button'); b.className = 'pill'; b.textContent = label; b.onclick = fn; bar.querySelector('.yt-acts').appendChild(b); };
+  if (yt.many) add(L('Volgende', 'Next'), () => yt?.next());
+  if (!eps && c.yt.eps.length) add(L('Nederlands', 'Dutch episodes'), () => showYt(c, true));
+  if (eps && c.yt.live.length) add('Live', () => showYt(c, false));
+  const npo = c.external.find((a) => a.label === 'NPO Start');
+  if (npo) add(npo.button, () => window.open(npo.url, '_blank', 'noopener'));
+  bar.hidden = false;
+  updateLive();
+}
+
 function showExternal(c) {
   player.stop();
   if (castApi?.connected) toast(L(`${c.name} kan niet naar je tv; open de officiële app en cast vanuit daar.`, `${c.name} cannot go to your TV; open the official app and cast from there.`));
@@ -1115,7 +1165,9 @@ function showExternal(c) {
   const hasLiveFree = c.external.some((a) => a.label === 'NPO Start');
   const hasTrial = c.external.some((a) => a.label === 'NLZiet');
   const tips = freeTips(c, 3);
-  ph.querySelector('.ext-text').textContent = hasLiveFree
+  ph.querySelector('.ext-text').textContent = c.yt
+    ? L('Deze livestream speelt hier nu niet. Misschien wel op YouTube zelf.', 'This live stream does not play here right now. It may play on YouTube itself.')
+    : hasLiveFree
     ? L('Beveiligde stream: speelt in de gratis NPO Start-app. Van daaruit kun je naar je tv streamen.', 'Protected stream: plays in the free NPO Start app. From there you can stream to your TV.')
     : hasTrial
       ? L('Geen gratis livestream. Gratis terugkijken in KIJK, of live in NLZiet (proefperiode, daarna betaald).', 'No free live stream. Free catch-up on KIJK, or live on NLZiet (trial, paid afterwards).')
@@ -1132,7 +1184,7 @@ function showExternal(c) {
   for (const t of tips) {
     const el = document.createElement('button');
     el.className = 'pill';
-    el.textContent = `▶ ${t.name}`;
+    el.textContent = `▶ ${t.name.replace('National Geographic', 'Nat Geo')}`;
     el.onclick = (e) => { e.stopPropagation(); tune(t); };
     ph.querySelector('.ext-actions').appendChild(el);
   }
@@ -1576,57 +1628,114 @@ function act(c, extra = {}) {
   if (afstand?.remote) { afstand.cmd(c, extra); return; }
   remoteCmd({ c, ...extra });
 }
+// `alts`: wat de herkenning gehoord denkt te hebben, beste eerst. Geeft { ok } terug, of
+// { text, suggest } als het niet zeker is; dan kan de kijker kiezen.
 function voice(alts) {
-  const say = (alts || []).filter(Boolean);
-  const cmd = parseCommand(say[0]);
-  if (!cmd) return;
-  const where = afstand?.remote ? L(' (op je scherm)', ' (on your screen)') : '';
-  if (cmd.act === 'zap') { zap(cmd.n); return; }
-  if (cmd.act === 'pause') { if (afstand?.remote) act('play'); else video.pause(); return; }
-  if (cmd.act === 'play') { if (afstand?.remote) act('play'); else video.play().catch(() => {}); return; }
-  if (cmd.act === 'live') { act('live'); return; }
-  if (cmd.act === 'mute') { if (afstand?.remote || !video.muted) act('mute'); return; }
-  if (cmd.act === 'unmute') { if (afstand?.remote || video.muted) act('mute'); return; }
-  if (cmd.act === 'vol') { act('vol', { n: cmd.n }); return; }
+  const cmds = (alts || []).map((a) => parseCommand(a)).filter(Boolean);
+  if (!cmds.length) return { again: true };
+  const remote = !!afstand?.remote;
+  const all = Object.values(state.lineups).flat().filter((c) => (c.urls?.length || c.external) && kidsAllowed(c));
+  // Dezelfde zender staat in meer lijsten: neem degene die hier direct speelt.
+  const byName = new Map();
+  const plays = (c) => (c.urls?.length && !needsVpn(c) && !storing.isDown(c) ? 2 : c.yt ? 1 : 0);
+  for (const c of all) { const o = byName.get(c.name); if (!o || plays(c) > plays(o)) byName.set(c.name, c); }
+  const pool = [...byName.values()];
+  const rank = new Map();
+  for (const m of cmds) {
+    if (m.act !== 'channel') continue;
+    for (const r of rankChannels(m.q, pool)) if (!(rank.get(r.c)?.score >= r.score)) rank.set(r.c, r);
+  }
+  // "BBC twee" is er niet: bied dan wel de andere BBC-zenders aan.
+  if (![...rank.values()].some((r) => r.score >= 72)) {
+    for (const m of cmds) {
+      const q = m.act === 'channel' && /\d/.test(m.q) ? m.q.replace(/\d+/g, '').trim() : '';
+      if (q) for (const r of rankChannels(q, pool)) if (!rank.has(r.c)) rank.set(r.c, { c: r.c, score: Math.min(68, r.score) });
+    }
+  }
+  const ranked = [...rank.values()].sort((x, y) => y.score - x.score || plays(y.c) - plays(x.c));
+  const top = ranked[0];
+  // Is het eerste alternatief geen duidelijke zender, dan telt een opdracht uit een later alternatief.
+  const cmd = cmds[0].act === 'channel' && !(top?.score >= 72) ? cmds.find((m) => m.act !== 'channel') || cmds[0] : cmds[0];
+  const ok = { ok: true };
+  if (cmd.act === 'zap') { zap(cmd.n); return ok; }
+  if (cmd.act === 'pause') { if (remote) act('play'); else if (yt) yt.pause(); else video.pause(); return ok; }
+  if (cmd.act === 'play') { if (remote) act('play'); else if (yt) yt.play(); else video.play().catch(() => {}); return ok; }
+  if (cmd.act === 'live') { act('live'); return ok; }
+  if (cmd.act === 'mute') { if (yt && !remote) yt.mute(true); else if (remote || !video.muted) act('mute'); return ok; }
+  if (cmd.act === 'unmute') { if (yt && !remote) yt.mute(false); else if (remote || video.muted) act('mute'); return ok; }
+  if (cmd.act === 'vol') { act('vol', { n: cmd.n }); return ok; }
   if (cmd.act === 'cc') {
-    if (afstand?.remote) { act('cc'); return; }
+    if (remote) { act('cc'); return ok; }
     const r = ccToggle(cmd.n === -1 ? undefined : !!cmd.n);
     if (r === null) toast(L('Deze zender heeft geen ondertiteling.', 'This channel has no subtitles.'));
-    return;
+    return ok;
   }
-  if (cmd.act === 'teletext') { if (!kidsOn()) teletekst(); return; }
-  if (cmd.act === 'surprise') { surprise(); return; }
-  if (cmd.act === 'autozap') { if (afstand?.remote) act('autozap'); else autoZap(!!cmd.n); return; }
-  if (cmd.act === 'num') { tuneNumber(cmd.n); return; }
-  // Een zender bij naam, anders een stemming, anders zoeken.
-  const all = Object.values(state.lineups).flat().filter((c) => (c.urls?.length || c.external) && kidsAllowed(c));
-  const seen = new Set();
-  const pool = all.filter((c) => !seen.has(c.name) && seen.add(c.name));
-  let hit = null;
-  for (const a of say) {
-    const p = parseCommand(a);
-    const h = p?.act === 'channel' ? bestChannel(p.q, pool) : null;
-    if (h && (!hit || h.score > hit.score)) hit = h;
+  if (cmd.act === 'teletext') { if (!kidsOn()) teletekst(); return ok; }
+  if (cmd.act === 'surprise') { surprise(); return ok; }
+  if (cmd.act === 'autozap') { if (remote) act('autozap'); else autoZap(!!cmd.n); return ok; }
+  if (cmd.act === 'num') { tuneNumber(cmd.n); return ok; }
+  if (cmd.act === 'off') { if (!remote) stopWatching(); return ok; }
+  if (cmd.act === 'view') {
+    if (kidsOn() && !['tv', 'guide', 'fav'].includes(cmd.q)) return ok;
+    state.view = cmd.q; render(); window.scrollTo({ top: 0 }); return ok;
   }
-  if (cmd.mood && !kidsOn() && (!hit || hit.score < 100)) {
-    if (afstand?.remote) { act('mood', { q: cmd.mood }); return; }
+  if (cmd.act === 'what') {
+    const c = state.current;
+    const now = c && nowNext(state.epg[c.country], c.key, viewerTime(c))?.now?.title;
+    toast(!c ? L('Er staat nu geen zender aan.', 'No channel is on right now.') : now ? `${c.name}: ${now}` : L(`Je kijkt naar ${c.name}.`, `You are watching ${c.name}.`));
+    return ok;
+  }
+  const go = (c) => {
+    if (!remote) { zapEffect($('stage'), c); retro?.click(); }
+    tune(c);
+    if (!remote) toast(`🎙️ ${c.name}`);
+    return ok;
+  };
+  // Een lijst bij naam ("zet ijshockey aan", "open films"), maar een zender die precies zo heet gaat voor.
+  const list = !remote && cmds.filter((m) => m.act === 'channel').map((m) => listByName(m.q)).find(Boolean);
+  if (list && !(top?.score >= 100) && (cmd.open || !cmd.mood)) {
+    state.view = 'tv'; state.country = list; state.query = ''; $('search').value = '';
+    render(); window.scrollTo({ top: 0 });
+    const first = !cmd.open && currentList().find((c) => plays(c) === 2);
+    if (first) return go(first);
+    return ok;
+  }
+  if (cmd.mood && !kidsOn() && !(top?.score >= 95)) {
+    if (remote) { act('mood', { q: cmd.mood }); return ok; }
     if (MOODS(L).some((m) => m.id === cmd.mood)) { state.mood = cmd.mood; store.set('mood', cmd.mood); }
-    state.view = 'mood'; render(); moodGo(); return;
+    state.view = 'mood'; render(); moodGo(); return ok;
   }
-  if (hit) { if (!afstand?.remote) { zapEffect($('stage'), hit.c); retro?.click(); } tune(hit.c); if (!afstand?.remote) toast(`🎙️ ${hit.c.name}${where}`); return; }
-  // Niets gevonden: zoeken op wat er gezegd is.
-  state.query = cmd.q || cmd.text;
-  $('search').value = state.query;
-  if (state.view === 'settings') state.view = 'tv';
-  render();
-  toast(L(`Ik weet niet zeker wat je bedoelt; ik zoek "${state.query}".`, `Not sure what you mean; searching for "${state.query}".`));
+  if (top?.score >= 72 && !cmd.search) return go(top.c);
+  // Een programma dat nu bezig is ("zet Top Gear aan").
+  const progs = pool.map((c) => ({ c, name: nowNext(state.epg[c.country], c.key)?.now?.title })).filter((p) => p.name);
+  const onAir = cmds.filter((m) => m.act === 'channel').flatMap((m) => rankChannels(m.q, progs)).sort((x, y) => y.score - x.score);
+  if (onAir[0]?.score >= 85 && !cmd.search) return go(onAir[0].c.c);
+  const search = () => {
+    state.query = cmd.q || cmd.text;
+    $('search').value = state.query;
+    if (state.view === 'settings') state.view = 'tv';
+    render();
+  };
+  if (cmd.search) { search(); return ok; }
+  const options = [...ranked.slice(0, 3).map((r) => ({ label: r.c.name, go: () => go(r.c) })),
+    ...onAir.filter((r) => r.score >= 60).slice(0, 2).map((r) => ({ label: `${r.c.name} (${r.c.c.name})`, go: () => go(r.c.c) }))].slice(0, 4);
+  return { text: cmd.text, suggest: [...options, ...(remote ? [] : [{ label: L(`Zoek "${cmd.q || cmd.text}"`, `Search "${cmd.q || cmd.text}"`), go: search }])] };
+}
+// De lijst die zo heet ("ijshockey", "films", "duitsland"), of null.
+function listByName(q) {
+  const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+  const want = plain(q.replace(/\b(leuke?|goede?|mooie?|nieuwe?|wat|iets|met|over|some|good|nice|something|about)\b/g, ''));
+  if (want.length < 3) return null;
+  const all = tabs().filter((t) => !kidsOn() || KIDS_LISTS.includes(t.code));
+  return (all.find((t) => plain(t.label) === want)
+    || all.find((t) => t.code === ({ film: 'movies', films: 'movies', movies: 'movies', nieuws: 'news', news: 'news', muziek: 'music', music: 'music', sport: 'sport', sports: 'sport', kinderen: 'kids', kids: 'kids', hockey: 'sp_hockey', icehockey: 'sp_hockey', zeilen: 'sp_sail', sailing: 'sp_sail', regionaal: 'nl', formule1: 'cars' }[want])))?.code || null;
 }
 
 // Niets meer kijken (kinderprofiel: tijd is op, of een zender die er niet in hoort).
 function stopWatching() {
   autoZap(false);
   multiview?.destroy(); multiview = null;
-  player.stop();
+  ytOff(); player.stop();
   stuckOff();
   state.current = null;
   showRadio(null); showVpnHint(null);
@@ -1861,7 +1970,7 @@ function bind() {
       const was = document.body.classList.contains('remote-mode');
       document.body.classList.toggle('remote-mode', role === 'remote');
       if (role === 'remote') {
-        player.stop(); stuckOff(); multiview?.destroy(); multiview = null;
+        ytOff(); player.stop(); stuckOff(); multiview?.destroy(); multiview = null;
         $('placeholder').hidden = true; $('osd').hidden = true;
         state.current = null; renderList();
       } else if (was) { state.current = null; $('placeholder').hidden = false; renderList(); }
@@ -1869,7 +1978,24 @@ function bind() {
   });
   for (const ev of ['pause', 'play', 'volumechange']) video.addEventListener(ev, () => afstand?.local());
   $('btn-remote').onclick = () => afstand.pair();
-  setupStem({ button: $('btn-mic'), input: $('search'), L, lang: getLang, toast, store, onText: voice });
+  // Tijdens het luisteren is de tv stil: anders hoort de microfoon vooral de tv.
+  setupStem({
+    button: $('btn-mic'), L, lang: getLang, store, onText: voice,
+    quiet: () => {
+      if (afstand?.remote) return () => {};
+      const muted = video.muted;
+      const playing = !video.paused;
+      const y = yt;
+      video.muted = true;
+      y?.mute(true);
+      return () => {
+        video.muted = muted;
+        if (y && y === yt) y.mute(false);
+        // iOS zet het beeld soms stil zodra de microfoon aangaat.
+        if (playing && video.paused && state.current && !state.current.external) video.play().catch(() => {});
+      };
+    },
+  });
   // Vegen over het beeld om te zappen; tik op het zendernummer voor het cijferblok.
   setupSwipe($('stage'), { onZap: zap, enabled: () => !!state.current && !document.querySelector('.mv-grid') });
   $('osd-number').onclick = (e) => { e.stopPropagation(); openNumpad($('stage'), { L, onNumber: tuneNumber }); };
@@ -2093,7 +2219,7 @@ function relabel() {
   updateTimeline();
   renderCast();
   lastProgKey = '';
-  if (state.current?.external && !$('placeholder').hidden) showExternal(state.current);
+  if (state.current?.external && !state.current.yt && !$('placeholder').hidden) showExternal(state.current);
   else if (!state.current || player.mode === 'idle') {
     const ph = $('placeholder');
     if (!ph.hidden && !ph.querySelector('.ext-card')) {
@@ -2246,7 +2372,7 @@ async function start() {
   // Laatst bekeken zender klaarzetten (iOS staat automatisch afspelen met geluid niet toe).
   const last = store.get('last', null);
   const c = last && (state.lineups[last.country] || []).find((x) => x.key === last.key && kidsAllowed(x));
-  if (c?.external) {
+  if (c?.external && !c.yt) {
     state.current = c;
     showExternal(c);
     renderList();

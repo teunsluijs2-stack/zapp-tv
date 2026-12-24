@@ -166,7 +166,7 @@ export function setupKids({ L, store, toast, playing, stopWatching, onChange }) 
 
   return {
     get on() { return !!cfg.on; },
-    allowed: (c) => !cfg.on || KIDS_LISTS.includes(c?.country),
+    allowed: (c) => !cfg.on || (KIDS_LISTS.includes(c?.country) && !c.yt),
     enable, disable, unlock,
     left: () => (cfg.limit ? Math.max(0, limitSec() - used()) : Infinity),
   };

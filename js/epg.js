@@ -19,7 +19,11 @@ export function clearEpg() { cache.clear(); }
 
 const nowSec = () => Date.now() / 1000;
 
+// Zenders die nu via YouTube spelen: de gids van de tv-zender klopt daar niet bij.
+export const noGuide = new Set();
+
 export function programmes(epg, key) {
+  if (noGuide.has(key)) return [];
   return (epg?.channels?.[key] || []).map(([start, stop, title, desc]) => ({ start, stop, title, desc: desc || '' }));
 }
 

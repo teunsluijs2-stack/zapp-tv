@@ -8,10 +8,12 @@
 //  2. Heeft de omroep zelf een gratis open stream (AT5), dan speelt die direct.
 //  3. NPO-zenders openen hun live-pagina in NPO Start (gratis). Talpa-zenders:
 //     gratis terugkijken in KIJK, of live in NLZiet met een proefperiode.
-//  4. RTL- en themazenders: geen gratis legale stream; de app toont dan wel
-//     de programmering, maar kan de zender niet afspelen.
+//  4. Zet de zender zelf een livestream of hele afleveringen op YouTube (js/ytlive.js),
+//     dan spelen die direct in Tony TV, met erbij dat het niet de tv-uitzending is.
+//  5. Anders toont de app wel de programmering, maar kan hij de zender niet afspelen.
 
 import { L } from './i18n.js';
+import { ytLink } from './yt.js';
 
 // Gratis, legale manieren om te kijken.
 // button en sub zijn getters, zodat ze de gekozen taal volgen.
@@ -62,11 +64,11 @@ export const NL_TOP30 = [
   { name: 'Comedy Central', app: 'pakket', aliases: ['Comedy Central NL'] },
   { name: 'Paramount Network', app: 'pakket', aliases: ['Paramount Network NL', 'Spike'] },
   { name: 'TLC', app: 'pakket', aliases: ['TLC NL'] },
-  { name: 'Discovery Channel', app: 'pakket', aliases: ['Discovery', 'Discovery NL'], tips: DISCO },
-  { name: 'National Geographic', app: 'pakket', aliases: ['National Geographic Channel', 'Nat Geo', 'NatGeo'], tips: ['Love Nature', 'BBC Earth', 'INWILD', 'WaterBear', 'Real Wild', 'WildEarth'] },
+  { name: 'Discovery Channel', app: 'pakket', aliases: ['Discovery', 'Discovery NL'], yt: 'discovery', tips: DISCO },
+  { name: 'National Geographic', app: 'pakket', aliases: ['National Geographic Channel', 'Nat Geo', 'NatGeo'], yt: 'natgeo', tips: ['National Geographic Abu Dhabi', 'Love Nature', 'BBC Earth', 'INWILD', 'WaterBear', 'Real Wild'] },
   { name: '24Kitchen', app: 'pakket', aliases: ['24 Kitchen'] },
   { name: 'Nickelodeon', app: 'pakket', aliases: ['Nickelodeon NL', 'Nick'] },
-  { name: 'Disney Channel', app: 'pakket', aliases: ['Disney Channel NL'] },
+  { name: 'Disney Channel', app: 'pakket', aliases: ['Disney Channel NL', 'Disney'], yt: 'disneychannel' },
   { name: 'MTV', app: 'pakket', aliases: ['MTV NL', 'MTV Nederland'] },
   { name: 'NPO 1 Extra', app: 'npo', live: 'npo1-extra', aliases: ['NPO1 Extra'] },
   { name: 'NPO 2 Extra', app: 'npo', live: 'npo2-extra', aliases: ['NPO2 Extra'] },
@@ -75,11 +77,12 @@ export const NL_TOP30 = [
   { name: 'Ziggo Sport', app: 'pakket', aliases: ['Ziggo Sport 1', 'Ziggo Sport Select'] },
   { name: 'Eurosport 1', app: 'pakket', aliases: ['Eurosport', 'Eurosport 1 NL'] },
   { name: 'AT5', app: 'pakket', aliases: [], freeId: 'AT5' },
-  // Geen vrije stream van de omroep: alleen zichtbaar als de zender in je eigen playlist staat.
+  // yt: het officiële YouTube-kanaal met een livestream (js/ytlive.js); die speelt als de zender
+  // niet in je eigen playlist staat. Zonder livestream (ownOnly) alleen zichtbaar uit je eigen playlist.
   { name: 'BBC One', app: 'pakket', aliases: ['BBC 1', 'BBC1', 'BBC One London'], ownOnly: true },
   { name: 'BBC Two', app: 'pakket', aliases: ['BBC 2', 'BBC2'], ownOnly: true },
-  { name: 'Cartoon Network', app: 'pakket', aliases: ['Cartoon Network NL', 'CN'], ownOnly: true },
-  { name: 'Discovery Science', app: 'pakket', aliases: ['Discovery Science NL', 'Science Channel'], ownOnly: true },
+  { name: 'Cartoon Network', app: 'pakket', aliases: ['Cartoon Network NL', 'CN'], yt: 'cartoonnetwork', ownOnly: true },
+  { name: 'Discovery Science', app: 'pakket', aliases: ['Discovery Science NL', 'Science Channel'], yt: 'sciencechannel', ownOnly: true },
   // ZDF: de eigen livestream van de omroep, alleen in Duitsland te zien.
   { name: 'ZDF', app: 'pakket', aliases: ['ZDF DE'], freeId: 'ZDF', freeList: 'de' },
 ];
@@ -93,9 +96,10 @@ export const topKey = (name) => 'top:' + norm(name);
 
 /**
  * Bouwt de Top 30-lijst. `own` is je eigen playlist, `regional` de gratis
- * NL-lijst (voor AT5), `german` de Duitse lijst (voor ZDF).
+ * NL-lijst (voor AT5), `german` de Duitse lijst (voor ZDF), `live` en `episodes` de
+ * livestreams en afleveringen op YouTube.
  */
-export function buildTop30(own = [], regional = [], german = []) {
+export function buildTop30(own = [], regional = [], german = [], live = [], episodes = []) {
   const ownByName = new Map();
   for (const c of own) {
     const k = norm(c.name);
@@ -122,6 +126,10 @@ export function buildTop30(own = [], regional = [], german = []) {
       if (r === 'nlziet' && t.slug) return withUrl(APPS.nlziet, `https://www.nlziet.nl/nl/zender/${t.slug}/`);
       return APPS[r];
     });
+    const y = t.yt && live.find((x) => x.id === t.yt && x.videos.length);
+    const eps = episodes.find((x) => x.id === t.name && x.videos.length);
+    // Discovery Science heet op YouTube Science Channel.
+    if (y || eps) return { ...base, name: t.yt === 'sciencechannel' ? y.name : t.name, aliases: [...t.aliases, t.name], ...ytLink(y, L, eps, apps) };
     if (t.ownOnly) return null;
     return { ...base, urls: [], external: apps };
   }).filter(Boolean).map((c, i) => ({ ...c, number: i + 1 }));

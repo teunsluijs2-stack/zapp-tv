@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2026-12-25T07:33:42.638Z",
+ "checkedAt": "2026-12-25T13:16:49.954Z",
  "dead": [
   "https://a89829b8dca2471ab52ea9a57bc28a35.mediatailor.us-east-1.amazonaws.com/v1/master/0fb304b2320b25f067414d481a779b77db81760d/CanelaTV_SonyCanalNovelas/playlist.m3u8",
   "https://admdn2.cdn.mangomolo.com/nagtv/smil:nagtv.stream.smil/playlist.m3u8",
@@ -17,7 +17,6 @@ export default {
   "https://d2uvezlpjwbhrx.cloudfront.net/playlist.m3u8",
   "https://d3mznj2vub522l.cloudfront.net/playlist.m3u8",
   "https://dgwfm675921lp.cloudfront.net/playlist.m3u8",
-  "https://di-yx2saj20.vo.lswcdn.net/sportitalia/smil:sisolocalcio.smil/playlist.m3u8",
   "https://dpg-eventstreams.akamaized.net/hlnlivesrt-xmr/streamx/hlnlivesrt_720p.m3u8",
   "https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8",
   "https://dz59iptwz5rxs.cloudfront.net/live/master.m3u8",
@@ -86,6 +85,7 @@ export default {
   "https://lds-timeline-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-wonder-rakuten.amagi.tv/playlist.m3u8",
   "https://lightning-fnf-samsungaus.amagi.tv/playlist.m3u8",
+  "https://lightning-now80s-samsungnz.amagi.tv/playlist720p.m3u8",
   "https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8",
   "https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8",
   "https://lightningnow80-samsungau.amagi.tv/playlist.m3u8",
@@ -96,6 +96,7 @@ export default {
   "https://mainstreamfilmgold-rakuten.amagi.tv/playlist.m3u8",
   "https://moonbug-rokuus.amagi.tv/playlist.m3u8",
   "https://mst3k-roku.amagi.tv/playlist.m3u8",
+  "https://narrative-popkids-rakuten.amagi.tv/playlist.m3u8",
   "https://nhl-firetv.amagi.tv/playlist.m3u8",
   "https://otv.hibridcdn.net/otv/tv_abr/playlist.m3u8",
   "https://outsidetv-firetv.amagi.tv/playlist.m3u8",

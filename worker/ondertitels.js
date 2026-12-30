@@ -258,7 +258,7 @@ async function translate(env, texts, from = 'en', to = 'nl') {
 
 // Alleen vanuit de app (een browser stuurt bij een POST altijd een Origin mee); zonder Origin kan
 // iedereen met een script de gratis hoeveelheid van vandaag opmaken.
-const fromApp = (req) => /^https:\/\/[\w-]+\.(github\.io|netlify\.app)$|^https:\/\/(www\.)?tonytv\.eu\.org$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.get('origin') || '');
+const fromApp = (req) => /^https:\/\/[\w-]+\.(github\.io|netlify\.app)$|^https:\/\/(www\.)?tonytv\.eu\.org$|^https:\/\/tony-tv\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.get('origin') || '');
 
 // Voor de telefoon: POST {"q": ["regel", ...], "s": "en", "d": "nl"} geeft {"t": ["vertaling", ...], "ok": true}.
 async function vertaal(req, env) {

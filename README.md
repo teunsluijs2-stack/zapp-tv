@@ -161,6 +161,15 @@ Plan voor een eigen adres zonder kosten, via [EU.org](https://nic.eu.org) (grati
 
 De ondertitelserver accepteert `tonytv.eu.org` en `www.tonytv.eu.org` al. Let op: favorieten en instellingen staan per adres in de browser; bij de verhuizing worden die meegenomen of moet je ze opnieuw instellen, en het icoon op het beginscherm zet je opnieuw neer vanaf het nieuwe adres.
 
+## Reserve-adres: tony-tv.pages.dev
+
+Werkt GitHub Pages even niet, dan draait dezelfde app op **https://tony-tv.pages.dev** (Cloudflare Pages, gratis).
+
+- `node tools/reserve.mjs <map> op` pakt de app in (`worker/reserve.js` met alle bestanden) en publiceert hem. Dat gaat niet vanzelf bij een push.
+- De tv-gids komt vers uit deze repository; lukt dat niet, dan geldt de gids van de laatste publicatie.
+- Favorieten en instellingen horen bij het adres en gaan niet mee tussen beide.
+- Limieten: 3 MB ingepakt en 100.000 verzoeken per dag, samen met de ondertitelserver.
+
 ## Waar de gegevens vandaan komen
 
 - **Zenders:** de openbare playlists van [iptv-org/iptv](https://github.com/iptv-org/iptv), logo's uit [iptv-org/database](https://github.com/iptv-org/database). De app ververst ze elke 12 uur. Die playlists bevatten ook illegale doorgiftes van betaalzenders; `js/lineup.js` laat alleen streams door van de omroep zelf of van officiële gratis platforms (Amagi, Wurl, Samsung TV Plus, Rakuten TV, Roku, PBS, NBCUniversal, Bloomberg) en weigert bekende piraten-hosts.

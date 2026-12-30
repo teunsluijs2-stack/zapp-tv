@@ -22,6 +22,8 @@ self.addEventListener('fetch', (e) => {
     // (GitHub Pages laat bestanden anders 10 minuten in de browsercache staan).
     fetch(new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }))
       .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res; })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match('index.html')))
+      // De pagina zelf altijd via './': een host als Cloudflare stuurt index.html door, en zo'n
+      // doorgestuurd antwoord weigert de browser. Zo openen ook deellinks (?...) offline.
+      .catch(() => (e.request.mode === 'navigate' ? caches.match('./') : caches.match(e.request).then((r) => r || caches.match('./'))))
   );
 });

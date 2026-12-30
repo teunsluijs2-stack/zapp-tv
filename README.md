@@ -117,7 +117,11 @@ Let op: SBS9 is in 2024 omgedoopt tot Viaplay TV, dus nummer 11 en 13 kunnen dez
 - **Zapgeluid:** een klik en even ruis bij het zappen, zoals de draaiknop van vroeger. Standaard uit (Instellingen > Zapgeluid).
 - **📟 Teletekst:** de gids zoals vroeger, 40 tekens breed met blokletters en kleurtoetsen. 100 inhoud, 101 nu op tv, 102 vanavond, 103 favorieten, per groep een eigen reeks (200 Ontdek, 300 Docu, 400 Films ...), 888 zet de ondertiteling aan of uit. Tik op een zender om te kijken. Openen via ⋯ > Teletekst, de knop in de Gids of de toets T.
 - **📱 Telefoon als afstandsbediening:** kijk je op een laptop of in de browser van je tv, kies dan ⋯ > Bedien met je telefoon (of Instellingen > Telefoon als afstandsbediening) en scan de QR-code. Je telefoon toont dan wat er op het scherm speelt, met knoppen voor zappen, pauze, geluid, ondertiteling, live en een cijferblok; een zender kiezen in de lijst op je telefoon zet hem op het scherm. Dat loopt via de eigen Tony TV-server (dezelfde kamers als samen kijken): alleen korte opdrachten, geen beeld.
-- **🔀 Tony zapt voor je:** ⋯ > Tony zapt voor je kiest elke 3 minuten een andere zender: dwars door alle categorieën, elke keer een andere. Gestart vanuit Stemming blijft hij binnen je stemming; in het kinderprofiel binnen de kinderzenders. Een balk onder het beeld toont de volgende wissel, met Nu en Stop. Zelf een zender kiezen stopt het; een zender die niet speelt wordt overgeslagen.
+- **🔀 Tony zapt voor je:** ⋯ > Tony zapt voor je kiest elke 1, 3, 10 of 30 minuten (zelf in te stellen met ⏱ in de balk) een andere zender: dwars door alle categorieën, elke keer een andere. Gestart vanuit Stemming blijft hij binnen je stemming; in het kinderprofiel binnen de kinderzenders. Een balk onder het beeld toont de volgende wissel, met Nu en Stop. Zelf een zender kiezen stopt het; een zender die niet speelt wordt overgeslagen.
+- **👍 👎 Tony leert je smaak (`js/smaak.js`):** geef tijdens Tony zapt een duim. Uit die categorie kiest hij dan vaker of minder vaak; een zender met 👎 komt niet meer langs, ook niet bij Verras me. Eén op de vier keer kiest hij vrij, zodat het blijft verrassen. Bekijken en wissen: Instellingen > Wat Tony heeft geleerd. Blijft op je toestel.
+- **▶ Verder waar je was (`js/verder.js`):** een YouTube-video gaat verder op de plek waar je stopte. Video's die je al zag, komen achteraan. Onder Favorieten staan maximaal drie video's waar je middenin zat. Livestreams en wat Tony zelf zapt tellen niet mee. Blijft op je toestel.
+- **🔎 Zoeken op programma (`js/programmas.js`):** het zoekveld doorzoekt ook de gids: wat er nu is en wat er de komende 24 uur komt. Een onderwerp als voetbal, koken of nieuws werkt ook in het Engels en Duits.
+- **🎪 Beleef (Ontdek):** vier dingen om te doen, niet in het kinderprofiel. **Wereldreis:** elke avond een ander land; na drie minuten kijken krijg je een stempel in je Tony-paspoort. **Tijdmachine:** draai aan een jaar (1950 tot nu) en zie passende series, films en muziek; de jaren zijn die van de serie, niet van de uitzending. **Zenderquiz:** raad de zender aan een kort stukje live tv, met 1 tot 4 spelers om de beurt. **Reisradar:** wereldkaart met livecamera's, met dag en nacht. De camera's staan in `tools/check-cams.mjs` en worden elke 6 uur gecontroleerd; ze staan ook als gewone zenders bij Livecamera's.
 - **🔎 Zoeken in alle zenders:** het zoekveld doorzoekt alle categorieën, ongeacht welke openstaat. Een zender die in meer lijsten staat, verschijnt één keer, met de categorie erbij. In het kinderprofiel alleen kinderzenders.
 - **📺 Knoppen altijd bij de hand bij YouTube:** het beeld krijgt de hoogte die over is, zodat de knoppen van Tony TV eronder in beeld blijven (`fitYt`). Op een liggende telefoon staan ze ernaast. Volledig scherm gaat via Tony TV (`fs=0`), zodat de knoppen ook daar blijven; alleen op de iPhone houdt YouTube zijn eigen knop, want daar kan het niet anders.
 - **Meer kanalen:** Livecamera's, Makers en Korte films (Ontdek), Wintersport, Balsporten en Atletiek & fietsen (Sport), In het Nederlands en Ontdekken (Kids), meer zeilen en ruim dertig Duitse kanalen. De lijst staat in `tools/check-youtube.mjs`; elke 6 uur ververst. YouTube-kanalen staan bewust niet in het kinderprofiel.
@@ -185,6 +189,12 @@ js/teletekst.js                 Teletekst: de gids in 40 tekens, kleurtoetsen
 js/afstand.js                   Telefoon als afstandsbediening (QR-code, kamer via WebSocket)
 js/stem.js                      Praat tegen Tony: spraakopdrachten herkennen
 js/kids.js                      Kinderprofiel: pincode, kijktijd, alleen kinderzenders
+js/smaak.js, js/verder.js       Duimen bij Tony zapt; YouTube-video's hervatten
+js/programmas.js                Zoeken in de gids
+js/venster.js                   Venster voor de onderdelen van Beleef
+js/wereldreis.js, js/tijdmachine.js, js/quiz.js, js/reisradar.js   Beleef
+js/kaart.js                     Wereldkaart (Natural Earth, publiek domein)
+js/cams.js                      Livecamera's met plaats (gegenereerd)
 worker/ondertitels.js           Ondertitelserver voor AirPlay (Cloudflare Worker, optioneel)
 worker/ondertitels.min.js       Zelfde server, compact (dit kopieert de knop in Instellingen)
 js/lineup.js                    Playlists inlezen en zenders filteren
@@ -196,6 +206,7 @@ js/snapshot.js                  Ingebouwde zenderlijst (fallback)
 js/vendor/hls.min.js            hls.js 1.7.5 (Apache 2.0)
 tools/build-snapshot.mjs        Zenderlijst genereren
 tools/build-epg.mjs             Tv-gids genereren
+tools/check-cams.mjs            Livecamera's voor de Reisradar controleren
 tools/build-logos.py            Zenderlogo's zoeken en verkleinen (handmatig, zie hieronder)
 .github/workflows/update.yml    Automatisch bijwerken elke 6 uur
 sw.js, manifest.webmanifest, icons/   PWA

@@ -59,6 +59,7 @@ export function openYt({ stage, videos, live = false, title, lang, cc = '', mute
   // Volledig scherm via de knop van Tony TV, dan blijven alle knoppen erbij. Op de iPhone kan alleen
   // YouTube zelf het echte volledige scherm openen (met AirPlay), dus daar blijft zijn knop staan.
   if (document.fullscreenEnabled) q.set('fs', 0);
+  if (videos[0].s) q.set('start', Math.floor(videos[0].s)); // verder waar je was
   if (muted) q.set('mute', 1);
   if (cc) { q.set('cc_load_policy', 1); q.set('cc_lang_pref', cc); }
   frame.title = title;
@@ -77,7 +78,10 @@ export function openYt({ stage, videos, live = false, title, lang, cc = '', mute
     Object.assign(S, { state: -1, t: 0, at: Date.now(), dur: 0, ps: null, tracks: [], trans: [], error: 0 });
     C.mod = false;
     C.shown = null;
-    send('loadVideoById', [videos[n].v]);
+    // `s` geldt één keer: komt de video later weer langs, dan vanaf het begin.
+    const from = videos[n].s;
+    if (from) videos = videos.map((x, j) => (j === n ? { ...x, s: 0 } : x));
+    send('loadVideoById', from ? [videos[n].v, from] : [videos[n].v]);
     on('video');
   }
   const next = () => { if (!dead) go((n + 1) % videos.length); };
@@ -216,6 +220,8 @@ export function openYt({ stage, videos, live = false, title, lang, cc = '', mute
     get index() { return n; },
     get live() { return live; },
     get title() { return videos[n].t || title; },
+    get id() { return videos[n].v; },
+    get duration() { return S.dur; },
     get link() {
       const s = live ? 0 : Math.floor(here());
       return `https://www.youtube.com/watch?v=${videos[n].v}${s > 5 ? `&t=${s}s` : ''}`;

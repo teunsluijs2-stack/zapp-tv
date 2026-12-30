@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['epg/**', 'js/snapshot.js', 'js/health.js', 'js/ytlive.js']
+    paths-ignore: ['epg/**', 'js/snapshot.js', 'js/health.js', 'js/ytlive.js', 'js/cams.js']
 
 permissions:
   contents: write
@@ -33,13 +33,16 @@ jobs:
       - name: Livestreams op YouTube zoeken
         run: node tools/check-youtube.mjs
         continue-on-error: true
+      - name: Livecamera's voor de Reisradar zoeken
+        run: node tools/check-cams.mjs
+        continue-on-error: true
       - name: Tv-gids bijwerken
         run: node tools/build-epg.mjs
       - name: Wijzigingen opslaan
         run: |
           git config user.name "tony-tv-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add epg js/snapshot.js js/health.js js/ytlive.js
+          git add epg js/snapshot.js js/health.js js/ytlive.js js/cams.js
           git diff --cached --quiet && exit 0
           git commit -m "Gids en zenders bijgewerkt"
           # Haal eerst eventuele nieuwe commits op, anders wordt de push geweigerd.

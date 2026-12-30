@@ -4,7 +4,7 @@ import LOGOS from './logos.js';
 import { Player, setupCast, tidyCaptions, previewTarget } from './player.js';
 import { buildTop30 } from './top30.js';
 import * as tubeData from './ytlive.js';
-import { ytChannels, openYt } from './yt.js';
+import { ytChannels, ytLink, openYt } from './yt.js';
 import { setupInstall, isAndroidOther, chromeIntent } from './install.js';
 import { setupVpn, where as vpnWhere, inCountry, flagOf, vpnActive, homeCountry, connectFor } from './vpn.js';
 import { createTour, zap as zapLogo } from './tour.js';
@@ -20,6 +20,11 @@ import { openTeletekst } from './teletekst.js';
 import { setupAfstand } from './afstand.js';
 import { setupStem, parseCommand, rankChannels } from './stem.js';
 import { setupKids, KIDS_LISTS } from './kids.js';
+import { setupVerder } from './verder.js';
+import { setupSmaak } from './smaak.js';
+import { searchProgrammes } from './programmas.js';
+import { setupReis } from './wereldreis.js';
+import camsData from './cams.js';
 import { setupSeason, seasonIcons, seasonQuips, seasonMood, season } from './seizoen.js';
 import { loadEpg, nowNext, programmes, hhmm, dayLabel, noGuide } from './epg.js';
 import { L, locale, getLang, setLang, hasChosen, askLanguage, applyStatic, onLangChange } from './i18n.js';
@@ -31,6 +36,8 @@ const store = {
   set: (k, v) => { try { localStorage.setItem('zapp.' + k, JSON.stringify(v)); } catch { /* genegeerd */ } },
 };
 const REFRESH_MS = 12 * 60 * 60 * 1000;
+const verder = setupVerder(store);
+const smaak = setupSmaak(store);
 
 const state = {
   view: 'tv',
@@ -91,7 +98,7 @@ let castApi = null;
 const xmasTime = () => season() === 'kerst' || season() === 'oud';
 const GROUPS = () => (kidsOn() ? [{ id: 'kids', icon: '🧸', label: 'Kids', lists: KIDS_LISTS }] : [
   ...(xmasTime() ? [{ id: 'xmas', icon: '🎄', label: L('Kerst', 'Xmas'), lists: ['xmas'] }] : []),
-  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'cams', 'make', 'short', 'bbc', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games'] },
+  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'fun', 'cams', 'make', 'short', 'bbc', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games'] },
   { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['live', 'blue', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'green', 'mind'] },
   { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies', 'oneshow', 'series', 'm_action', 'm_romance', 'm_classic', 'm_family'] },
   { id: 'kids', icon: '🧸', label: 'Kids', lists: ['kids', 'k_nl', 'k_small', 'k_toons', 'k_learn', 'k_anime'] },
@@ -104,13 +111,13 @@ const GROUPS = () => (kidsOn() ? [{ id: 'kids', icon: '🧸', label: 'Kids', lis
 
 // Een subcategorie met te weinig zenders (bijvoorbeeld na de streamcontrole) blijft verborgen.
 // Live-beelden, ijshockey en zeilen zijn zeldzaam: die lijsten mogen kleiner zijn.
-const FIXED_LISTS = new Set(['free', 'movies', 'music', 'news', 'top', 'nl', 'uk', 'us', 'own']);
+const FIXED_LISTS = new Set(['fun', 'free', 'movies', 'music', 'news', 'top', 'nl', 'uk', 'us', 'own']);
 const MIN_LIST = { live: 2, sp_hockey: 1, sp_sail: 1, bbc: 1, green: 1, mind: 1 };
 function listReady(code) { return FIXED_LISTS.has(code) || (state.lineups[code]?.length || 0) >= (MIN_LIST[code] || 4); }
 
 function tabs() {
   const names = {
-    xmas: L('🎄 Kerst', '🎄 Xmas'), free: '✨ Mix', odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🐌 Slow TV', bbc: '🇬🇧 BBC', comedy: '😂 Comedy', reality: '🎭 Reality',
+    xmas: L('🎄 Kerst', '🎄 Xmas'), free: '✨ Mix', fun: L('🎪 Beleef', '🎪 Play'), odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🐌 Slow TV', bbc: '🇬🇧 BBC', comedy: '😂 Comedy', reality: '🎭 Reality',
     games: L('🎲 Spelshows', '🎲 Game shows'),
     kids: L('🧸 Alles', '🧸 All'), k_small: L('👶 Peuters', '👶 Toddlers'), k_toons: L('🦸 Tekenfilms', '🦸 Cartoons'), k_anime: '🍥 Anime & manga', k_nl: L('🇳🇱 In het Nederlands', '🇳🇱 In Dutch'), k_learn: L('🔬 Ontdekken', '🔬 Learning'),
     cams: L('📹 Livecamera\'s', '📹 Live cams'), make: L('🔧 Makers', '🔧 Makers'), short: L('🎞️ Korte films', '🎞️ Short films'),
@@ -148,6 +155,14 @@ function rebuildTop() {
     const list = (state.lineups[code] || []).filter((c) => !c.yt);
     state.lineups[code] = [...list, ...ytChannels(tube, code, list.length + 1, L)];
   }
+  // De livecamera's van de Reisradar zijn ook gewone zenders: te zoeken, te bewaren en te zappen.
+  const cams = state.lineups.cams || [];
+  const twin = (x) => cams.find((c) => c.yt.live?.length === 1 && c.yt.live[0].v === x.v);
+  camsData.forEach((x) => { const c = twin(x); if (c) c.cam = x; });
+  state.lineups.cams = [...cams, ...camsData.filter((x) => !twin(x)).map((x, i) => ({
+    key: `cam:${x.nl}`, id: '', get name() { return L(x.nl, x.en); }, quality: '', part247: true, logo: '', number: cams.length + 1 + i, country: 'cams',
+    aliases: [x.nl, x.en], cam: x, ...ytLink({ videos: [{ v: x.v, t: L(x.nl, x.en) }] }, L),
+  }))];
   // Na verversen zijn de zenderobjecten nieuw: houd de huidige zender gekoppeld.
   if (state.current) {
     const k = favKey(state.current);
@@ -432,6 +447,15 @@ function renderList() {
       xmasMore = li;
     }
   }
+  // Beleef: geen zenders, maar vier dingen om te doen.
+  if (state.country === 'fun' && !q && (state.view === 'tv' || state.view === 'guide')) { ul.appendChild(funCards()); return; }
+  // Favorieten: verder met de video's waar je middenin zat.
+  if (state.view === 'fav' && !q && !kidsOn()) {
+    for (const x of verder.list().filter((h) => chByFav(h.k)).slice(0, 3)) ul.appendChild(verderRow(x));
+  }
+  const progs = q ? searchProgrammes(q, state.lineups, state.epg, { allowed: kidsAllowed, how: playRank }) : { now: [], later: [] };
+  if (!list.length && (progs.now.length || progs.later.length)) { progRows(ul, progs); return; }
+  if (!list.length && ul.querySelector('.verder')) return;
   if (!list.length) {
     ul.innerHTML = `<li class="empty">${state.view === 'fav'
       ? L('Nog geen favorieten. Tik op het hartje bij een zender.', 'No favourites yet. Tap the heart next to a channel.')
@@ -490,6 +514,93 @@ function renderList() {
     if (state.view === 'guide' && state.guideKey === favKey(c)) ul.appendChild(renderGuide(c));
   }
   if (xmasMore) ul.appendChild(xmasMore);
+  if (q) progRows(ul, progs);
+}
+
+// Hoe goed speelt een zender hier: 2 = direct, 1 = met een omweg, 0 = nu niet.
+const playRank = (c) => (plays(c, true) && !needsVpn(c) && !storing.isDown(c) ? 2 : plays(c) ? 1 : 0);
+const chByFav = (k) => { const i = k.indexOf(':'); return (state.lineups[k.slice(0, i)] || []).find((c) => c.key === k.slice(i + 1)); };
+
+// Zoekresultaten uit de gids: wat er nu is en wat er straks komt.
+function progRows(ul, { now, later }) {
+  const head = (t) => { const li = document.createElement('li'); li.className = 'list-head'; li.textContent = t; ul.appendChild(li); };
+  const row = (x, live) => {
+    const li = document.createElement('li');
+    li.className = 'channel prog';
+    li.innerHTML = `<span class="prog-when">${live ? L('nu', 'now') : hhmm(x.start)}</span><div class="ch-meta"><div class="ch-name"><span class="n"></span></div><div class="ch-sub"></div></div>`;
+    li.querySelector('.n').textContent = x.title;
+    const day = !live && dayLabel(x.start) !== L('Vandaag', 'Today') ? `${dayLabel(x.start)} · ` : '';
+    li.querySelector('.ch-sub').textContent = `${day}${x.c.name} · ${live ? L(`tot ${hhmm(x.stop)}`, `until ${hhmm(x.stop)}`) : listName(x.c.country)}${needsVpn(x.c) ? ` · 🛡️ ${L('alleen in', 'only in')} ${inCountry(x.c.geo)}` : ''}`;
+    li.onclick = () => { tune(x.c); if (!live) toast(L(`${x.title} begint om ${hhmm(x.start)} op ${x.c.name}.`, `${x.title} starts at ${hhmm(x.start)} on ${x.c.name}.`)); };
+    ul.appendChild(li);
+  };
+  if (now.length) { head(L('Nu op tv', 'On now')); now.forEach((x) => row(x, true)); }
+  if (later.length) { head(L('Straks op tv', 'Coming up')); later.forEach((x) => row(x, false)); }
+}
+function verderRow(x) {
+  const c = chByFav(x.k);
+  const li = document.createElement('li');
+  li.className = 'channel verder';
+  li.innerHTML = `<span class="prog-when" aria-hidden="true">▶</span><div class="ch-meta"><div class="ch-name"><span class="n"></span></div><div class="ch-sub"></div><span class="verder-bar"><i style="width:${Math.round((x.p / x.d) * 100)}%"></i></span></div>
+    <button class="icon-btn small verder-x" aria-label="${L('Niet verder kijken', 'Remove')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  li.querySelector('.n').textContent = x.t || c.name;
+  li.querySelector('.ch-sub').textContent = `${L('Verder kijken', 'Continue watching')} · ${c.name} · ${L(`nog ${Math.max(1, Math.round((x.d - x.p) / 60))} min`, `${Math.max(1, Math.round((x.d - x.p) / 60))} min left`)}`;
+  li.onclick = (e) => {
+    if (e.target.closest('.verder-x')) { verder.forget(x.v); renderList(); return; }
+    verder.choose(x.v);
+    tune(c);
+  };
+  return li;
+}
+
+// ---------- Beleef: Wereldreis, Tijdmachine, Zenderquiz en Reisradar ----------
+let reis = null;
+const canPlay = (c) => plays(c, true) && !c.radio && !needsVpn(c) && !storing.isDown(c) && kidsAllowed(c);
+function funCards() {
+  const li = document.createElement('li');
+  li.className = 'beleef';
+  const best = store.get('quizBest', 0);
+  li.innerHTML = [
+    ['reis', '🧳', L('Wereldreis', 'World trip'), reis?.line || ''],
+    ['tijd', '⏳', L('Tijdmachine', 'Time machine'), L('Kies een jaar en kijk wat er toen was', 'Pick a year and see what was on')],
+    ['quiz', '❓', L('Zenderquiz', 'Channel quiz'), best ? L(`Welke zender is dit? Record: ${best}`, `Which channel is it? Best: ${best}`) : L('Welke zender is dit? Met 1 tot 4 spelers', 'Which channel is it? For 1 to 4 players')],
+    ['radar', '🗺️', L('Reisradar', 'Travel radar'), L(`${camsData.length} livecamera's op de wereldkaart`, `${camsData.length} live cams on the world map`)],
+  ].map(([id, ico, t, sub]) => `<button data-fun="${id}"><span class="bi" aria-hidden="true">${ico}</span><b>${t}</b><small>${sub}</small></button>`).join('');
+  li.onclick = (e) => { const b = e.target.closest('[data-fun]'); if (b) openFun(b.dataset.fun); };
+  return li;
+}
+// Uit een venster naar een zender.
+function funTune(c, msg) {
+  if (afstand?.remote) { tune(c); return; }
+  zapFx(c);
+  retro?.click();
+  tune(c);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (msg) toast(msg);
+}
+async function openFun(id, year) {
+  if (kidsOn()) return;
+  leaveFull();
+  try {
+    if (id === 'reis') reis?.open();
+    else if (id === 'tijd') {
+      (await import('./tijdmachine.js')).openTijdmachine({ lineups: state.lineups, ok: canPlay, year, play: (c, y) => funTune(c, `⏳ ${y}: ${c.name}`) });
+    } else if (id === 'radar') {
+      const cams = state.lineups.cams.filter((c) => c.cam && !storing.isDown(c)).map((c) => ({ c, ...c.cam, name: L(c.cam.nl, c.cam.en) }));
+      (await import('./reisradar.js')).openRadar({ cams, play: (c) => funTune(c, `📹 ${c.name}`) });
+    } else if (id === 'quiz') {
+      if (afstand?.remote) { toast(L('De quiz speel je op het scherm zelf.', 'Play the quiz on the screen itself.')); return; }
+      const names = new Set();
+      const lists = ['free', 'bbc', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'reality', 'comedy', 'oneshow', 'sport', 'news', 'nl', 'movies', 'mu_pop', 'mu_retro'];
+      const pool = lists.flatMap((l) => (state.lineups[l] || []).filter((c) => !c.yt && !c.geo && canPlay(c) && !names.has(c.name) && names.add(c.name)).map((c) => ({ c, group: l })));
+      if (pool.length < 12) { toast(L('Even geduld, de zenderlijst wordt nog geladen.', 'One moment, the channel list is still loading.')); return; }
+      if (autoz.on) autoZap(false);
+      multiview?.destroy(); multiview = null;
+      const was = !!state.current && !V().paused;
+      V().pause();
+      (await import('./quiz.js')).openQuiz({ pool, store, onClose: (c) => { renderList(); if (c) funTune(c, c.name); else if (was) V().play()?.catch?.(() => {}); } });
+    }
+  } catch { toast(L('Dit laadt nu niet. Controleer je verbinding.', 'This does not load right now. Check your connection.')); }
 }
 
 // ---------- Realtime programma ----------
@@ -668,6 +779,12 @@ function renderSettings() {
     b.classList.toggle('primary', on);
     b.setAttribute('aria-pressed', String(on));
   });
+  const learned = Object.entries(smaak.data.l);
+  const names = (n) => learned.filter(([, v]) => Math.sign(v) === n).map(([l]) => listName(l)).join(', ');
+  const gone = Object.values(smaak.data.c).filter((v) => v < 0).length;
+  $('smaak-uitleg').textContent = !smaak.knows ? L('Nog niets. Geef een duim tijdens Tony zapt voor je.', 'Nothing yet. Give a thumb while Tony zaps for you.')
+    : [names(1) && `${L('Vaker', 'More')}: ${names(1)}.`, names(-1) && `${L('Minder', 'Less')}: ${names(-1)}.`, gone && L(`Niet meer: ${gone} ${gone === 1 ? 'zender' : 'zenders'}.`, `Never: ${gone} ${gone === 1 ? 'channel' : 'channels'}.`)].filter(Boolean).join(' ');
+  $('btn-smaak').disabled = !smaak.knows;
   $('opt-zapsound').checked = store.get('zapSound', false);
   $('opt-m3u').value = store.get('m3u', '');
   $('opt-ccserver').value = ccServer();
@@ -1177,7 +1294,7 @@ let surpriseRetries = 0; // speelt de gekozen zender niet, dan meteen een andere
 
 function surprise(auto = false) {
   if (!auto) surpriseRetries = 0;
-  const pool = (kidsOn() ? KIDS_LISTS : SURPRISE_LISTS).flatMap((cc) => (state.lineups[cc] || []).filter((c) => plays(c, true) && !storing.isDown(c) && kidsAllowed(c)));
+  const pool = (kidsOn() ? KIDS_LISTS : SURPRISE_LISTS).flatMap((cc) => (state.lineups[cc] || []).filter((c) => plays(c, true) && !storing.isDown(c) && kidsAllowed(c) && !smaak.blocked(favKey(c))));
   if (!pool.length) { toast(L('Even geduld, de zenderlijst wordt nog geladen.', 'One moment, the channel list is still loading.')); return; }
   const id = (c) => `${c.country}:${c.key}`;
   const fresh = pool.filter((c) => c !== state.current && !surpriseRecent.includes(id(c)));
@@ -1253,8 +1370,11 @@ function showYt(c, eps = !c.yt.live.length) {
   $('placeholder').hidden = true;
   $('placeholder').onclick = null;
   const cc = store.get('cc', false);
+  // Verder waar je was. Niet als Tony zapt of als je samen kijkt: dan begint iedereen gelijk.
+  const keep = eps && !autoz.busy && !samen?.active;
+  const videos = keep ? verder.order(favKey(c), c.yt.eps) : eps ? c.yt.eps : c.yt.live;
   const opts = {
-    stage: $('stage'), videos: eps ? c.yt.eps : c.yt.live, live: !eps, title: c.name, lang: getLang(),
+    stage: $('stage'), videos, live: !eps, title: c.name, lang: getLang(),
     cc: cc ? ccLang() : '', soft: autoz.busy,
     on: (kind, x) => ytEvent(c, kind, x),
     onFail: () => {
@@ -1272,7 +1392,8 @@ function showYt(c, eps = !c.yt.live.length) {
   $('osd').classList.remove('dim');
   $('osd-number').textContent = c.number;
   $('btn-fav').classList.toggle('on', state.favorites.has(favKey(c)));
-  ytBar(c, eps);
+  ytBar(c, eps, videos[0].s);
+  if (videos[0].s) toast(L(`Verder waar je was: ${fmt(videos[0].s)}`, `Continuing where you were: ${fmt(videos[0].s)}`));
   applyCc();
   updateCc();
   updateTimeline();
@@ -1280,13 +1401,14 @@ function showYt(c, eps = !c.yt.live.length) {
   stuckWatch();
 }
 // Regel onder de knoppen: wat dit is, en de andere keuzes.
-function ytBar(c, eps) {
+function ytBar(c, eps, from = 0) {
   const bar = $('yt-bar');
   bar.innerHTML = '<span class="yt-what"></span><div class="yt-acts"></div>';
   bar.firstChild.textContent = c.yt.maker ? L('Nieuwste video\'s, via YouTube', 'Latest videos, via YouTube') : eps
     ? L(`Niet live: van ${c.yt.from}, via YouTube`, `Not live: from ${c.yt.from}, via YouTube`)
     : L('Officieel, via YouTube', 'Official, via YouTube');
   const add = (label, fn) => { const b = document.createElement('button'); b.className = 'pill small'; b.textContent = label; b.onclick = fn; bar.querySelector('.yt-acts').appendChild(b); };
+  if (from) add(L('Vanaf het begin', 'From the start'), () => { yt?.seekTo(0); yt?.video.play(); ytBar(c, eps); });
   if (yt.many) add(eps ? L('Volgende video', 'Next video') : L('Andere stream', 'Other stream'), () => yt?.next());
   if (!eps && c.yt.eps.length) add(L('Nederlands', 'Dutch episodes'), () => showYt(c, true));
   if (eps && c.yt.live.length) add('Live', () => showYt(c, false));
@@ -1305,11 +1427,14 @@ function ytEvent(c, kind, x) {
     updateTimeline();
     samenSoon();
     afstand?.local();
-  } else if (kind === 'time') { if (!scrubbing) updateTimeline(); }
+  } else if (kind === 'time') {
+    if (!scrubbing) updateTimeline();
+    if (!yt.live && !autoz.on && yt.playing) verder.note(favKey(c), yt.id, yt.title, yt.video.currentTime, yt.duration);
+  }
   else if (kind === 'seek') { updateTimeline(); samenSoon(); }
   else if (kind === 'volume') { if (!yt.video.muted) clearTimeout(ytMuted); afstand?.local(); }
   else if (kind === 'captions') { applyCc(); updateCc(); if (!$('cc-menu').hidden) ccMenu(); }
-  else if (kind === 'video') { ytState = ''; updateLive(); updateCc(); updateTimeline(); }
+  else if (kind === 'video') { if (!yt.live) ytBar(c, true); ytState = ''; updateLive(); updateCc(); updateTimeline(); }
   else if (kind === 'blocked') {
     stuckOff();
     updateTimeline();
@@ -1777,12 +1902,13 @@ video.addEventListener('playing', () => { moodRetry = false; });
 
 // ---------- Tony zapt voor je: elke paar minuten een andere zender ----------
 // Door alle categorieën heen, elke keer een andere. Gestart vanuit Stemming: binnen je stemming.
-const AUTOZAP_MS = 3 * 60e3;
+const TEMPI = [1, 3, 10, 30]; // minuten
+const autoZapMin = () => (TEMPI.includes(store.get('zapTempo', 3)) ? store.get('zapTempo', 3) : 3);
 const autoz = { on: false, due: 0, timer: 0, tick: 0, busy: false, fails: 0, recent: [], groups: [], mood: false, from: '' };
 const autoZapOn = () => autoz.on;
 function autoZapPick() {
   const ok = (c) => plays(c, true) && !storing.isDown(c) && !needsVpn(c) && (!state.current || favKey(c) !== favKey(state.current))
-    && !autoz.recent.includes(favKey(c)) && kidsAllowed(c);
+    && !autoz.recent.includes(favKey(c)) && kidsAllowed(c) && !smaak.blocked(favKey(c));
   if (autoz.mood && !kidsOn()) {
     const mood = MOODS(L).find((m) => m.id === state.mood) || MOODS(L)[0];
     autoz.from = `${mood.icon} ${mood.label}`;
@@ -1797,15 +1923,19 @@ function autoZapPick() {
   const pools = GROUPS().map((g) => ({
     id: g.id,
     lists: g.lists.filter((l) => g.id !== 'world' || world.has(l))
-      .map((l) => (state.lineups[l] || []).filter((c) => !c.radio && ok(c))).filter((l) => l.length),
+      .map((l) => ({ l, list: (state.lineups[l] || []).filter((c) => !c.radio && ok(c)) })).filter((x) => x.list.length),
   })).filter((g) => g.lists.length);
-  const any = (l) => l[Math.floor(Math.random() * l.length)];
+  // Kent hij je smaak, dan telt die mee. Eén op de vier keer kiest hij vrij: het blijft verrassen.
+  const taste = smaak.knows && !kidsOn() && Math.random() > 0.25;
+  const listW = (x) => (taste ? smaak.listW(x.l) : 1);
   const fresh = pools.filter((g) => !autoz.groups.includes(g.id));
-  const g = any(fresh.length ? fresh : pools);
-  if (!g) return null;
-  autoz.groups = [...autoz.groups, g.id].slice(-Math.max(1, Math.min(5, pools.length - 2)));
-  const c = any(any(g.lists));
-  return { c, why: kidsOn() ? '' : listName(c.country) };
+  const from = fresh.length ? fresh : pools;
+  if (!from.length) return null;
+  const g = smaak.any(from, (x) => { const w = x.lists.map(listW); const top = Math.max(...w); return top > 1 ? top : w.reduce((a, b) => a + b, 0) / w.length; });
+  autoz.groups = [...autoz.groups, g.id].slice(-Math.max(1, Math.min(smaak.knows ? 1 : 5, pools.length - 2)));
+  const { l, list } = smaak.any(g.lists, listW);
+  const c = smaak.any(list, (x) => (taste ? smaak.chW(favKey(x)) : 1));
+  return { c, why: kidsOn() ? '' : `${listName(c.country)}${smaak.likes(l) ? L(', want dat vind je leuk', ', because you like that') : ''}` };
 }
 function autoZapNext(first = false) {
   clearTimeout(autoz.timer);
@@ -1819,8 +1949,8 @@ function autoZapNext(first = false) {
   tune(pick.c);
   autoz.busy = false;
   if (!first) toast(`🔀 ${pick.c.name}${pick.why ? `: ${pick.why}` : ''}`);
-  autoz.due = Date.now() + AUTOZAP_MS;
-  autoz.timer = setTimeout(() => autoZapNext(), AUTOZAP_MS);
+  autoz.due = Date.now() + autoZapMin() * 60e3;
+  autoz.timer = setTimeout(() => autoZapNext(), autoZapMin() * 60e3);
   autoZapBar();
 }
 function autoZapBar() {
@@ -1832,11 +1962,34 @@ function autoZapBar() {
   if (!bar.firstChild) {
     bar.innerHTML = `<span class="samen-ico" aria-hidden="true">🔀</span>
       <div class="samen-info"><p class="samen-title">${L('Tony zapt voor je', 'Tony zaps for you')}</p><p class="samen-sub"></p></div>
-      <button class="pill small" data-now>${L('Nu', 'Now')}</button>
-      <button class="icon-btn small" data-stop aria-label="${L('Stop met zappen', 'Stop zapping')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+      <button class="icon-btn small" data-stop aria-label="${L('Stop met zappen', 'Stop zapping')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="az-acts"><button class="pill small" data-tempo></button>
+        ${kidsOn() ? '' : `<button class="pill small" data-duim="1" aria-label="${L('Leuk: vaker zoiets', 'Like: more of this')}" title="${L('Vaker zoiets', 'More of this')}">👍</button><button class="pill small" data-duim="-1" aria-label="${L('Niet leuk: deze niet meer', 'Dislike: not this one again')}" title="${L('Deze niet meer', 'Not this one again')}">👎</button>`}
+        <button class="pill small" data-now>${L('Volgende', 'Next')}</button></div>`;
     bar.querySelector('[data-now]').onclick = () => autoZapNext();
     bar.querySelector('[data-stop]').onclick = () => autoZap(false);
+    bar.querySelector('[data-tempo]').onclick = () => {
+      const min = TEMPI[(TEMPI.indexOf(autoZapMin()) + 1) % TEMPI.length];
+      store.set('zapTempo', min);
+      clearTimeout(autoz.timer);
+      autoz.due = Date.now() + min * 60e3;
+      autoz.timer = setTimeout(() => autoZapNext(), min * 60e3);
+      autoZapBar();
+    };
+    bar.querySelectorAll('[data-duim]').forEach((b) => (b.onclick = () => {
+      const c = state.current;
+      if (!c) return;
+      const now = smaak.thumb(favKey(c), c.country, Number(b.dataset.duim));
+      if (now < 0) { autoZapNext(); toast(L(`${c.name} komt niet meer langs. Wissen kan bij Instellingen.`, `${c.name} will not come by again. You can clear this in Settings.`)); return; }
+      autoZapBar();
+      toast(now ? L(`👍 Vaker iets uit "${listName(c.country)}".`, `👍 More from "${listName(c.country)}".`) : L('Oké, vergeten.', 'OK, forgotten.'));
+    }));
   }
+  const tempo = bar.querySelector('[data-tempo]');
+  tempo.textContent = `⏱ ${autoZapMin()} min`;
+  tempo.setAttribute('aria-label', L(`Elke ${autoZapMin()} minuten zappen. Tik voor een ander tempo.`, `Zapping every ${autoZapMin()} minutes. Tap to change.`));
+  const vote = state.current ? smaak.vote(favKey(state.current)) : 0;
+  bar.querySelectorAll('[data-duim]').forEach((b) => { const on = Number(b.dataset.duim) === vote; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
   bar.querySelector('.samen-sub').textContent = L(`${autoz.from} · volgende zender over ${mmss}`, `${autoz.from} · next channel in ${mmss}`);
 }
 function autoZap(on) {
@@ -1852,7 +2005,7 @@ function autoZap(on) {
   autoz.mood = state.view === 'mood';
   autoZapNext(true);
   autoz.tick = setInterval(autoZapBar, 1000);
-  toast(L('Tony zapt voor je: elke 3 minuten een andere zender. Zelf een zender kiezen stopt het.', 'Tony zaps for you: a different channel every 3 minutes. Picking a channel yourself stops it.'));
+  { const m = autoZapMin(); toast(L(`Tony zapt voor je: elke ${m === 1 ? 'minuut' : `${m} minuten`} een andere zender. Zelf een zender kiezen stopt het.`, `Tony zaps for you: a different channel every ${m === 1 ? 'minute' : `${m} minutes`}. Picking a channel yourself stops it.`)); }
 }
 
 // ---------- Praat tegen Tony ----------
@@ -1903,6 +2056,7 @@ function voice(alts) {
     if (r === null) toast(L('Deze zender heeft geen ondertiteling.', 'This channel has no subtitles.'));
     return ok;
   }
+  if (cmd.act === 'fun') { openFun(cmd.q, cmd.n); return ok; }
   if (cmd.act === 'teletext') { if (!kidsOn()) teletekst(); return ok; }
   if (cmd.act === 'surprise') { surprise(); return ok; }
   if (cmd.act === 'autozap') { if (remote) act('autozap'); else autoZap(!!cmd.n); return ok; }
@@ -1961,7 +2115,7 @@ function listByName(q) {
   if (want.length < 3) return null;
   const all = tabs().filter((t) => !kidsOn() || KIDS_LISTS.includes(t.code));
   return (all.find((t) => plain(t.label) === want)
-    || all.find((t) => t.code === ({ film: 'movies', films: 'movies', movies: 'movies', nieuws: 'news', tuin: 'green', tuinieren: 'green', moestuin: 'green', ambacht: 'green', garden: 'green', gardening: 'green', filosofie: 'mind', philosophy: 'mind', news: 'news', muziek: 'music', music: 'music', sport: 'sport', sports: 'sport', kinderen: 'kids', kids: 'kids', hockey: 'sp_hockey', icehockey: 'sp_hockey', zeilen: 'sp_sail', sailing: 'sp_sail', wintersport: 'sp_winter', wintersports: 'sp_winter', atletiek: 'sp_athl', wielrennen: 'sp_athl', cameras: 'cams', livecameras: 'cams', makers: 'make', kortefilms: 'short', shortfilms: 'short', regionaal: 'nl', formule1: 'cars' }[want])))?.code || null;
+    || all.find((t) => t.code === ({ film: 'movies', films: 'movies', movies: 'movies', nieuws: 'news', tuin: 'green', tuinieren: 'green', moestuin: 'green', ambacht: 'green', garden: 'green', gardening: 'green', filosofie: 'mind', philosophy: 'mind', news: 'news', muziek: 'music', music: 'music', sport: 'sport', sports: 'sport', kinderen: 'kids', kids: 'kids', hockey: 'sp_hockey', icehockey: 'sp_hockey', zeilen: 'sp_sail', sailing: 'sp_sail', beleef: 'fun', wintersport: 'sp_winter', wintersports: 'sp_winter', atletiek: 'sp_athl', wielrennen: 'sp_athl', cameras: 'cams', livecameras: 'cams', makers: 'make', kortefilms: 'short', shortfilms: 'short', regionaal: 'nl', formule1: 'cars' }[want])))?.code || null;
 }
 
 // Niets meer kijken (kinderprofiel: tijd is op, of een zender die er niet in hoort).
@@ -2025,7 +2179,7 @@ function moreMenu() {
     !kidsOn() && ['samen', '👥', samen?.active ? L('Samen kijken: link delen', 'Watching together: share link') : L('Samen kijken', 'Watch together'), L('Kijk op afstand met vrienden', 'Watch remotely with friends')],
     !kidsOn() && (afstand?.screen || matchMedia('(hover: hover)').matches) && ['remote', '📱', afstand?.screen ? L('Afstandsbediening: QR-code', 'Remote: QR code') : L('Bedien met je telefoon', 'Control with your phone'), L('Scan de QR-code met je telefoon', 'Scan the QR code with your phone')],
     player.captionTracks().length && !kidsOn() && ['recap', '✨', L('Wat heb ik gemist?', 'What did I miss?'), L('De laatste 5 minuten in het kort', 'The last 5 minutes in brief')],
-    ['autozap', '🔀', autoz.on ? L('Stop met zappen', 'Stop zapping') : L('Tony zapt voor je', 'Tony zaps for you'), state.view === 'mood' ? L('Elke 3 minuten iets anders in je stemming', 'Something else in your mood every 3 minutes') : L('Elke 3 minuten iets anders, uit alle categorieën', 'Something else every 3 minutes, from all categories')],
+    ['autozap', '🔀', autoz.on ? L('Stop met zappen', 'Stop zapping') : L('Tony zapt voor je', 'Tony zaps for you'), state.view === 'mood' ? L('Steeds iets anders in je stemming', 'Always something else in your mood') : L('Steeds iets anders, uit alle categorieën', 'Always something else, from all categories')],
     !kidsOn() && ['tekst', '📟', L('Teletekst', 'Teletext'), L('De gids zoals vroeger', 'The guide, old style')],
     yt && ['pip', '⧉', L('Beeld-in-beeld', 'Picture-in-picture'), L('Verder kijken in een klein beeld', 'Keep watching in a small picture')],
     ['help', '🔧', L('Werkt niet?', 'Not working?'), L('Controleer zender, internet en VPN', 'Check channel, internet and VPN')],
@@ -2176,6 +2330,23 @@ function bind() {
     if (kidsOn() && b.dataset.view === 'settings') { kids.disable(); return; }
     state.view = b.dataset.view; render(); window.scrollTo({ top: 0 });
   }));
+  $('btn-smaak').onclick = () => { smaak.clear(); renderSettings(); toast(L('Tony begint opnieuw met leren.', 'Tony starts learning from scratch.')); };
+  reis = setupReis({
+    store, toast, play: (c) => funTune(c), current: () => state.current, playing: () => !!state.current && !V().paused,
+    // Per land wat hier nu speelt: zenders met een landcode en de livecamera's daar. Nederland is thuis.
+    places: () => {
+      const out = {};
+      const seen = new Set();
+      for (const c of Object.values(state.lineups).flat()) {
+        const m = c.cam ? c.cam.cc : /\.([a-z]{2})(?:@|$)/.exec(c.id || '')?.[1];
+        const cc = m === 'uk' ? 'gb' : m;
+        if (!cc || cc === 'nl' || c.country === 'own' || seen.has(c.key) || !canPlay(c)) continue;
+        seen.add(c.key);
+        (out[cc] ??= []).push(c);
+      }
+      return out;
+    },
+  });
   $('search').oninput = (e) => { state.query = e.target.value; renderList(); };
   $('btn-surprise').onclick = () => surprise();
   $('btn-refresh').onclick = async () => {

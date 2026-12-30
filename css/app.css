@@ -1158,3 +1158,95 @@ body.tv-mode .yt-dock { padding-bottom: var(--safe-bottom); }
   body:not(.tv-mode) .player-wrap:not(:fullscreen) .yt-bar { flex-wrap: wrap; }
   body:not(.tv-mode) .player-wrap:not(:fullscreen) .yt-what { flex-basis: 100%; }
 }
+
+/* ---------- Tony zapt: tempo en duimen ---------- */
+.autozap-bar { flex-wrap: wrap; }
+.autozap-bar .samen-info { display: block; }
+.az-acts { display: flex; gap: 6px; flex: 1 0 100%; }
+.az-acts .pill { min-height: 34px; }
+.az-acts .pill:not(.primary) { color: var(--text); }
+.az-acts [data-now] { margin-left: auto; }
+@media (min-width: 560px) { .az-acts { flex: none; order: 1; } .autozap-bar [data-stop] { order: 2; } }
+
+/* ---------- Zoeken op programma en verder kijken ---------- */
+.list-head { list-style: none; padding: 14px 16px 4px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.prog-when { flex: none; width: 48px; text-align: center; font-size: 13px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.verder-bar { display: block; height: 3px; margin-top: 6px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.verder-bar i { display: block; height: 100%; background: var(--accent); }
+
+/* ---------- Beleef ---------- */
+.beleef { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 16px; }
+.beleef button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 132px; padding: 14px; text-align: left; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); color: var(--text); }
+.beleef button:active { background: var(--panel-2); }
+.beleef .bi { font-size: 30px; line-height: 1.2; }
+.beleef b { font-size: 15px; }
+.beleef small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+body.venster-open { overflow: hidden; }
+.venster { z-index: 74; }
+.venster .sheet { max-width: 560px; max-height: 92dvh; }
+.venster-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.venster-head div { flex: 1; min-width: 0; }
+.venster-head h2 { margin: 0; font-size: 18px; }
+.venster-head small, .venster-body small { color: var(--muted); }
+.venster-ico { font-size: 30px; }
+.venster-body p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; }
+.venster-body h3 { margin: 16px 0 8px; font-size: 14px; }
+.venster .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.venster .pill:not(.primary) { color: var(--text); }
+.venster .chips .pill { min-height: 36px; text-align: left; }
+.venster .pill.primary small { color: inherit; }
+.venster .link-btn { background: none; color: var(--muted); text-decoration: underline; font-size: 13px; padding: 8px 0; }
+
+/* Wereldreis */
+.reis-kaart { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 14px; margin-bottom: 12px; background: var(--panel-2); }
+.reis-vlag { font-size: 52px; line-height: 1; }
+.reis-kaart h3 { margin: 0; font-size: 24px; }
+.reis-kaart p { margin: 2px 0 0; color: var(--accent-2); }
+.reis-pas { border-top: 1px solid var(--line); padding-top: 14px; }
+.reis-pas small { font-weight: 400; }
+.stempels { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; padding: 4px; }
+.stempels p { grid-column: 1 / -1; }
+.stempel { --ink: hsl(var(--h) 55% 68%); display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; padding: 8px; text-align: center; transform: rotate(var(--r));
+  border: 2px solid var(--ink); border-radius: 50%; outline: 1px dashed var(--ink); outline-offset: -7px; color: var(--ink); }
+.stempel span { font-size: 20px; }
+.stempel b { font-size: 11.5px; line-height: 1.15; overflow-wrap: anywhere; }
+.stempel small { color: inherit; font-size: 10px; }
+
+/* Tijdmachine */
+.tijd-jaar.tijd-jaar { margin: 0; text-align: center; font-size: 64px; font-weight: 800; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tijd-dial { width: 100%; height: 34px; accent-color: var(--accent); }
+.tijd-tens { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.tijd-tens button { min-width: 34px; min-height: 34px; color: var(--muted); font-size: 13px; }
+.tijd-feit { min-height: 41px; text-align: center; color: var(--muted); }
+
+/* Zenderquiz */
+.quiz-beeld { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.quiz-beeld video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.75); transition: transform .6s ease; }
+.quiz-beeld.open video { transform: none; }
+.quiz-wacht { position: absolute; inset: 0; display: grid; place-items: center; background: #000; color: var(--muted); font-size: 14px; }
+.quiz-stand { display: flex; justify-content: space-between; margin: 12px 0 8px; font-size: 14px; }
+.quiz-tijd { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.quiz-tijd i { display: block; width: 100%; height: 100%; background: var(--accent); }
+.quiz-keuze { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.quiz-keuze .pill { min-height: 48px; border-radius: 12px; font-size: 14px; }
+.quiz-keuze .pill:disabled { opacity: .6; }
+.quiz-keuze .pill.goed { background: #1f7a4d; color: #fff; opacity: 1; }
+.quiz-keuze .pill.fout { background: #8c2f39; color: #fff; opacity: 1; }
+.quiz-uit { min-height: 84px; }
+.quiz-eind.quiz-eind { text-align: center; font-size: 48px; font-weight: 800; color: var(--accent); }
+.quiz-lijst { list-style: none; margin: 0 0 12px; padding: 0; }
+.quiz-lijst li { display: flex; justify-content: space-between; padding: 10px 4px; border-top: 1px solid var(--line); }
+
+/* Reisradar */
+.venster.radar .sheet { max-width: 900px; }
+.radar-map { border-radius: 12px; overflow: hidden; background: #0f1b2e; }
+.radar-map svg { display: block; width: 100%; height: auto; fill: none; stroke: none; aspect-ratio: 2.5; cursor: pointer; }
+.radar-map .land { fill: #2d4a45; stroke: none; }
+.radar-map .night { fill: #04070f; opacity: .5; }
+.radar-map circle { fill: var(--accent); stroke: #0b0d12; }
+.radar-map circle.dark { fill: #9db4ff; }
+.radar-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 14px; }
+.radar-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 0; text-align: left; color: var(--text); font-size: 14px; border-top: 1px solid var(--line); }
+.radar-list b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) { .radar-map svg { aspect-ratio: 1.7; } }
+@media (prefers-reduced-motion: reduce) { .quiz-beeld video { transition: none; } }

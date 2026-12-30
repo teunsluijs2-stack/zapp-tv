@@ -50,7 +50,7 @@ const MOOD_WORDS = [
 
 /**
  * Zet gesproken tekst om in een opdracht: { act, n?, q?, text }.
- * act: zap, play, pause, live, mute, unmute, vol, cc, teletext, surprise, autozap, num, view, off, what, channel.
+ * act: zap, play, pause, live, mute, unmute, vol, cc, teletext, fun, surprise, autozap, num, view, off, what, channel.
  */
 export function parseCommand(raw) {
   const t = tidy(raw);
@@ -71,6 +71,10 @@ export function parseCommand(raw) {
   if (has(/\bharder\b|\blouder\b|volume (omhoog|up)|meer geluid|turn it up/)) return { act: 'vol', n: 20 };
   if (has(/\bzachter\b|\bstiller\b|quieter|\bsofter\b|volume (omlaag|down)|minder geluid|turn it down/)) return { act: 'vol', n: -20 };
   if (has(/ondertitel|subtitle|caption|\bcc\b/)) return { act: 'cc', n: has(/\b(uit|off)\b/) ? 0 : has(/\b(aan|on)\b/) ? 1 : -1 };
+  if (has(/quiz/)) return { act: 'fun', q: 'quiz' };
+  if (has(/wereldreis|world trip|paspoort/)) return { act: 'fun', q: 'reis' };
+  if (has(/reisradar|travel radar|wereldkaart|world map/)) return { act: 'fun', q: 'radar' };
+  if (has(/tijdmachine|time machine/)) return { act: 'fun', q: 'tijd', n: Number(/\b(19[5-9]\d|20\d\d)\b/.exec(t)?.[1]) || 0 };
   if (has(/teletekst|teletext|tekst tv/)) return { act: 'teletext' };
   if (has(/^verras|\bverras me|^surprise|iets anders|something else|maakt niet uit|whatever/)) return { act: 'surprise' };
   if (is(/^(wat (is dit|kijk ik|is dit voor (zender|programma)|is er op|is op)|what (is this|s this|am i watching))\b/)) return { act: 'what' };

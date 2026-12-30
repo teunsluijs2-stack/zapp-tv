@@ -15,13 +15,13 @@ const SEASONAL = { kerst: XMAS, halloween: SPOOKY };
 export const MOODS = (L) => {
   const list = [
   { id: 'laugh', icon: '😂', label: L('Lachen', 'Laugh'), lists: ['comedy', 'adultswim', 'games', 'reality'], words: /comed|funny|laugh|sitcom|stand.?up|prank|fail|gags|bloopers|parody/i },
-  { id: 'relax', icon: '🛋️', label: L('Rustig', 'Relax'), lists: ['chill', 'blue', 'nature', 'travel', 'food', 'home', 'green', 'mu_calm'], words: /nature|travel|cook|bak|garden|relax|ocean|wild|island|journey|kitchen|home/i },
-  { id: 'learn', icon: '🧠', label: L('Leren', 'Learn'), lists: ['history', 'space', 'blue', 'nature', 'cars'], words: /histor|scien|documentar|how |secret|ancient|planet|space|war|universe|engineer|discover|invent/i },
+  { id: 'relax', icon: '🛋️', label: L('Rustig', 'Relax'), lists: ['chill', 'cams', 'blue', 'nature', 'travel', 'food', 'home', 'green', 'mu_calm'], words: /nature|travel|cook|bak|garden|relax|ocean|wild|island|journey|kitchen|home/i },
+  { id: 'learn', icon: '🧠', label: L('Leren', 'Learn'), lists: ['history', 'space', 'make', 'blue', 'nature', 'cars'], words: /histor|scien|documentar|how |secret|ancient|planet|space|war|universe|engineer|discover|invent/i },
   { id: 'thrill', icon: '🔥', label: L('Thrill', 'Thrills'), lists: ['crime', 'm_action', 'odd', 'sp_fight'], words: /murder|crime|killer|detective|horror|thrill|myster|ghost|haunt|fight|case|investigat/i },
   { id: 'love', icon: '💕', label: L('Liefde', 'Love'), lists: ['m_romance', 'series'], words: /love|romance|romantic|wedding|heart|kiss|christmas|bride/i },
   { id: 'music', icon: '🎵', label: L('Muziek', 'Music'), lists: ['mu_live', 'mu_pop', 'mu_dance', 'mu_retro', 'mu_urban', 'mu_rock'], words: /live|concert|festival|hits|session/i },
-  { id: 'kids', icon: '🧸', label: 'Kids', lists: ['k_small', 'k_toons', 'k_anime', 'kids'], words: null },
-  { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sp_foot', 'sp_hockey', 'sport', 'sp_odd', 'sp_action'], words: /\blive\b|vs\.?|match|final|highlights|game/i },
+  { id: 'kids', icon: '🧸', label: 'Kids', lists: ['k_nl', 'k_small', 'k_toons', 'k_learn', 'k_anime', 'kids'], words: null },
+  { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sp_foot', 'sp_winter', 'sp_hockey', 'sport', 'sp_ball', 'sp_athl', 'sp_sail', 'sp_odd', 'sp_action'], words: /\blive\b|vs\.?|match|final|highlights|game/i },
   ];
   const s = season();
   if (SEASONAL[s]) list.unshift(SEASONAL[s](L));

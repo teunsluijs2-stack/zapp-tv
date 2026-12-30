@@ -91,11 +91,11 @@ let castApi = null;
 const xmasTime = () => season() === 'kerst' || season() === 'oud';
 const GROUPS = () => (kidsOn() ? [{ id: 'kids', icon: '🧸', label: 'Kids', lists: KIDS_LISTS }] : [
   ...(xmasTime() ? [{ id: 'xmas', icon: '🎄', label: L('Kerst', 'Xmas'), lists: ['xmas'] }] : []),
-  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'bbc', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games'] },
+  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'cams', 'make', 'short', 'bbc', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games'] },
   { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['live', 'blue', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'green', 'mind'] },
   { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies', 'oneshow', 'series', 'm_action', 'm_romance', 'm_classic', 'm_family'] },
-  { id: 'kids', icon: '🧸', label: 'Kids', lists: ['kids', 'k_small', 'k_toons', 'k_anime'] },
-  { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sport', 'sp_foot', 'sp_hockey', 'sp_sail', 'sp_fight', 'sp_action', 'sp_odd'] },
+  { id: 'kids', icon: '🧸', label: 'Kids', lists: ['kids', 'k_nl', 'k_small', 'k_toons', 'k_learn', 'k_anime'] },
+  { id: 'sport', icon: '⚽', label: 'Sport', lists: ['sport', 'sp_foot', 'sp_sail', 'sp_winter', 'sp_hockey', 'sp_ball', 'sp_athl', 'sp_action', 'sp_fight', 'sp_odd'] },
   { id: 'music', icon: '🎵', label: L('Muziek', 'Music'), lists: ['music', 'mu_live', 'mu_radio', 'mu_pop', 'mu_dance', 'mu_retro', 'mu_urban', 'mu_rock', 'mu_jazz', 'mu_calm', 'mu_latin'] },
   { id: 'news', icon: '📰', label: L('Nieuws', 'News'), lists: ['news', 'nw_eu', 'nw_am', 'nw_asia', 'nw_mea', 'nw_biz', 'nw_weather'] },
   { id: 'world', icon: '🌍', label: L('Landen', 'World'), lists: ['top', 'nl', 'de', 'be', 'es', 'uk', 'us', 'ca', 'in', 'af', 'me'] },
@@ -112,8 +112,10 @@ function tabs() {
   const names = {
     xmas: L('🎄 Kerst', '🎄 Xmas'), free: '✨ Mix', odd: L('🦄 Curiosa', '🦄 Oddities'), chill: '🐌 Slow TV', bbc: '🇬🇧 BBC', comedy: '😂 Comedy', reality: '🎭 Reality',
     games: L('🎲 Spelshows', '🎲 Game shows'),
-    kids: L('🧸 Alles', '🧸 All'), k_small: L('👶 Peuters', '👶 Toddlers'), k_toons: L('🦸 Tekenfilms', '🦸 Cartoons'), k_anime: '🍥 Anime & manga',
+    kids: L('🧸 Alles', '🧸 All'), k_small: L('👶 Peuters', '👶 Toddlers'), k_toons: L('🦸 Tekenfilms', '🦸 Cartoons'), k_anime: '🍥 Anime & manga', k_nl: L('🇳🇱 In het Nederlands', '🇳🇱 In Dutch'), k_learn: L('🔬 Ontdekken', '🔬 Learning'),
+    cams: L('📹 Livecamera\'s', '📹 Live cams'), make: L('🔧 Makers', '🔧 Makers'), short: L('🎞️ Korte films', '🎞️ Short films'),
     sport: L('🏅 Alles', '🏅 All'), sp_foot: L('⚽ Voetbal', '⚽ Football'), sp_hockey: L('🏒 IJshockey', '🏒 Ice hockey'), sp_sail: L('⛵ Zeilen', '⛵ Sailing'), sp_fight: L('🥊 Vechtsport', '🥊 Combat'),
+    sp_winter: L('⛷️ Wintersport', '⛷️ Winter sports'), sp_ball: L('🏐 Balsporten', '🏐 Ball sports'), sp_athl: L('🏃 Atletiek & fietsen', '🏃 Athletics & cycling'),
     sp_action: L('🏄 Actie & motor', '🏄 Action & motor'), sp_odd: L('🎳 Bijzonder', '🎳 Unusual'),
     oneshow: L('🔁 Eén show', '🔁 One show'), series: '📺 Series',
     mu_live: L('🎤 Concerten', '🎤 Concerts'), mu_radio: '📻 Radio', mu_dance: '💃 Dance', mu_calm: L('🌙 Rustig', '🌙 Calm'),
@@ -254,6 +256,7 @@ function renderTabs() {
   }
   const current = groupOf(state.country);
   const pick = (code) => {
+    state.query = ''; $('search').value = '';
     state.country = code; store.set('country', code); store.set('group.' + groupOf(code).id, code);
     render();
     // Vast bovenin tijdens scrollen: na een keuze naar het begin van de nieuwe lijst.
@@ -307,7 +310,8 @@ function setupStickyTabs() {
   const measure = () => {
     const wide = matchMedia('(min-width: 900px)').matches;
     const pw = $('player-wrap');
-    stickTopPx = wide ? document.querySelector('.topbar').offsetHeight : (parseFloat(getComputedStyle(pw).top) || 0) + pw.offsetHeight;
+    const low = matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    stickTopPx = wide || low ? document.querySelector('.topbar').offsetHeight : (parseFloat(getComputedStyle(pw).top) || 0) + pw.offsetHeight;
     document.documentElement.style.setProperty('--tabs-top', stickTopPx + 'px');
     document.documentElement.style.setProperty('--tabs-h', (nav.classList.contains('stuck') ? nav.offsetHeight : 84) + 'px');
     check();
@@ -326,7 +330,12 @@ function setupStickyTabs() {
 }
 
 // Naam van een lijst zonder icoon, bijvoorbeeld voor Favorieten.
-const listName = (code) => (tabs().find((t) => t.code === code)?.label || code).replace(/^\S+\s/, '');
+// De eerste lijst van een groep heet in de balk Alles of Mix; los genoemd zegt de groep meer.
+const listName = (code) => {
+  const t = tabs().find((x) => x.code === code);
+  const name = (t?.label || code).replace(/^\S+\s/, '');
+  return /^(Alles|All|Mix)$/.test(name) ? GROUPS().find((g) => g.id === t.group)?.label || name : name;
+};
 
 // Herkomst van een zender uit de iptv-org-ID: "DW.de@English" -> 🇩🇪 Engels.
 const LANGS = {
@@ -347,6 +356,36 @@ function initials(name) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
 
+// Zoeken gaat door alle zenders (in het kinderprofiel: alle kinderzenders). De lijst die open staat
+// gaat voor, en dezelfde zender uit meer lijsten staat er één keer, het liefst een die hier speelt.
+function searchAll(q) {
+  const here = currentList();
+  if (/^\d+$/.test(q)) {
+    const n = here.filter((c) => String(c.number) === q);
+    if (n.length) return n;
+  }
+  const flat = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const want = flat(q);
+  const score = (c) => {
+    const names = [c.name, ...(c.aliases || [])].map(flat);
+    if (names.includes(want)) return 4;
+    if (names[0].startsWith(want)) return 3;
+    if (names.some((a) => a.split(/[^a-z0-9]+/).some((w) => w.startsWith(want)))) return 2;
+    return names.some((a) => a.includes(want)) ? 1 : 0;
+  };
+  const how = (c) => (plays(c, true) && !needsVpn(c) && !storing.isDown(c) ? 2 : plays(c) ? 1 : 0);
+  const best = new Map();
+  const lists = GROUPS().flatMap((g) => g.lists);
+  for (const c of [...here, ...lists.flatMap((l) => state.lineups[l] || [])]) {
+    const s = kidsAllowed(c) ? score(c) : 0;
+    if (!s) continue;
+    const k = flat(c.name);
+    const o = best.get(k);
+    if (!o || how(c) > how(o.c)) best.set(k, { c, s, at: o?.at ?? best.size });
+  }
+  return [...best.values()].sort((a, b) => b.s - a.s || a.at - b.at).slice(0, 80).map((x) => x.c);
+}
+
 let lastListKey = '';
 function renderList() {
   const ul = $('channel-list');
@@ -359,7 +398,7 @@ function renderList() {
   if (state.view === 'settings') return renderSettings();
 
   const q = state.query.trim().toLowerCase();
-  let list = currentList().filter((c) => !q || c.name.toLowerCase().includes(q) || c.aliases?.some((a) => a.toLowerCase().includes(q)) || String(c.number) === q);
+  let list = q ? searchAll(q) : currentList();
   // Zenders met een gemelde storing zakken naar het eind (niet in de gids: daar telt de volgorde van de omroep).
   if (state.view !== 'guide') list = [...list.filter((c) => !storing.isDown(c)), ...list.filter((c) => storing.isDown(c))];
   ul.innerHTML = '';
@@ -407,7 +446,7 @@ function renderList() {
       : `<div class="ch-logo fallback">${initials(c.name)}</div>`;
     const sub = [
       state.view === 'mood' && moodWhy.get(c) ? `<span class="ok">${moodWhy.get(c)}</span>` : '',
-      state.view === 'fav' || state.view === 'mood' ? listName(c.country) : '',
+      q || state.view === 'fav' || state.view === 'mood' ? listName(c.country) : '',
       storing.isDown(c) ? `<span class="warn">⚠️ ${L('storing gemeld', 'outage reported')}</span>` : '',
       ['news', 'movies', 'free', 'fav'].includes(state.view === 'fav' ? 'fav' : c.country) ? origin(c) : '',
       c.part247 ? '' : `<span class="warn">${L('niet 24/7', 'not 24/7')}</span>`,
@@ -703,6 +742,7 @@ function sheetHead(title, sub) {
 // Tv-modus met VPN: een tv (AirPlay, Chromecast) haalt een zender zelf op en kijkt dus niet
 // via de VPN van je telefoon. Spiegelen laat de telefoon de zender via de VPN spelen.
 function vpnTvSheet(kind) {
+  leaveFull();
   const c = state.current;
   const ios = kind === 'ios';
   const via = `${flagOf(vpnWhere())} ${inCountry(vpnWhere())}`;
@@ -761,12 +801,15 @@ function tvMode(on) {
 function ytPip() {
   toast(matchMedia('(hover: hover)').matches
     ? L('Klik twee keer met rechts op het beeld en kies Beeld-in-beeld.', 'Right-click the picture twice and choose Picture in picture.')
-    : L('Zet het beeld met de knop van YouTube op volledig scherm; daar vind je beeld-in-beeld, als je telefoon dat toelaat.', 'Use the YouTube button for full screen; picture-in-picture is there, if your phone allows it.'));
+    : document.fullscreenEnabled
+      ? L('Zet het beeld op volledig scherm en ga dan naar je beginscherm. Beeld-in-beeld start als je telefoon dat toelaat.', 'Go full screen, then go to your home screen. Picture-in-picture starts if your phone allows it.')
+      : L('Zet het beeld met de knop van YouTube op volledig scherm; daar vind je beeld-in-beeld, als je telefoon dat toelaat.', 'Use the YouTube button for full screen; picture-in-picture is there, if your phone allows it.'));
 }
 
 // Een YouTube-zender naar de tv: dat doet YouTube zelf, met zijn eigen cast- en AirPlay-knop.
 function ytTvSheet() {
   if (!yt) return;
+  leaveFull();
   const ios = !!video.webkitShowPlaybackTargetPicker && matchMedia('(pointer: coarse)').matches;
   const c = state.current;
   sheetHead(L('Naar je tv', 'To your TV'), L(`${c.name} speelt via YouTube`, `${c.name} plays via YouTube`));
@@ -790,6 +833,7 @@ function ytTvSheet() {
 }
 
 function castSheet(kind) {
+  leaveFull();
   const android = /Android/.test(navigator.userAgent);
   const body = $('cast-body');
   sheetHead(L('Naar je tv casten', 'Cast to your TV'), L('De Android-versie van AirPlay', 'The Android version of AirPlay'));
@@ -1094,6 +1138,8 @@ function tune(c) {
   surprising = false;
   state.current = c;
   tunedAt = Date.now();
+  // Liggende telefoon: de speler staat niet vast, dus terug naar het beeld.
+  if (matchMedia('(orientation: landscape) and (max-height: 520px)').matches) window.scrollTo({ top: 0, behavior: 'smooth' });
   store.set('last', { country: c.country, key: c.key });
   if (!c.yt) ytOff();
   if (c.external) {
@@ -1125,7 +1171,7 @@ function tune(c) {
 
 // ---------- Verras me: een willekeurige zender uit Ontdek, Films en NL regio ----------
 
-const SURPRISE_LISTS = ['free', 'live', 'bbc', 'blue', 'oneshow', 'sp_odd', 'sp_hockey', 'sp_sail', 'odd', 'chill', 'comedy', 'reality', 'games', 'sport', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'green', 'mind', 'movies', 'nl'];
+const SURPRISE_LISTS = ['free', 'cams', 'make', 'short', 'sp_winter', 'sp_ball', 'sp_athl', 'live', 'bbc', 'blue', 'oneshow', 'sp_odd', 'sp_hockey', 'sp_sail', 'odd', 'chill', 'comedy', 'reality', 'games', 'sport', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'green', 'mind', 'movies', 'nl'];
 const surpriseRecent = [];
 let surpriseRetries = 0; // speelt de gekozen zender niet, dan meteen een andere
 
@@ -1163,6 +1209,29 @@ function dock(on) {
   $('yt-dock').hidden = !on;
   $('player-wrap').classList.toggle('yt-on', on);
 }
+// Het beeld krijgt niet meer hoogte dan er over is naast de knoppen, zodat die nooit achter de
+// onderbalk vallen (laptop, balken van Tony zapt of samen kijken erbij).
+function fitYt() {
+  if (!yt) return;
+  const wrap = $('player-wrap');
+  const top = parseFloat(getComputedStyle(wrap).top) || document.querySelector('.topbar').offsetHeight;
+  const rest = wrap.offsetHeight - $('stage').offsetHeight;
+  const nav = document.querySelector('.bottombar').offsetHeight;
+  wrap.style.setProperty('--yt-max', `${Math.max(202, innerHeight - top - nav - rest - 6)}px`);
+}
+new ResizeObserver(() => fitYt()).observe($('yt-dock'));
+new ResizeObserver(() => fitYt()).observe($('autozap-bar'));
+new ResizeObserver(() => fitYt()).observe($('samen-bar'));
+addEventListener('resize', () => fitYt());
+// Na een klik in het beeld luisteren de toetsen naar YouTube. Gaat de muis eruit, dan weer naar Tony TV.
+document.addEventListener('pointerover', (e) => {
+  if (yt && e.pointerType === 'mouse' && document.activeElement === yt.frame) { yt.frame.blur(); window.focus(); }
+});
+// Volledig scherm verlaten: nodig voor vensters die buiten de speler staan.
+function leaveFull() {
+  if (document.body.classList.contains('tv-mode')) tvMode(false);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
 function ytOff() {
   if (!yt) return;
   yt.destroy();
@@ -1170,7 +1239,7 @@ function ytOff() {
   clearTimeout(ytMuted);
   dock(false);
   $('cc-menu').hidden = true;
-  document.querySelector('body > .numpad')?.remove();
+  document.querySelector('.numpad.float')?.remove();
 }
 let ytMuted = 0;
 function showYt(c, eps = !c.yt.live.length) {
@@ -1196,7 +1265,9 @@ function showYt(c, eps = !c.yt.live.length) {
     },
   };
   if (yt) yt.load(opts); else yt = openYt(opts);
+  if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen?.(); // iPhone: het volledige scherm hoorde bij de vorige zender
   dock(true);
+  fitYt();
   $('osd').hidden = false;
   $('osd').classList.remove('dim');
   $('osd-number').textContent = c.number;
@@ -1383,7 +1454,7 @@ function tuneNumber(n) {
 }
 // Cijferblok over het beeld; bij YouTube onder in het scherm.
 function openPad(onNumber) {
-  const pad = openNumpad(yt ? document.body : $('stage'), { L, onNumber });
+  const pad = openNumpad(!yt ? $('stage') : document.fullscreenElement || document.body.classList.contains('tv-mode') ? $('player-wrap') : document.body, { L, onNumber });
   pad.classList.toggle('float', !!yt);
 }
 const keyNumber = numberEntry({ onNumber: tuneNumber, onTyping: (t) => { if (t) showBig(layer(), `${t}-`); } });
@@ -1705,32 +1776,43 @@ function moodGo(auto = false) {
 video.addEventListener('playing', () => { moodRetry = false; });
 
 // ---------- Tony zapt voor je: elke paar minuten een andere zender ----------
-// In Stemming: binnen je stemming. Anders: binnen de lijst waar je naar kijkt.
+// Door alle categorieën heen, elke keer een andere. Gestart vanuit Stemming: binnen je stemming.
 const AUTOZAP_MS = 3 * 60e3;
-const autoz = { on: false, due: 0, timer: 0, tick: 0, busy: false, fails: 0, recent: [], from: '' };
+const autoz = { on: false, due: 0, timer: 0, tick: 0, busy: false, fails: 0, recent: [], groups: [], mood: false, from: '' };
 const autoZapOn = () => autoz.on;
 function autoZapPick() {
   const ok = (c) => plays(c, true) && !storing.isDown(c) && !needsVpn(c) && (!state.current || favKey(c) !== favKey(state.current))
     && !autoz.recent.includes(favKey(c)) && kidsAllowed(c);
-  if (state.view === 'mood' && !kidsOn()) {
+  if (autoz.mood && !kidsOn()) {
     const mood = MOODS(L).find((m) => m.id === state.mood) || MOODS(L)[0];
     autoz.from = `${mood.icon} ${mood.label}`;
     const top = moodNow().filter((x) => x.score > -5 && ok(x.c)).slice(0, 10);
     const pick = top[Math.floor(Math.random() * top.length)];
     if (pick) return pick;
   }
-  const code = kidsOn() ? 'kids' : (state.current?.country || state.country);
-  autoz.from = listName(code);
-  const pool = (state.lineups[code] || []).filter(ok);
-  const c = pool[Math.floor(Math.random() * pool.length)];
-  return c ? { c, why: '' } : null;
+  autoz.from = kidsOn() ? L('Kinderzenders', 'Kids channels') : L('Alle categorieën', 'All categories');
+  // Eerst een categorie die net niet geweest is, dan een lijst, dan een zender: zo telt een kleine
+  // lijst even zwaar als een grote. Van de landen alleen de lijsten met Nederlands of Engels.
+  const world = new Set(['top', 'nl', 'uk', 'us', 'ca']);
+  const pools = GROUPS().map((g) => ({
+    id: g.id,
+    lists: g.lists.filter((l) => g.id !== 'world' || world.has(l))
+      .map((l) => (state.lineups[l] || []).filter((c) => !c.radio && ok(c))).filter((l) => l.length),
+  })).filter((g) => g.lists.length);
+  const any = (l) => l[Math.floor(Math.random() * l.length)];
+  const fresh = pools.filter((g) => !autoz.groups.includes(g.id));
+  const g = any(fresh.length ? fresh : pools);
+  if (!g) return null;
+  autoz.groups = [...autoz.groups, g.id].slice(-Math.max(1, Math.min(5, pools.length - 2)));
+  const c = any(any(g.lists));
+  return { c, why: kidsOn() ? '' : listName(c.country) };
 }
 function autoZapNext(first = false) {
   clearTimeout(autoz.timer);
   const pick = autoZapPick();
   if (!pick) { if (autoz.recent.length) { autoz.recent = []; return autoZapNext(first); } toast(L('Geen andere zender om naartoe te zappen.', 'No other channel to zap to.')); autoZap(false); return; }
   autoz.recent.push(favKey(pick.c));
-  if (autoz.recent.length > 8) autoz.recent.shift();
+  if (autoz.recent.length > 40) autoz.recent.shift();
   autoz.busy = true;
   zapFx(pick.c);
   retro?.click();
@@ -1766,6 +1848,8 @@ function autoZap(on) {
   if (!on) { autoZapBar(); if (was) toast(L('Tony zapt niet meer.', 'Tony stopped zapping.')); return; }
   $('more-menu').hidden = true;
   autoz.recent = state.current ? [favKey(state.current)] : [];
+  autoz.groups = [];
+  autoz.mood = state.view === 'mood';
   autoZapNext(true);
   autoz.tick = setInterval(autoZapBar, 1000);
   toast(L('Tony zapt voor je: elke 3 minuten een andere zender. Zelf een zender kiezen stopt het.', 'Tony zaps for you: a different channel every 3 minutes. Picking a channel yourself stops it.'));
@@ -1877,7 +1961,7 @@ function listByName(q) {
   if (want.length < 3) return null;
   const all = tabs().filter((t) => !kidsOn() || KIDS_LISTS.includes(t.code));
   return (all.find((t) => plain(t.label) === want)
-    || all.find((t) => t.code === ({ film: 'movies', films: 'movies', movies: 'movies', nieuws: 'news', tuin: 'green', tuinieren: 'green', moestuin: 'green', ambacht: 'green', garden: 'green', gardening: 'green', filosofie: 'mind', philosophy: 'mind', news: 'news', muziek: 'music', music: 'music', sport: 'sport', sports: 'sport', kinderen: 'kids', kids: 'kids', hockey: 'sp_hockey', icehockey: 'sp_hockey', zeilen: 'sp_sail', sailing: 'sp_sail', regionaal: 'nl', formule1: 'cars' }[want])))?.code || null;
+    || all.find((t) => t.code === ({ film: 'movies', films: 'movies', movies: 'movies', nieuws: 'news', tuin: 'green', tuinieren: 'green', moestuin: 'green', ambacht: 'green', garden: 'green', gardening: 'green', filosofie: 'mind', philosophy: 'mind', news: 'news', muziek: 'music', music: 'music', sport: 'sport', sports: 'sport', kinderen: 'kids', kids: 'kids', hockey: 'sp_hockey', icehockey: 'sp_hockey', zeilen: 'sp_sail', sailing: 'sp_sail', wintersport: 'sp_winter', wintersports: 'sp_winter', atletiek: 'sp_athl', wielrennen: 'sp_athl', cameras: 'cams', livecameras: 'cams', makers: 'make', kortefilms: 'short', shortfilms: 'short', regionaal: 'nl', formule1: 'cars' }[want])))?.code || null;
 }
 
 // Niets meer kijken (kinderprofiel: tijd is op, of een zender die er niet in hoort).
@@ -1941,7 +2025,7 @@ function moreMenu() {
     !kidsOn() && ['samen', '👥', samen?.active ? L('Samen kijken: link delen', 'Watching together: share link') : L('Samen kijken', 'Watch together'), L('Kijk op afstand met vrienden', 'Watch remotely with friends')],
     !kidsOn() && (afstand?.screen || matchMedia('(hover: hover)').matches) && ['remote', '📱', afstand?.screen ? L('Afstandsbediening: QR-code', 'Remote: QR code') : L('Bedien met je telefoon', 'Control with your phone'), L('Scan de QR-code met je telefoon', 'Scan the QR code with your phone')],
     player.captionTracks().length && !kidsOn() && ['recap', '✨', L('Wat heb ik gemist?', 'What did I miss?'), L('De laatste 5 minuten in het kort', 'The last 5 minutes in brief')],
-    ['autozap', '🔀', autoz.on ? L('Stop met zappen', 'Stop zapping') : L('Tony zapt voor je', 'Tony zaps for you'), L('Elke 3 minuten een andere zender', 'A different channel every 3 minutes')],
+    ['autozap', '🔀', autoz.on ? L('Stop met zappen', 'Stop zapping') : L('Tony zapt voor je', 'Tony zaps for you'), state.view === 'mood' ? L('Elke 3 minuten iets anders in je stemming', 'Something else in your mood every 3 minutes') : L('Elke 3 minuten iets anders, uit alle categorieën', 'Something else every 3 minutes, from all categories')],
     !kidsOn() && ['tekst', '📟', L('Teletekst', 'Teletext'), L('De gids zoals vroeger', 'The guide, old style')],
     yt && ['pip', '⧉', L('Beeld-in-beeld', 'Picture-in-picture'), L('Verder kijken in een klein beeld', 'Keep watching in a small picture')],
     ['help', '🔧', L('Werkt niet?', 'Not working?'), L('Controleer zender, internet en VPN', 'Check channel, internet and VPN')],
@@ -1964,6 +2048,7 @@ function moreMenu() {
     menu.hidden = true;
     document.removeEventListener('click', off);
     const id = b.dataset.more;
+    if (['samen', 'remote', 'tekst', 'help'].includes(id)) leaveFull();
     if (id === 'mv') startMultiview();
     else if (id === 'samen') samen?.start();
     else if (id === 'recap') {
@@ -2193,7 +2278,8 @@ function bind() {
     if (yt && !document.fullscreenEnabled) { tvMode(true); return; } // iPhone: het beeld van YouTube zo groot mogelijk
     if (video.webkitEnterFullscreen && !document.fullscreenEnabled) video.webkitEnterFullscreen();
     else if (document.fullscreenElement) document.exitFullscreen();
-    else $('player-wrap').requestFullscreen?.();
+    // Bij YouTube draait een telefoon mee, zoals de eigen knop van YouTube dat ook deed.
+    else $('player-wrap').requestFullscreen?.().then(() => { if (yt && matchMedia('(pointer: coarse)').matches) return screen.orientation?.lock?.('landscape'); }).catch(() => {});
   };
 
   if (document.pictureInPictureEnabled || video.webkitSupportsPresentationMode) {

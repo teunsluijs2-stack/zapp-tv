@@ -56,6 +56,9 @@ export function openYt({ stage, videos, live = false, title, lang, cc = '', mute
   const send = (func, args = []) => post({ event: 'command', func, args, id: 1, channel: 'widget' });
 
   const q = new URLSearchParams({ autoplay: 1, playsinline: 1, rel: 0, enablejsapi: 1, hl: lang, origin: location.origin });
+  // Volledig scherm via de knop van Tony TV, dan blijven alle knoppen erbij. Op de iPhone kan alleen
+  // YouTube zelf het echte volledige scherm openen (met AirPlay), dus daar blijft zijn knop staan.
+  if (document.fullscreenEnabled) q.set('fs', 0);
   if (muted) q.set('mute', 1);
   if (cc) { q.set('cc_load_policy', 1); q.set('cc_lang_pref', cc); }
   frame.title = title;

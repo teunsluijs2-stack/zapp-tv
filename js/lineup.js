@@ -175,7 +175,8 @@ export const COUNTRIES = [
   // Landen en regio's
   // Duitsland, België en Spanje: de publieke omroepen en regionale zenders. Zenders die alleen
   // in eigen land te zien zijn (ZDF, La 1 ...) staan achteraan, met een label.
-  { code: 'de', label: 'Duitsland', flag: '🇩🇪', max: 36, open: true, geo: 'priority', files: ['de', 'de_rakuten', 'de_samsung'] },
+  { code: 'de', label: 'Duitsland', flag: '🇩🇪', max: 80, open: true, geo: 'priority', not: /yol tv|one adria|\bhse\b|^ndr (mecklenburg|schleswig)/i,
+    files: ['de', 'de_rakuten', 'de_samsung', { file: 'at', match: /^(w24|tirol tv|tv 1 ober|kronehit|hitradio)/i }, { file: 'ch', match: /wedotv|telez|tele m1/i }] },
   { code: 'be', label: 'België', flag: '🇧🇪', max: 40, open: true, geo: 'priority', files: ['be'] },
   { code: 'es', label: 'Spanje', flag: '🇪🇸', max: 32, open: true, geo: 'priority', files: ['es', 'es_rakuten', 'es_samsung'] },
   { code: 'ca', label: 'Canada', flag: '🇨🇦', max: 40, open: true, files: ['ca', 'ca_samsung'] },

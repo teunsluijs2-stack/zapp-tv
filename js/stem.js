@@ -59,6 +59,8 @@ export function parseCommand(raw) {
   const k = t.replace(POLITE, ' ').replace(/\s+/g, ' ').trim();
   const is = (re) => re.test(k);
   if (is(/^(volgende|next|verder zappen|zap verder|zap door|zap|zappen)( zender| kanaal| channel| een)?$/)) return { act: 'zap', n: 1 };
+  if (is(/^(terug vorige|vorige terug|wissel( terug)?|zap terug|laatste|switch back|back previous|(back )?last)( zender| kanaal| channel)?$/)) return { act: 'swap' };
+  if (has(/reclame ?wacht|reclame|commercials?\b|ad break/)) return { act: 'ads' };
   if (is(/^(vorige|previous|terug|back)( zender| kanaal| channel)?$/)) return { act: 'zap', n: -1 };
   if (has(/(stop|hou op|stop met) (met )?zappen|stop zapping/)) return { act: 'autozap', n: 0 };
   if (has(/zap (jij|maar|voor me|voor mij|for me)|tony zapt|blijf zappen|keep zapping|zapmodus/)) return { act: 'autozap', n: 1 };
@@ -71,6 +73,7 @@ export function parseCommand(raw) {
   if (has(/\bharder\b|\blouder\b|volume (omhoog|up)|meer geluid|turn it up/)) return { act: 'vol', n: 20 };
   if (has(/\bzachter\b|\bstiller\b|quieter|\bsofter\b|volume (omlaag|down)|minder geluid|turn it down/)) return { act: 'vol', n: -20 };
   if (has(/ondertitel|subtitle|caption|\bcc\b/)) return { act: 'cc', n: has(/\b(uit|off)\b/) ? 0 : has(/\b(aan|on)\b/) ? 1 : -1 };
+  if (has(/bingo/)) return { act: 'fun', q: 'bingo' };
   if (has(/quiz/)) return { act: 'fun', q: 'quiz' };
   if (has(/wereldreis|world trip|paspoort/)) return { act: 'fun', q: 'reis' };
   if (has(/reisradar|travel radar|wereldkaart|world map/)) return { act: 'fun', q: 'radar' };

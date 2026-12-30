@@ -1250,3 +1250,30 @@ body.venster-open { overflow: hidden; }
 .radar-list b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 600px) { .radar-map svg { aspect-ratio: 1.7; } }
 @media (prefers-reduced-motion: reduce) { .quiz-beeld video { transition: none; } }
+
+/* ---------- Terug naar de vorige zender en Reclamewacht ---------- */
+/* Rechts in de rij, los van het midden: de andere knoppen verschuiven niet als hij verschijnt. */
+.controls { position: relative; }
+.swap-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+/* Smalle telefoon, of YouTube op een breed scherm: gewoon in de rij. */
+@media (max-width: 359px) { .swap-btn { position: static; transform: none; } .controls { gap: 0; } }
+@media (min-width: 640px) { .yt-dock .swap-btn { position: static; transform: none; } }
+@media (max-width: 359px) { .osd #btn-pip, .osd .badge.shifted { display: none; } .osd-actions .icon-btn { width: 36px; } #time-behind { min-width: 0; flex: none; } .timeline { gap: 6px; } .timeline #scrubber { min-width: 0; } }
+.swap-btn span:empty { display: none; }
+.swap-btn.wacht { width: auto; min-width: 44px; padding: 0 8px; color: var(--accent); }
+.swap-btn.wacht svg { display: none; }
+.swap-btn span { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- Zapbingo ---------- */
+.beleef button:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+.bingo { list-style: none; padding: 6px 16px 16px; max-width: 520px; margin: 0 auto; }
+.bingo-kop { display: flex; align-items: center; justify-content: space-between; }
+.bingo p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+.bingo-vak { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bingo-vak button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 6px 4px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 12.5px; line-height: 1.2; text-align: center; }
+.bingo-vak span { font-size: 24px; line-height: 1.1; }
+.bingo-vak [aria-pressed="true"] { background: var(--panel-2); border-color: var(--accent); }
+.bingo-vak .rij { background: var(--accent); color: #1a1206; }
+.bingo-knop { display: flex; gap: 8px; margin-top: 12px; }
+.bingo-knop .pill { min-height: 40px; }
+.bingo-knop .pill:not(.primary) { color: var(--text); }

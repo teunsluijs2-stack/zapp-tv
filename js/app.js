@@ -23,6 +23,7 @@ import { setupKids, KIDS_LISTS } from './kids.js';
 import { setupVerder } from './verder.js';
 import { setupSmaak } from './smaak.js';
 import { searchProgrammes } from './programmas.js';
+import { setupBingo } from './bingo.js';
 import { setupReis } from './wereldreis.js';
 import camsData from './cams.js';
 import { setupSeason, seasonIcons, seasonQuips, seasonMood, season } from './seizoen.js';
@@ -38,6 +39,7 @@ const store = {
 const REFRESH_MS = 12 * 60 * 60 * 1000;
 const verder = setupVerder(store);
 const smaak = setupSmaak(store);
+const bingo = setupBingo(store);
 
 const state = {
   view: 'tv',
@@ -448,7 +450,7 @@ function renderList() {
     }
   }
   // Beleef: geen zenders, maar vier dingen om te doen.
-  if (state.country === 'fun' && !q && (state.view === 'tv' || state.view === 'guide')) { ul.appendChild(funCards()); return; }
+  if (state.country === 'fun' && !q && (state.view === 'tv' || state.view === 'guide')) { ul.appendChild(bingo.on ? bingoCard() : funCards()); return; }
   // Favorieten: verder met de video's waar je middenin zat.
   if (state.view === 'fav' && !q && !kidsOn()) {
     for (const x of verder.list().filter((h) => chByFav(h.k)).slice(0, 3)) ul.appendChild(verderRow(x));
@@ -565,9 +567,30 @@ function funCards() {
     ['tijd', '⏳', L('Tijdmachine', 'Time machine'), L('Kies een jaar en kijk wat er toen was', 'Pick a year and see what was on')],
     ['quiz', '❓', L('Zenderquiz', 'Channel quiz'), best ? L(`Welke zender is dit? Record: ${best}`, `Which channel is it? Best: ${best}`) : L('Welke zender is dit? Met 1 tot 4 spelers', 'Which channel is it? For 1 to 4 players')],
     ['radar', '🗺️', L('Reisradar', 'Travel radar'), L(`${camsData.length} livecamera's op de wereldkaart`, `${camsData.length} live cams on the world map`)],
+    ['bingo', '🎯', 'Zapbingo', bingo.line],
   ].map(([id, ico, t, sub]) => `<button data-fun="${id}"><span class="bi" aria-hidden="true">${ico}</span><b>${t}</b><small>${sub}</small></button>`).join('');
   li.onclick = (e) => { const b = e.target.closest('[data-fun]'); if (b) openFun(b.dataset.fun); };
   return li;
+}
+// De bingokaart staat in de lijst; "Andere zender" kiest zoals Tony zapt, zonder de kaart te verlaten.
+function bingoCard() {
+  return bingo.card({
+    close: renderList,
+    zap: () => {
+      const mood = autoz.mood;
+      autoz.mood = false;
+      let pick = autoZapPick();
+      if (!pick && autoz.recent.length) { autoz.recent = []; pick = autoZapPick(); }
+      autoz.mood = mood;
+      if (!pick) { toast(L('Even geduld, de zenderlijst wordt nog geladen.', 'One moment, the channel list is still loading.')); return; }
+      autoz.recent.push(favKey(pick.c));
+      if (autoz.recent.length > 40) autoz.recent.shift();
+      zapFx(pick.c);
+      retro?.click();
+      tune(pick.c);
+      document.querySelector('.bingo [data-zap]')?.focus({ preventScroll: true });
+    },
+  });
 }
 // Uit een venster naar een zender.
 function funTune(c, msg) {
@@ -582,7 +605,12 @@ async function openFun(id, year) {
   if (kidsOn()) return;
   leaveFull();
   try {
-    if (id === 'reis') reis?.open();
+    if (id === 'bingo') {
+      if (afstand?.remote) { toast(L('De bingokaart open je op het scherm zelf.', 'Open the bingo card on the screen itself.')); return; }
+      bingo.start();
+      state.view = 'tv'; state.country = 'fun'; state.query = ''; $('search').value = '';
+      render();
+    } else if (id === 'reis') reis?.open();
     else if (id === 'tijd') {
       (await import('./tijdmachine.js')).openTijdmachine({ lineups: state.lineups, ok: canPlay, year, play: (c, y) => funTune(c, `⏳ ${y}: ${c.name}`) });
     } else if (id === 'radar') {
@@ -1253,6 +1281,7 @@ function tune(c) {
   closeRecap();
   stuckOff();
   surprising = false;
+  swapNote(c);
   state.current = c;
   tunedAt = Date.now();
   // Liggende telefoon: de speler staat niet vast, dus terug naar het beeld.
@@ -1567,6 +1596,58 @@ function zap(step) {
 }
 
 // Zendernummer intikken (cijfertoetsen of het cijferblok): naar die zender in dezelfde lijst.
+
+// ---------- Terug naar de vorige zender, en Reclamewacht ----------
+// Eén knop (⇄) naast de zapknoppen. Staat de Reclamewacht aan, dan telt dezelfde knop af: na twee
+// minuten ben je vanzelf terug bij de zender waar je was. Eerder terug kan met een tik.
+const ADS_MS = 2 * 60e3;
+let vorige = null; // favKey van de vorige zender
+const wacht = { k: null, due: 0, timer: 0, away: false };
+function swapNote(c) {
+  const k = favKey(c);
+  const was = state.current ? favKey(state.current) : null;
+  if (was && was !== k) vorige = was;
+  if (wacht.k) { if (k !== wacht.k) wacht.away = true; else if (wacht.away) adsOff(); }
+  swapBtn(k);
+}
+function swapBtn(now = state.current ? favKey(state.current) : null) {
+  const b = $('btn-swap');
+  const to = chByFav(wacht.k && wacht.k !== now ? wacht.k : vorige || '');
+  b.hidden = !wacht.k && !(to && vorige !== now);
+  b.classList.toggle('wacht', !!wacht.k);
+  const left = Math.max(0, Math.ceil((wacht.due - Date.now()) / 1000));
+  b.querySelector('span').textContent = wacht.k ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '';
+  const label = to ? L(`Terug naar ${to.name}`, `Back to ${to.name}`) : L('Reclamewacht loopt', 'Ad break timer running');
+  if (b.title !== label) { b.title = label; b.setAttribute('aria-label', label); }
+}
+function swapBack() {
+  const now = state.current ? favKey(state.current) : null;
+  const c = chByFav(wacht.k && wacht.k !== now ? wacht.k : vorige || '');
+  if (!c || favKey(c) === now) return false;
+  zapFx(c);
+  retro?.click();
+  tune(c);
+  return true;
+}
+function adsOff() { clearInterval(wacht.timer); wacht.k = null; wacht.away = false; swapBtn(); }
+function adsOn() {
+  const c = state.current;
+  if (!c || multiview?.open) return;
+  if (autoz.on) autoZap(false);
+  clearInterval(wacht.timer);
+  Object.assign(wacht, { k: favKey(c), due: Date.now() + ADS_MS, away: false });
+  wacht.timer = setInterval(() => {
+    // Midden in de quiz niet storen: dan pas terug als die dicht is.
+    if (Date.now() < wacht.due || document.querySelector('.venster.quiz')) { swapBtn(); return; }
+    const { k } = wacht;
+    const back = chByFav(k);
+    const away = !state.current || favKey(state.current) !== k;
+    adsOff();
+    if (back && away && !multiview?.open) { zapFx(back); retro?.click(); tune(back); toast(L(`Terug bij ${back.name}.`, `Back to ${back.name}.`)); }
+  }, 1000);
+  swapBtn();
+  toast(L(`Zap gerust rond. Over 2 minuten ben je terug bij ${c.name}.`, `Zap around. In 2 minutes you are back at ${c.name}.`));
+}
 function tuneNumber(n) {
   if (afstand?.remote) { afstand.cmd('num', { n }); return; }
   // Geheime codes: 1980 = oude tv, 1950 = zwart-wit.
@@ -2056,6 +2137,8 @@ function voice(alts) {
     if (r === null) toast(L('Deze zender heeft geen ondertiteling.', 'This channel has no subtitles.'));
     return ok;
   }
+  if (cmd.act === 'swap') { if (!remote && !swapBack()) toast(L('Er is nog geen vorige zender.', 'There is no previous channel yet.')); return ok; }
+  if (cmd.act === 'ads') { if (!remote) adsOn(); return ok; }
   if (cmd.act === 'fun') { openFun(cmd.q, cmd.n); return ok; }
   if (cmd.act === 'teletext') { if (!kidsOn()) teletekst(); return ok; }
   if (cmd.act === 'surprise') { surprise(); return ok; }
@@ -2176,6 +2259,7 @@ function moreMenu() {
   const wireless = !!video.webkitCurrentPlaybackTargetIsWireless || castApi?.connected || player.remoteConnected;
   const items = [
     !wireless && !c?.radio && !kidsOn() && ['mv', '⊞', L('Meerbeeld', 'Multiview'), L('Twee tot vier zenders tegelijk', 'Two to four channels at once')],
+    c && !multiview?.open && !afstand?.remote && ['ads', '⏳', wacht.k ? L('Reclamewacht stoppen', 'Stop the ad break timer') : L('Reclamewacht', 'Ad break timer'), wacht.k ? L('Je blijft bij deze zender', 'You stay on this channel') : L('Zap weg, over 2 minuten ben je terug', 'Zap away, back in 2 minutes')],
     !kidsOn() && ['samen', '👥', samen?.active ? L('Samen kijken: link delen', 'Watching together: share link') : L('Samen kijken', 'Watch together'), L('Kijk op afstand met vrienden', 'Watch remotely with friends')],
     !kidsOn() && (afstand?.screen || matchMedia('(hover: hover)').matches) && ['remote', '📱', afstand?.screen ? L('Afstandsbediening: QR-code', 'Remote: QR code') : L('Bedien met je telefoon', 'Control with your phone'), L('Scan de QR-code met je telefoon', 'Scan the QR code with your phone')],
     player.captionTracks().length && !kidsOn() && ['recap', '✨', L('Wat heb ik gemist?', 'What did I miss?'), L('De laatste 5 minuten in het kort', 'The last 5 minutes in brief')],
@@ -2203,7 +2287,8 @@ function moreMenu() {
     document.removeEventListener('click', off);
     const id = b.dataset.more;
     if (['samen', 'remote', 'tekst', 'help'].includes(id)) leaveFull();
-    if (id === 'mv') startMultiview();
+    if (id === 'mv') { if (wacht.k) adsOff(); startMultiview(); }
+    else if (id === 'ads') { if (wacht.k) adsOff(); else adsOn(); }
     else if (id === 'samen') samen?.start();
     else if (id === 'recap') {
       const nn = nowNext(state.epg[c.country], c.key, viewerTime(c));
@@ -2419,6 +2504,7 @@ function bind() {
   $('osd-number').setAttribute('role', 'button');
   $('osd-number').title = L('Tik een zendernummer in', 'Type a channel number');
   $('btn-next').onclick = () => zap(1);
+  $('btn-swap').onclick = () => { if (!swapBack()) toast(L('Zap gerust rond, Tony brengt je terug.', 'Zap around, Tony will bring you back.')); };
   $('btn-fav').onclick = () => state.current && toggleFav(state.current);
 
   const scrub = $('scrubber');
@@ -2605,6 +2691,7 @@ function bind() {
     if (e.key === 'Enter' && keyNumber.text) { e.preventDefault(); keyNumber.commit(); return; }
     if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); zap(-1); }
     else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); zap(1); }
+    else if (e.key === 'Backspace') { e.preventDefault(); swapBack(); }
     else if (e.key === ' ') { e.preventDefault(); P().togglePlay(); }
     else if (e.key === 'ArrowLeft') P().seekBy(-10);
     else if (e.key === 'ArrowRight') P().seekBy(10);

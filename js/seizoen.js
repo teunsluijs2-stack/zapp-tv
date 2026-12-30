@@ -17,13 +17,11 @@
 //  oud         28 t/m 31 december             gouden antennes; om 23:59:50 aftellen met vuurwerk
 // Voorproefje: voeg ?seizoen=<naam> aan de link toe (en ?seizoen=aftellen voor het aftellen).
 
-export function season() {
-  for (const c of document.documentElement.classList) if (c.startsWith('season-')) return c.slice(7);
-  return '';
-}
+import { calm, rust } from './rust.js';
+
+export const season = () => document.documentElement.dataset.season || '';
 const feestdag = () => document.documentElement.classList.contains('feestdag');
 const preview = () => new URLSearchParams(location.search).get('seizoen') || '';
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // Vaste "willekeur": het decor ziet er bij elke breedte hetzelfde uit.
@@ -514,9 +512,14 @@ export function setupSeason({ L, toast, burst }) {
   const s = season();
   const p = preview();
   const cfg = SEASONS[s];
+  // In de rustige weergave geen decor; zet je die uit, dan komt het terug.
+  const decor = () => {
+    document.querySelector('.season-scene')?.remove();
+    if (cfg && !rust()) scene(document.getElementById('stage'), document.getElementById('placeholder'), cfg.scene, cfg.fall);
+  };
+  decor();
   if (cfg) {
     for (const f of cfg.fall) drift(document.getElementById('splash'), f.n[0], f);
-    scene(document.getElementById('stage'), document.getElementById('placeholder'), cfg.scene, cfg.fall);
     // Verjaardag: ook het startscherm viert mee.
     if (cfg.tag && feestdag()) { const tag = document.querySelector('.splash-tag'); if (tag) tag.textContent = L(...cfg.tag()); }
   }
@@ -525,6 +528,7 @@ export function setupSeason({ L, toast, burst }) {
   let timer = 0;
   const plan = () => {
     clearTimeout(timer);
+    if (rust()) return;
     const now = new Date();
     let midnight;
     if (p === 'aftellen') midnight = plan.fake || (plan.fake = Date.now() + 13000);
@@ -544,7 +548,7 @@ export function setupSeason({ L, toast, burst }) {
   function greet() {
     const now = season();
     const c = SEASONS[now];
-    if (!c?.hi || counting || (!feestdag() && now !== 'nieuw')) return;
+    if (rust() || !c?.hi || counting || (!feestdag() && now !== 'nieuw')) return;
     const year = nextYear(); // in januari het jaar dat net begon; in het voorproefje het komende
     const key = now === 'nieuw' ? `zapp.ny${year}` : `zapp.groet.${now}${new Date().getFullYear()}`;
     try { if (localStorage.getItem(key) && !p) return; localStorage.setItem(key, '1'); } catch { /* genegeerd */ }
@@ -555,4 +559,5 @@ export function setupSeason({ L, toast, burst }) {
     }, 2600);
   }
   greet();
+  return { refresh() { decor(); plan(); } };
 }

@@ -22,6 +22,7 @@
       var d = document.documentElement;
       if (sessionStorage.getItem('zapp.reloaded')) d.classList.add('nosplash');
       sessionStorage.removeItem('zapp.reloaded');
+      if (localStorage.getItem('zapp.rust') === 'true') d.classList.add('rust');
       if (localStorage.getItem('zapp.seenSplash')) d.classList.add('quick');
     } catch (e) {}
     // Feestdagen en seizoenen (zie js/seizoen.js voor wat er dan gebeurt). Klasse season-<naam> op
@@ -46,7 +47,8 @@
       all.forEach(function (x) {
         if (q ? x[0] === q : (t >= x[1] && t <= x[2] && Math.abs(t - x[3]) < best)) { s = x[0]; best = Math.abs(t - x[3]); day = !!q || t === x[3]; }
       });
-      if (s) document.documentElement.classList.add('season-' + s);
+      document.documentElement.dataset.season = s;
+      if (s && !document.documentElement.classList.contains('rust')) document.documentElement.classList.add('season-' + s);
       if (day) document.documentElement.classList.add('feestdag');
     })();
   </script>
@@ -185,6 +187,13 @@
           <button class="pill" data-lang="nl">NL</button><button class="pill" data-lang="en">EN</button>
         </div>
       </div>
+      <label class="row">
+        <span>
+          <strong data-en="Quiet view">Rustige weergave</strong>
+          <small data-en="No animations, holiday decorations, confetti or static when you zap.">Geen animaties, feestdecor, confetti of sneeuw bij het zappen.</small>
+        </span>
+        <input id="opt-rust" type="checkbox">
+      </label>
       <label class="row">
         <span>
           <strong data-en="Rewind buffer">Terugspoel-buffer</strong>

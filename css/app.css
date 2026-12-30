@@ -1277,3 +1277,14 @@ body.venster-open { overflow: hidden; }
 .bingo-knop { display: flex; gap: 8px; margin-top: 12px; }
 .bingo-knop .pill { min-height: 40px; }
 .bingo-knop .pill:not(.primary) { color: var(--text); }
+
+/* ---------- Rustige weergave (Instellingen) ---------- */
+/* Alles staat meteen op zijn eindstand; het feestdecor verdwijnt (js/rust.js, js/seizoen.js). */
+.rust { scroll-behavior: auto; }
+.rust *, .rust *::before, .rust *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+.rust :is(.season-scene, .drift, .confetti, .zap-snow) { display: none !important; }
+/* Wel bewegen: wat iets vertelt (laden, aftellen in de quiz, een emoji van een kijkgenoot). */
+.rust :is(.spinner, .checks li.busy .ck, #btn-refresh.busy svg) { animation-duration: 1s !important; animation-iteration-count: infinite !important; }
+.rust .samen-float { animation-duration: 2.6s !important; }
+.rust .quiz-tijd i { transition-duration: 15s !important; }
+#btn-refresh.busy svg { animation: spin 1s linear infinite; }

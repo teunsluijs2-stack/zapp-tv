@@ -67,6 +67,8 @@ export function openYt({ stage, videos, live = false, title, lang, cc = '', mute
   frame.allowFullscreen = true;
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.src = `${HOST}/embed/${encodeURIComponent(videos[0].v)}?${q}`;
+  videos = videos.map((x) => ({ ...x })); // eigen kopie; de startplek geldt één keer
+  videos[0].s = 0;
   box.appendChild(frame);
   // Aanmelden bij de speler, zodat hij vertelt wat hij doet.
   let tries = 0;
@@ -142,6 +144,7 @@ export function openYt({ stage, videos, live = false, title, lang, cc = '', mute
     if (m.event === 'onError') {
       if (fresh) return;
       S.error = Number(m.info) || 1;
+      if ([100, 101, 150].includes(S.error)) on('gone', videos[n].v); // verwijderd of niet te bekijken
       if (++failed >= videos.length) { destroy(); onFail(); } else next();
       return;
     }
@@ -222,6 +225,8 @@ export function openYt({ stage, videos, live = false, title, lang, cc = '', mute
     get title() { return videos[n].t || title; },
     get id() { return videos[n].v; },
     get duration() { return S.dur; },
+    // Vlak na een wissel kan YouTube nog de tijd van de vorige video sturen.
+    get settled() { return Date.now() - changed > 3000; },
     get link() {
       const s = live ? 0 : Math.floor(here());
       return `https://www.youtube.com/watch?v=${videos[n].v}${s > 5 ? `&t=${s}s` : ''}`;

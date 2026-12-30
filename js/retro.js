@@ -7,7 +7,7 @@
 export const RETRO_MODES = ['off', 'crt', 'bw'];
 export const RETRO_CODES = { 1980: 'crt', 1950: 'bw' };
 
-export function setupRetro({ stage, store, L, toast }) {
+export function setupRetro({ stage, store }) {
   let mode = RETRO_MODES.includes(store.get('retro', 'off')) ? store.get('retro', 'off') : 'off';
   const fx = document.createElement('div');
   fx.className = 'crt-fx';
@@ -15,16 +15,14 @@ export function setupRetro({ stage, store, L, toast }) {
   // Boven het beeld, onder de knoppen en de ondertiteling.
   stage.insertBefore(fx, stage.querySelector('#placeholder'));
 
-  const names = () => ({ off: L('Normaal beeld', 'Normal picture'), crt: L('Oude tv', 'Old TV'), bw: L('Zwart-wit', 'Black and white') });
   function apply() {
     stage.classList.toggle('retro-crt', mode === 'crt');
     stage.classList.toggle('retro-bw', mode === 'bw');
   }
-  function set(m, say = true) {
+  function set(m) {
     mode = RETRO_MODES.includes(m) ? m : 'off';
     store.set('retro', mode);
     apply();
-    if (say) toast(mode === 'off' ? L('Beeld weer normaal.', 'Picture back to normal.') : `📺 ${names()[mode]}`);
     onChange?.();
   }
   let onChange = null;
@@ -96,7 +94,7 @@ export function setupRetro({ stage, store, L, toast }) {
   }
 
   return {
-    get mode() { return mode; }, set, cycle, code, click, names,
+    get mode() { return mode; }, set, cycle, code, click,
     set onChange(fn) { onChange = fn; },
   };
 }

@@ -129,7 +129,6 @@ export function setupSamen(x) {
     try { ws?.close(1000, 'dag'); } catch { /* al dicht */ }
     ws = null;
     renderBar();
-    if (silent !== true) x.toast(L('Je kijkt weer alleen.', 'You are watching on your own again.'));
   }
 
   // Geopend via een gedeelde link?

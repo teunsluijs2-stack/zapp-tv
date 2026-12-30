@@ -2,7 +2,7 @@
 // en het zendernummer groot in beeld. Nummers intikken kan met de cijfertoetsen (computer,
 // afstandsbediening van een tv-browser) of met het cijferblok achter het zendernummer.
 
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { calm } from './rust.js';
 
 // Eén keer een plaatje met ruis maken; de sneeuw schuift daarna alleen met CSS.
 let noise = '';

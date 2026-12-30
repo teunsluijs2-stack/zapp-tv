@@ -6,7 +6,7 @@ import { L } from './i18n.js';
 const DONE_KEY = 'zapp.tourDone';
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { calm as reduced } from './rust.js';
 
 const ICON = {
   tv: '<svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM8 21h8"/></svg>',

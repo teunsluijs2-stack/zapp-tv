@@ -13,7 +13,7 @@ const evening = () => { const d = new Date(Date.now() - 5 * 3600e3); return `${d
 export function setupReis({ store, places, play, current, playing, toast }) {
   let d = { day: '', cc: '', sec: 0, stamps: {}, ...store.get('reis', {}) };
   const save = () => store.set('reis', d);
-  let going = null; // de zender waarmee je op reis bent
+  let going = null; // de zender (favKey) waarmee je op reis bent
   function pick(all, not = '') {
     const cc = Object.keys(all).filter((k) => k !== not);
     const fresh = cc.filter((k) => !d.stamps[k]);

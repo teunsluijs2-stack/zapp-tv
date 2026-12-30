@@ -21,7 +21,7 @@ export default [
 {"v":"UJmcvisHsfQ","nl":"Lofoten","en":"Lofoten","cc":"no","lat":68.2,"lon":14.5,"icon":"⛰️"},
 {"v":"EGN2eYQPS1o","nl":"Utsjoki, noorderlicht","en":"Utsjoki, northern lights","cc":"fi","lat":69.9,"lon":27.03,"icon":"🌌"},
 {"v":"9xWw6r1p1BQ","nl":"Levi, noorderlicht","en":"Levi, northern lights","cc":"fi","lat":67.8,"lon":24.81,"icon":"🌌"},
-{"v":"VVa_nZtUofE","nl":"Ilulissat, ijsbergen","en":"Ilulissat, icebergs","cc":"gl","lat":69.22,"lon":-51.1,"icon":"🧊"},
+{"v":"6McFX2CamGA","nl":"Ilulissat, ijsbergen","en":"Ilulissat, icebergs","cc":"gl","lat":69.22,"lon":-51.1,"icon":"🧊"},
 {"v":"4MpPqNz70bw","nl":"Popocatépetl, vulkaan","en":"Popocatépetl, volcano","cc":"mx","lat":19.02,"lon":-98.62,"icon":"🌋"},
 {"v":"JH8npQ8FhjA","nl":"Hawaï, Kīlauea","en":"Hawaii, Kīlauea","cc":"us","lat":19.42,"lon":-155.29,"icon":"🌋"},
 {"v":"EbdnE0I_Aoo","nl":"Tarangire, safari","en":"Tarangire, safari","cc":"tz","lat":-3.9,"lon":36,"icon":"🐘"},

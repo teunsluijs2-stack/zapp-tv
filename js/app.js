@@ -101,7 +101,7 @@ let castApi = null;
 const xmasTime = () => season() === 'kerst' || season() === 'oud';
 const GROUPS = () => (kidsOn() ? [{ id: 'kids', icon: '🧸', label: 'Kids', lists: KIDS_LISTS }] : [
   ...(xmasTime() ? [{ id: 'xmas', icon: '🎄', label: L('Kerst', 'Xmas'), lists: ['xmas'] }] : []),
-  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'fun', 'cams', 'make', 'short', 'bbc', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games'] },
+  { id: 'discover', icon: '✨', label: L('Ontdek', 'Explore'), lists: ['free', 'fun', 'bbc', 'chill', 'odd', 'comedy', 'adultswim', 'reality', 'games', 'cams', 'make', 'short'] },
   { id: 'docs', icon: '🌿', label: L('Docu', 'Docs'), lists: ['live', 'blue', 'nature', 'history', 'space', 'crime', 'cars', 'food', 'travel', 'home', 'green', 'mind'] },
   { id: 'movies', icon: '🎬', label: L('Films', 'Movies'), lists: ['movies', 'oneshow', 'series', 'm_action', 'm_romance', 'm_classic', 'm_family'] },
   { id: 'kids', icon: '🧸', label: 'Kids', lists: ['kids', 'k_nl', 'k_small', 'k_toons', 'k_learn', 'k_anime'] },
@@ -269,6 +269,7 @@ function renderTabs() {
     if (!moods.some((m) => m.id === state.mood)) state.mood = moods[0].id;
     nav.innerHTML = `<div class="groups moods${moods.length > 8 ? ' many' : ''}" style="--n:${moods.length}">${moods.map((m) => `<button class="group${m.id === state.mood ? ' active' : ''}" data-mood="${m.id}" role="tab" aria-selected="${m.id === state.mood}"><span class="gi">${m.icon}</span><span class="gl">${m.label}</span></button>`).join('')}</div>`;
     nav.querySelectorAll('[data-mood]').forEach((b) => (b.onclick = () => { state.mood = b.dataset.mood; store.set('mood', state.mood); render(); }));
+    holdTabs(nav);
     centerActiveGroup(nav);
     return;
   }
@@ -290,6 +291,7 @@ function renderTabs() {
     : '';
   const n = GROUPS().length;
   nav.innerHTML = `<div class="groups${n > 8 ? ' many' : ''}" style="--n:${n}">${groups}</div>${subs}`;
+  holdTabs(nav);
   centerActiveGroup(nav);
   nav.querySelectorAll('.group').forEach((b) => (b.onclick = () => {
     const g = GROUPS().find((x) => x.id === b.dataset.group);
@@ -320,12 +322,24 @@ function centerActiveSub() {
   if (!a) return;
   row.scrollLeft = a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2;
 }
+// De compacte balk is lager dan de gewone. Dat verschil blijft als marge staan, zodat de pagina even
+// lang blijft. Anders wordt een korte lijst (Beleef) te kort, veert hij terug en klapt de balk op en neer.
+function holdTabs(nav) {
+  const stuck = nav.classList.contains('stuck');
+  if (!stuck) { nav.style.marginBottom = ''; return; }
+  nav.classList.remove('stuck');
+  const full = nav.offsetHeight;
+  nav.style.marginBottom = full + 'px'; // eerst ruim: ook tijdens het meten mag de pagina niet te kort worden
+  nav.classList.add('stuck');
+  nav.style.marginBottom = Math.max(0, full - nav.offsetHeight) + 'px';
+}
 function setupStickyTabs() {
   const nav = $('country-tabs');
   const sentinel = document.createElement('div');
   sentinel.id = 'tabs-sentinel';
   nav.before(sentinel);
   const measure = () => {
+    if (nav.classList.contains('stuck')) { holdTabs(nav); centerActiveSub(); } // andere breedte, andere hoogte
     const wide = matchMedia('(min-width: 900px)').matches;
     const pw = $('player-wrap');
     const low = matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
@@ -338,7 +352,7 @@ function setupStickyTabs() {
   const check = () => {
     ticking = false;
     const stuck = !nav.hidden && sentinelTop() < stickTop() - 1;
-    if (stuck !== nav.classList.contains('stuck')) { nav.classList.toggle('stuck', stuck); centerActiveSub(); }
+    if (stuck !== nav.classList.contains('stuck')) { if (stuck) nav.style.marginBottom = nav.offsetHeight + 'px'; nav.classList.toggle('stuck', stuck); holdTabs(nav); centerActiveSub(); }
     if (stuck) document.documentElement.style.setProperty('--tabs-h', nav.offsetHeight + 'px');
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } }, { passive: true });

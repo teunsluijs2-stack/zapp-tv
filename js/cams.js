@@ -1,7 +1,6 @@
 // Gegenereerd door tools/check-cams.mjs: livecamera's voor de Reisradar.
 export default [
 {"v":"pkhlm60zWyg","nl":"Rotterdam, Erasmusbrug","en":"Rotterdam, Erasmus Bridge","cc":"nl","lat":51.91,"lon":4.49,"icon":"🏙️"},
-{"v":"_KVWehizoNU","nl":"Hoek van Holland, Nieuwe Waterweg","en":"Hook of Holland, Nieuwe Waterweg","cc":"nl","lat":51.98,"lon":4.12,"icon":"⛴️"},
 {"v":"g2lAhHAA1zw","nl":"IJmuiden, zeesluis en haven","en":"IJmuiden, port","cc":"nl","lat":52.46,"lon":4.58,"icon":"⛴️"},
 {"v":"YLScvmJDY2o","nl":"Texel, zeehonden van Ecomare","en":"Texel, seals at Ecomare","cc":"nl","lat":53.08,"lon":4.74,"icon":"🦭"},
 {"v":"f_CtUNq1FR0","nl":"Texel, strand","en":"Texel, beach","cc":"nl","lat":53.1,"lon":4.75,"icon":"🏖️"},
@@ -58,7 +57,7 @@ export default [
 {"v":"WYyLPwqLdp8","nl":"Fuji, Kawaguchimeer","en":"Mount Fuji, Lake Kawaguchi","cc":"jp","lat":35.52,"lon":138.75,"icon":"🗻"},
 {"v":"Go4VyYlkrIs","nl":"Seoul, Han-rivier","en":"Seoul, Han River","cc":"kr","lat":37.53,"lon":126.93,"icon":"🌉"},
 {"v":"qbGoQ812_I4","nl":"Chengdu, panda's","en":"Chengdu, pandas","cc":"cn","lat":30.73,"lon":104.14,"icon":"🐼"},
-{"v":"tn07-5zWlug","nl":"Hongkong, The Peak","en":"Hong Kong, The Peak","cc":"hk","lat":22.27,"lon":114.15,"icon":"🏙️"},
+{"v":"9XTwQdsWyZY","nl":"Hongkong, The Peak","en":"Hong Kong, The Peak","cc":"hk","lat":22.27,"lon":114.15,"icon":"🏙️"},
 {"v":"aoVBpEaz_ew","nl":"Koh Samui","en":"Koh Samui","cc":"th","lat":9.53,"lon":100.06,"icon":"🏖️"},
 {"v":"m20bKZNdi98","nl":"Filipijnse arend","en":"Philippine eagle","cc":"ph","lat":7.18,"lon":125.4,"icon":"🦅"},
 {"v":"5uZa3-RMFos","nl":"Sydney, haven","en":"Sydney, harbour","cc":"au","lat":-33.85,"lon":151.21,"icon":"🌉"},

@@ -1288,3 +1288,18 @@ body.venster-open { overflow: hidden; }
 .rust .samen-float { animation-duration: 2.6s !important; }
 .rust .quiz-tijd i { transition-duration: 15s !important; }
 #btn-refresh.busy svg { animation: spin 1s linear infinite; }
+
+/* ---------- Tony TV-logo op de tv ---------- */
+/* Klein en doorschijnend rechtsboven in het beeld, zoals een omroep dat doet. Alleen beeldvullend: dat is wat
+   een tv laat zien bij scherm spiegelen. Niet over YouTube, radio of meerbeeld, en weg zolang de knoppen er staan.
+   Het logo blijft binnen het beeld van 16:9, ook op een bredere of staande telefoon. */
+.tv-bug { display: none; position: absolute; z-index: 3; pointer-events: none; align-items: center; gap: .26em; color: #fff;
+  --pw: min(100vw, 177.78vh); --ph: min(100vh, 56.25vw); font-size: clamp(9px, calc(var(--pw) * .0125), 26px);
+  top: calc((100vh - var(--ph)) / 2 + var(--ph) * .05); right: calc((100vw - var(--pw)) / 2 + var(--pw) * .035);
+  opacity: .62; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)); transition: opacity .35s; }
+.tv-bug svg { width: 1.9em; height: 1.9em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tv-bug .t { stroke-width: 4.4; }
+.tv-bug span { font-weight: 600; letter-spacing: .04em; line-height: 1; padding-top: .35em; }
+.player-wrap:fullscreen .tv-bug, body.tv-mode .tv-bug { display: flex; }
+.osd:not([hidden]):not(.dim) ~ .tv-bug { opacity: 0; }
+.player-wrap.yt-on .tv-bug, .stage:has(> .placeholder:not([hidden])) .tv-bug, .stage:has(> .radio-card:not([hidden])) .tv-bug, .stage:has(> .mv-grid) .tv-bug { display: none; }

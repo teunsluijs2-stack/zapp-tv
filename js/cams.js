@@ -33,7 +33,7 @@ export default [
 {"v":"vEEGzyCvL8Q","nl":"Selinda, Okavango","en":"Selinda, Okavango","cc":"bw","lat":-18.6,"lon":23.5,"icon":"🦛"},
 {"v":"QGvjAPzImR8","nl":"Krugerpark","en":"Kruger Park","cc":"za","lat":-24.99,"lon":31.6,"icon":"🦁"},
 {"v":"gdrNUUf-cQw","nl":"Tembe, olifanten","en":"Tembe, elephants","cc":"za","lat":-27.03,"lon":32.42,"icon":"🐘"},
-{"v":"h8DWphcqP6E","nl":"New York, Times Square","en":"New York, Times Square","cc":"us","lat":40.76,"lon":-73.99,"icon":"🏙️"},
+{"v":"pIIlpLL2z9I","nl":"New York, Times Square","en":"New York, Times Square","cc":"us","lat":40.76,"lon":-73.99,"icon":"🏙️"},
 {"v":"o5Ie_LpZ9uk","nl":"New York, Vrijheidsbeeld","en":"New York, Statue of Liberty","cc":"us","lat":40.69,"lon":-74.04,"icon":"🗽"},
 {"v":"xqdukYhcGEU","nl":"New Orleans","en":"New Orleans","cc":"us","lat":29.96,"lon":-90.07,"icon":"🎷"},
 {"v":"mG2gAWY_Guw","nl":"Washington","en":"Washington","cc":"us","lat":38.89,"lon":-77.04,"icon":"🏛️"},

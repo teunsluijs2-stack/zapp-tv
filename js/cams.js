@@ -4,7 +4,6 @@ export default [
 {"v":"g2lAhHAA1zw","nl":"IJmuiden, zeesluis en haven","en":"IJmuiden, port","cc":"nl","lat":52.46,"lon":4.58,"icon":"⛴️"},
 {"v":"YLScvmJDY2o","nl":"Texel, zeehonden van Ecomare","en":"Texel, seals at Ecomare","cc":"nl","lat":53.08,"lon":4.74,"icon":"🦭"},
 {"v":"f_CtUNq1FR0","nl":"Texel, strand","en":"Texel, beach","cc":"nl","lat":53.1,"lon":4.75,"icon":"🏖️"},
-{"v":"vmNQjvCC3Ws","nl":"Amsterdam Centraal, treinen","en":"Amsterdam Central, trains","cc":"nl","lat":52.38,"lon":4.9,"icon":"🚆"},
 {"v":"ASqGNET31VY","nl":"Venetië, San Marco","en":"Venice, St Mark's","cc":"it","lat":45.43,"lon":12.34,"icon":"🛶"},
 {"v":"nviU2HYj-Jc","nl":"Venetië, Rialtobrug","en":"Venice, Rialto Bridge","cc":"it","lat":45.44,"lon":12.33,"icon":"🛶"},
 {"v":"zMCea32gpmg","nl":"Londen, Abbey Road","en":"London, Abbey Road","cc":"gb","lat":51.53,"lon":-0.18,"icon":"🏙️"},

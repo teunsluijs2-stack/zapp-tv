@@ -1078,6 +1078,37 @@ const castName = () => castApi?.deviceName || L('je tv', 'your TV');
 let castBarHidden = false;
 let startCast = () => {};
 let mutedBeforeCast = false;
+
+// ---------- Geluid uit ----------
+// Eén stand voor alles: blijft staan bij zappen, ook tussen een gewone zender en YouTube. Tijdens
+// casten gaat het om het geluid van de tv; de telefoon zelf is dan al stil. Na herstarten is er weer geluid.
+let stil = false;
+let luistert = false; // de microfoon luistert: de tv is dan even stil, dat is geen keuze van de kijker
+const opTv = () => !yt && !!castApi?.connected;
+const isStil = () => (opTv() ? castApi.isMuted() : V().muted);
+function muteBtn() {
+  const b = $('btn-mute');
+  const on = luistert ? stil : isStil();
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.title = on ? L('Geluid aan (M)', 'Sound on (M)') : L('Geluid uit (M)', 'Mute (M)');
+  b.setAttribute('aria-label', on ? L('Geluid aan', 'Sound on') : L('Geluid uit', 'Mute'));
+}
+function setStil(on) {
+  if (opTv()) { castApi.mute(on); setTimeout(muteBtn, 300); return; }
+  stil = on;
+  video.muted = on;
+  if (yt) yt.video.muted = on;
+  muteBtn();
+}
+// Het geluid veranderde ergens anders: in het beeld van YouTube of in de speler van de telefoon.
+function geluidAnders() {
+  if (!luistert && !opTv() && !multiview?.open) {
+    stil = V().muted;
+    if (yt && !castApi?.connected && video.muted !== stil) video.muted = stil;
+  }
+  muteBtn();
+}
 function renderCast() {
   if (!castApi) return;
   const on = castApi.connected || player.remoteConnected;
@@ -1088,6 +1119,7 @@ function renderCast() {
   const c = state.current;
   const now = c && !c.external ? nowNext(state.epg[c.country], c.key, viewerTime(c))?.now?.title : '';
   $('cast-channel').textContent = c ? `${c.name}${now ? ' · ' + now : ''}` : '';
+  muteBtn();
   $('cast-pause').textContent = castApi.isPaused?.() ? L('Verder', 'Resume') : L('Pauze', 'Pause');
 }
 
@@ -1457,7 +1489,7 @@ function showYt(c, eps = !c.yt.live.length) {
   const videos = keep ? verder.order(favKey(c), c.yt.eps) : eps ? c.yt.eps : c.yt.live;
   const opts = {
     stage: $('stage'), videos, live: !eps, title: c.name, lang: getLang(),
-    cc: cc ? ccLang() : '', soft: autoz.busy,
+    cc: cc ? ccLang() : '', soft: autoz.busy, muted: stil,
     on: (kind, x) => ytEvent(c, kind, x),
     onFail: () => {
       ytOff();
@@ -1475,6 +1507,7 @@ function showYt(c, eps = !c.yt.live.length) {
   $('osd-number').textContent = c.number;
   $('btn-fav').classList.toggle('on', state.favorites.has(favKey(c)));
   ytBar(c, eps, videos[0]?.s);
+  muteBtn();
   applyCc();
   updateCc();
   updateTimeline();
@@ -1514,7 +1547,7 @@ function ytEvent(c, kind, x) {
   }
   else if (kind === 'gone') verder.forget(x);
   else if (kind === 'seek') { updateTimeline(); samenSoon(); }
-  else if (kind === 'volume') { if (!yt.video.muted) clearTimeout(ytMuted); afstand?.local(); }
+  else if (kind === 'volume') { if (!yt.video.muted) clearTimeout(ytMuted); geluidAnders(); afstand?.local(); }
   else if (kind === 'captions') { applyCc(); updateCc(); if (!$('cc-menu').hidden) ccMenu(); }
   else if (kind === 'video') { if (!yt.live) ytBar(c, true); ytState = ''; updateLive(); updateCc(); updateTimeline(); }
   else if (kind === 'blocked') {
@@ -2190,8 +2223,8 @@ function voice(alts) {
   if (cmd.act === 'pause') { if (remote) act('play'); else V().pause(); return ok; }
   if (cmd.act === 'play') { if (remote) act('play'); else V().play().catch(() => {}); return ok; }
   if (cmd.act === 'live') { act('live'); return ok; }
-  if (cmd.act === 'mute') { if (remote || !V().muted) act('mute'); return ok; }
-  if (cmd.act === 'unmute') { if (remote || V().muted) act('mute'); return ok; }
+  if (cmd.act === 'mute') { if (remote || !isStil()) act('mute'); return ok; }
+  if (cmd.act === 'unmute') { if (remote || isStil()) act('mute'); return ok; }
   if (cmd.act === 'vol') { act('vol', { n: cmd.n }); return ok; }
   if (cmd.act === 'cc') {
     if (remote) { act('cc'); return ok; }
@@ -2389,7 +2422,7 @@ function startMultiview() {
   player.stop();
   $('osd').hidden = true;
   closeRecap();
-  multiview = openMultiview({ stage: $('stage'), channels: [c, ...more], L, lang: getLang(), onClose: (sel) => { multiview = null; if (sel) tune(sel); } });
+  multiview = openMultiview({ stage: $('stage'), channels: [c, ...more], L, lang: getLang(), muted: stil, onSound: () => { stil = false; video.muted = false; muteBtn(); }, onClose: (sel) => { multiview = null; if (sel) tune(sel); } });
   tip('mv', L('Meerbeeld: tik op een beeld voor het geluid. Een zender in de lijst komt in het gekozen beeld.', 'Multiview: tap a picture for its sound. A channel from the list goes into the chosen picture.'));
 }
 
@@ -2403,7 +2436,7 @@ function remoteNow() {
   const nn = c && !c.external ? nowNext(state.epg[c.country], c.key, viewerTime(c)) : null;
   return {
     ch: c ? { country: c.country, key: c.key, name: c.name, number: c.number } : null,
-    prog: yt ? yt.title : nn?.now?.title || '', next: nn?.next?.title || '', paused: V().paused, muted: V().muted, vol: V().volume,
+    prog: yt ? yt.title : nn?.now?.title || '', next: nn?.next?.title || '', paused: V().paused, muted: isStil(), vol: V().volume,
     cc: P().captionsOn, hasCc: !!yt || ccTracks().length > 0, list: c ? listName(c.country) : '',
   };
 }
@@ -2414,9 +2447,9 @@ function remoteCmd(m) {
   else if (m.c === 'zap') zap(n < 0 ? -1 : 1);
   else if (m.c === 'num') { if (n > 0) tuneNumber(n); }
   else if (m.c === 'play') { if (castApi?.connected) castApi.togglePause(); else if (state.current) P().togglePlay(); }
-  else if (m.c === 'mute') { V().muted = !V().muted; toast(V().muted ? L('🔇 Geluid uit', '🔇 Muted') : L('🔈 Geluid aan', '🔈 Sound on')); }
+  else if (m.c === 'mute') { const on = !isStil(); setStil(on); toast(on ? L('🔇 Geluid uit', '🔇 Muted') : L('🔈 Geluid aan', '🔈 Sound on')); }
   else if (m.c === 'vol') {
-    V().muted = false;
+    setStil(false);
     V().volume = Math.max(0, Math.min(1, Math.round((V().volume + n / 100) * 10) / 10));
     toast(`🔊 ${Math.round(V().volume * 100)}%`);
   } else if (m.c === 'cc') { if (ccToggle() === null) toast(L('Deze zender heeft geen ondertiteling.', 'This channel has no subtitles.')); }
@@ -2548,6 +2581,7 @@ function bind() {
     },
   });
   for (const ev of ['pause', 'play', 'volumechange']) video.addEventListener(ev, () => afstand?.local());
+  video.addEventListener('volumechange', () => { if (!yt) geluidAnders(); });
   $('btn-remote').onclick = () => afstand.pair();
   // Tijdens het luisteren is de tv stil: anders hoort de microfoon vooral de tv.
   setupStem({
@@ -2558,11 +2592,14 @@ function bind() {
       const playing = !video.paused;
       const y = yt;
       const loud = y && !y.video.muted;
+      luistert = true;
       video.muted = true;
       if (loud) y.video.muted = true;
       return () => {
         video.muted = muted;
         if (loud && y === yt) y.video.muted = false;
+        // De melding over het geluid komt net iets later binnen.
+        setTimeout(() => { luistert = false; muteBtn(); }, 50);
         // iOS zet het beeld soms stil zodra de microfoon aangaat.
         if (playing && video.paused && state.current && !state.current.external) video.play().catch(() => {});
       };
@@ -2574,6 +2611,7 @@ function bind() {
   $('osd-number').setAttribute('role', 'button');
   $('osd-number').title = L('Tik een zendernummer in', 'Type a channel number');
   $('btn-next').onclick = () => zap(1);
+  $('btn-mute').onclick = () => { setStil(!isStil()); showOsd(); };
   $('btn-swap').onclick = () => { if (!swapBack()) toast(L('Zap gerust rond, Tony brengt je terug.', 'Zap around, Tony will bring you back.')); };
   $('btn-fav').onclick = () => state.current && toggleFav(state.current);
 
@@ -2765,6 +2803,10 @@ function bind() {
     else if (e.key === ' ') { e.preventDefault(); P().togglePlay(); }
     else if (e.key === 'ArrowLeft') P().seekBy(-10);
     else if (e.key === 'ArrowRight') P().seekBy(10);
+    else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (afstand?.remote) afstand.cmd('mute');
+      else if (state.current && !multiview?.open) { setStil(!isStil()); showOsd(); }
+    }
     else if ((e.key === 'o' || e.key === 'O') && !e.ctrlKey && !e.metaKey && !e.altKey) retro?.cycle();
     else if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey && !kidsOn()) teletekst();
   });
@@ -2803,6 +2845,7 @@ function relabel() {
   renderCast();
   lastProgKey = '';
   swapBtn();
+  muteBtn();
   if (state.current?.external && !state.current.yt && !$('placeholder').hidden) showExternal(state.current);
   else if (!state.current || player.mode === 'idle') {
     const ph = $('placeholder');

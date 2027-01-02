@@ -1254,10 +1254,14 @@ body.venster-open { overflow: hidden; }
 /* ---------- Terug naar de vorige zender en Reclamewacht ---------- */
 /* Rechts in de rij, los van het midden: de andere knoppen verschuiven niet als hij verschijnt. */
 .controls { position: relative; }
-.swap-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.swap-btn, .mute-btn { position: absolute; top: 50%; transform: translateY(-50%); }
+.swap-btn { right: 0; }
+.mute-btn { left: 0; }
+.mute-btn .i-stil, .mute-btn.on .i-loud { display: none; }
+.mute-btn.on .i-stil { display: inline; }
 /* Smalle telefoon, of YouTube op een breed scherm: gewoon in de rij. */
-@media (max-width: 359px) { .swap-btn { position: static; transform: none; } .controls { gap: 0; } }
-@media (min-width: 640px) { .yt-dock .swap-btn { position: static; transform: none; } }
+@media (max-width: 359px) { .swap-btn, .mute-btn { position: static; transform: none; } .controls { gap: 0; } .controls .icon-btn { width: 40px; } .swap-btn.wacht { min-width: 40px; padding: 0 4px; } }
+@media (min-width: 640px) { .yt-dock .swap-btn, .yt-dock .mute-btn { position: static; transform: none; } }
 @media (max-width: 359px) { .osd #btn-pip, .osd .badge.shifted { display: none; } .osd-actions .icon-btn { width: 36px; } #time-behind { min-width: 0; flex: none; } .timeline { gap: 6px; } .timeline #scrubber { min-width: 0; } }
 .swap-btn span:empty { display: none; }
 .swap-btn.wacht { width: auto; min-width: 44px; padding: 0 8px; color: var(--accent); }
@@ -1303,3 +1307,4 @@ body.venster-open { overflow: hidden; }
 .player-wrap:fullscreen .tv-bug, body.tv-mode .tv-bug { display: flex; }
 .osd:not([hidden]):not(.dim) ~ .tv-bug { opacity: 0; }
 .player-wrap.yt-on .tv-bug, .stage:has(> .placeholder:not([hidden])) .tv-bug, .stage:has(> .radio-card:not([hidden])) .tv-bug, .stage:has(> .mv-grid) .tv-bug { display: none; }
+.mv-grid.stil .mv-sound { display: none; }

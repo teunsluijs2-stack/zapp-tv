@@ -12,7 +12,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', 
 /** Is er plek voor meer dan één YouTube-beeld (2 bij 2 tegels van minstens 200 beeldpunten hoog)? */
 export const roomy = (stage) => stage.clientWidth >= 800 && innerHeight >= 600;
 
-export function openMultiview({ stage, channels, L, lang = 'nl', onClose }) {
+export function openMultiview({ stage, channels, L, lang = 'nl', muted = false, onSound, onClose }) {
   const Hls = window.Hls;
   const useHls = !!(Hls && Hls.isSupported());
   const wide = roomy(stage);
@@ -23,6 +23,9 @@ export function openMultiview({ stage, channels, L, lang = 'nl', onClose }) {
   stage.appendChild(grid);
   const tiles = [];
   let selected = 0;
+  let stil = !!muted; // geluid stond al uit: dan begint meerbeeld ook stil, tot je een beeld kiest
+  const loud = () => { if (stil) { stil = false; grid.classList.remove('stil'); onSound?.(); } };
+  grid.classList.toggle('stil', stil);
 
   function empty(tile) {
     tile.hls?.destroy();
@@ -67,10 +70,10 @@ export function openMultiview({ stage, channels, L, lang = 'nl', onClose }) {
     tile.el.classList.remove('wait');
     tile.yt = openYt({
       stage: tile.el.querySelector('.mv-yt'), videos: isLive ? c.yt.live : c.yt.eps, live: isLive, title: c.name, lang,
-      muted: tiles.indexOf(tile) !== selected, soft: true,
+      muted: stil || tiles.indexOf(tile) !== selected, soft: true,
       on: (kind) => {
         // Geluid aangezet in het beeld van YouTube zelf: dan is dat de gekozen tegel.
-        if (kind === 'volume' && tile.yt && !tile.yt.video.muted && tiles[selected] !== tile) select(tiles.indexOf(tile));
+        if (kind === 'volume' && tile.yt && !tile.yt.video.muted && (stil || tiles[selected] !== tile)) { loud(); select(tiles.indexOf(tile)); }
         if (kind === 'state' && tile.yt?.video.paused && Date.now() - tile.tapped < 700) { tile.tapped = 0; tile.yt.video.play(); }
       },
       onFail: () => { tile.yt = null; tile.el.classList.add('bad'); },
@@ -89,7 +92,8 @@ export function openMultiview({ stage, channels, L, lang = 'nl', onClose }) {
     selected = i;
     tiles.forEach((t, j) => {
       const m = t.yt ? t.yt.video : t.video;
-      if (m.muted !== (j !== i)) m.muted = j !== i;
+      const quiet = stil || j !== i;
+      if (m.muted !== quiet) m.muted = quiet;
       t.el.classList.toggle('on', j === i);
       t.el.setAttribute('aria-pressed', String(j === i));
     });
@@ -110,8 +114,8 @@ export function openMultiview({ stage, channels, L, lang = 'nl', onClose }) {
     const tile = { el, video: el.querySelector('video'), hls: null, yt: null, c: null, tapped: 0 };
     tile.video.muted = true;
     const i = tiles.push(tile) - 1;
-    el.onclick = (e) => { e.stopPropagation(); select(i); };
-    el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); select(i); } };
+    el.onclick = (e) => { e.stopPropagation(); loud(); select(i); };
+    el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); loud(); select(i); } };
   });
   tiles.forEach((t, i) => load(t, channels[i]));
   select(0);
@@ -120,7 +124,7 @@ export function openMultiview({ stage, channels, L, lang = 'nl', onClose }) {
   // Dan komt het geluid daarheen; de pauze die zo'n tik geeft, wordt meteen weer opgeheven.
   const onBlur = () => setTimeout(() => {
     const i = tiles.findIndex((t) => t.yt?.frame === document.activeElement);
-    if (i >= 0 && i !== selected) { tiles[i].tapped = Date.now(); select(i); }
+    if (i >= 0 && i !== selected) { tiles[i].tapped = Date.now(); loud(); select(i); }
   }, 0);
   window.addEventListener('blur', onBlur);
 

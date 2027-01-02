@@ -125,6 +125,7 @@ Let op: SBS9 is in 2024 omgedoopt tot Viaplay TV, dus nummer 11 en 13 kunnen dez
 - **🤫 Minder meldingen:** Tony meldt alleen wat je moet weten en niet al op het scherm ziet. Uitleg (`tip()` in `js/app.js`) verschijnt één keer.
 - **Rustige weergave (`js/rust.js`):** Instellingen > Rustige weergave. Geen animaties, feestdecor, confetti, aftellen of sneeuw bij het zappen. Alleen wat iets vertelt blijft bewegen, zoals het laadrondje.
 - **Verder waar je was in de app:** Tony opent op je laatste tab, categorie en plek in de lijst, met je laatste zender klaar. Niet in het kinderprofiel of via een deellink.
+- **🔇 Geluid uit:** één knop links naast de zapknoppen (ook de toets M, of zeg "geluid uit"). Blijft staan als je zapt, ook bij YouTube en meerbeeld; tijdens casten naar een Chromecast dempt hij de tv. Na herstarten is er weer geluid.
 - **⇄ Terug naar de vorige:** één knop rechts naast de zapknoppen wisselt tussen je laatste twee zenders (ook Backspace, of zeg "terug naar de vorige"). Hij verschijnt pas als er een vorige zender is.
 - **⏳ Reclamewacht:** ⋯ > Reclamewacht. Zap rond tijdens de reclame; na 2 minuten ben je vanzelf terug. De ⇄-knop telt af, er komt geen extra balk bij. Een tik erop brengt je meteen terug. Live-zenders gaan verder op het live-moment.
 - **🎯 Zapbingo (Beleef, `js/bingo.js`):** negen dingen om op tv te spotten, zoals een hond of een weerkaart. De kaart staat in de lijst onder het beeld en wordt bewaard.

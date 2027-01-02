@@ -547,6 +547,8 @@ export function setupCast() {
     stop() {},
     cast() {},
     togglePause() {},
+    mute() {},
+    isMuted: () => false,
   };
   const emit = () => listeners.forEach((cb) => cb(api));
   if (ios) return api;
@@ -593,6 +595,9 @@ export function setupCast() {
         return true;
       },
       isPaused: () => player.isPaused,
+      // Het geluid van de tv zelf.
+      isMuted: () => !!player.isMuted,
+      mute(on) { if (!!player.isMuted !== !!on) controller.muteOrUnmute(); },
       cast(channel, url = channel?.urls?.[0]) {
         const session = ctx.getCurrentSession();
         if (!session || !url) return Promise.resolve(false);
@@ -608,6 +613,7 @@ export function setupCast() {
     ctx.addEventListener(cast.framework.CastContextEventType.CAST_STATE_CHANGED, update);
     ctx.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED, update);
     controller.addEventListener(cast.framework.RemotePlayerEventType.IS_PAUSED_CHANGED, emit);
+    controller.addEventListener(cast.framework.RemotePlayerEventType.IS_MUTED_CHANGED, emit);
     emit();
     update();
   };

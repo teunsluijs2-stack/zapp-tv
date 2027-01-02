@@ -17,7 +17,6 @@ export default [
 {"v":"fKgK_p9ruYM","nl":"Istanbul, luchthaven","en":"Istanbul, airport","cc":"tr","lat":41.26,"lon":28.74,"icon":"✈️"},
 {"v":"wAdTV6Uc5eA","nl":"Geiranger, fjord","en":"Geiranger, fjord","cc":"no","lat":62.1,"lon":7.2,"icon":"⛰️"},
 {"v":"UJmcvisHsfQ","nl":"Lofoten","en":"Lofoten","cc":"no","lat":68.2,"lon":14.5,"icon":"⛰️"},
-{"v":"EGN2eYQPS1o","nl":"Utsjoki, noorderlicht","en":"Utsjoki, northern lights","cc":"fi","lat":69.9,"lon":27.03,"icon":"🌌"},
 {"v":"9xWw6r1p1BQ","nl":"Levi, noorderlicht","en":"Levi, northern lights","cc":"fi","lat":67.8,"lon":24.81,"icon":"🌌"},
 {"v":"_ugv14sKKnY","nl":"IJsland, vulkaan","en":"Iceland, volcano","cc":"is","lat":63.89,"lon":-22.27,"icon":"🌋"},
 {"v":"VVa_nZtUofE","nl":"Ilulissat, ijsbergen","en":"Ilulissat, icebergs","cc":"gl","lat":69.22,"lon":-51.1,"icon":"🧊"},

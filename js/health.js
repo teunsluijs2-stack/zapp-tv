@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2027-01-02T19:05:41.856Z",
+ "checkedAt": "2027-01-02T20:07:31.989Z",
  "dead": [
   "https://a89829b8dca2471ab52ea9a57bc28a35.mediatailor.us-east-1.amazonaws.com/v1/master/0fb304b2320b25f067414d481a779b77db81760d/CanelaTV_SonyCanalNovelas/playlist.m3u8",
   "https://admdn2.cdn.mangomolo.com/nagtv/smil:nagtv.stream.smil/playlist.m3u8",
@@ -81,7 +81,6 @@ export default {
   "https://foxsoul-vizio.amagi.tv/playlist.m3u8",
   "https://gusto-xumo.amagi.tv/playlist.m3u8",
   "https://hncfree-samsungau.amagi.tv/playlist.m3u8",
-  "https://iptv.peer.biz/live/peertv-en.m3u8",
   "https://jamieoliver-xumo.amagi.tv/playlist.m3u8",
   "https://lds-realwild-rakuten.amagi.tv/playlist.m3u8",
   "https://lds-realwild-samsungau.amagi.tv/playlist.m3u8",
@@ -100,6 +99,7 @@ export default {
   "https://live-gbnews.simplestreamcdn.com/live5/gbnews/bitrate1.isml/manifest.m3u8",
   "https://live-gbnews.simplestreamcdn.com/s3/gbnews_subs/index.m3u8",
   "https://live.tv1.rw/index.m3u8",
+  "https://mainstreamfilmgold-rakuten.amagi.tv/playlist.m3u8",
   "https://moonbug-rokuus.amagi.tv/playlist.m3u8",
   "https://mst3k-roku.amagi.tv/playlist.m3u8",
   "https://narrative-popkids-rakuten.amagi.tv/playlist.m3u8",

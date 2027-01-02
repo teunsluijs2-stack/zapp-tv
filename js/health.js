@@ -1,6 +1,6 @@
 // Gegenereerd door tools/check-streams.mjs: streams die niet werken (dead) of geen CORS sturen (nocors).
 export default {
- "checkedAt": "2027-01-02T13:11:35.661Z",
+ "checkedAt": "2027-01-02T19:05:41.856Z",
  "dead": [
   "https://a89829b8dca2471ab52ea9a57bc28a35.mediatailor.us-east-1.amazonaws.com/v1/master/0fb304b2320b25f067414d481a779b77db81760d/CanelaTV_SonyCanalNovelas/playlist.m3u8",
   "https://admdn2.cdn.mangomolo.com/nagtv/smil:nagtv.stream.smil/playlist.m3u8",
@@ -17,13 +17,11 @@ export default {
   "https://d3mznj2vub522l.cloudfront.net/playlist.m3u8",
   "https://dgwfm675921lp.cloudfront.net/playlist.m3u8",
   "https://di-yx2saj20.vo.lswcdn.net/sportitalia/smil:sisolocalcio.smil/playlist.m3u8",
-  "https://distribution.sportitalialive.it/sportitalia/sisolocalcio_abr/playlist.m3u8",
   "https://dpg-eventstreams.akamaized.net/hlnlivesrt-xmr/streamx/hlnlivesrt_720p.m3u8",
   "https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8",
   "https://dz59iptwz5rxs.cloudfront.net/live/master.m3u8",
   "https://edge-001.streamup.eu/sportitalia/sisolocalcio_abr/playlist.m3u8",
   "https://emisja2.btb.j00r.us/iptv/session/4/live.m3u8",
-  "https://fort.co-works.org/memfs/87017643-274a-4bc0-a786-7767a0d159c2.m3u8",
   "https://hls.xtvmedia.pp.ua:8443/hls/trk1tv.m3u8",
   "https://informatia.streamnet.ro/mobile_tv/informatiatv.m3u8",
   "https://joy.inet.moe/live/joytv/index.m3u8",
@@ -40,7 +38,6 @@ export default {
   "https://live-radio-cf-vrt.akamaized.net/groupb/live/eee20dc8-158a-4194-8d92-0c5a73ffcd3b/live.isml/.m3u8",
   "https://live.15plusmg.ru/memfs/ce3366b1-bf25-4e24-96bb-1adf0d44bd3d.m3u8",
   "https://live.acwugtv.com/hls/stream.m3u8",
-  "https://live.ekamraott.com/bharat/bharat/index.m3u8",
   "https://live.mnet.mk/hls/mnet-info.m3u8",
   "https://live.streaming.a2d.tv/asset/20025962.isml/.m3u8",
   "https://livestream.tweedekamer.nl/live/plenaire_zaal/index.m3u8?hd=1&sourcetimestamps=1&subtitles=live",
@@ -56,10 +53,10 @@ export default {
   "https://savane24.tv:5443/LiveApp/streams/Y4fyif69Q0ll6MeH2190896734859843.m3u8",
   "https://srt.mogpa.org:30443/mogpatvplus/website_tv/playlist.m3u8",
   "https://srv2.tropicalmoonmedia.com/cumbiatv/cumbiatv/playlist.m3u8",
-  "https://stream.digitalchannel.bj/live/ds_64de185c18c9d786a760f01e0e592348.m3u8",
   "https://stream.hamburg1.de/live_abr/hamburg1_abr/playlist.m3u8",
   "https://stream.hc2tv.bj/2/live/stream.m3u8",
   "https://stream.rwenzoritv.com:3232/live/rwenzoritvlive.m3u8",
+  "https://stream.tequilamusic.net/hls/tequila_tv.m3u8",
   "https://stream.uagit.tv/gittv.m3u8",
   "https://streamfi-dreamtv1.zettawiseroutes.com:8181/hls/stream.m3u8",
   "https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8",
@@ -67,6 +64,7 @@ export default {
   "https://tip.stream.tanasuh.tv:4434/live/smil:tanasuhtv.smil/playlist.m3u8",
   "https://tvce.gridpapaservers.com/TVCSEPT/ngrp:myStream_all/playlist.m3u8",
   "https://twohls.persiana.live/hls/stream.m3u8",
+  "https://webcam.mosaiquefm.net/mosatv/_definst_/studio/playlist.m3u8?DVR",
   "https://zfmzoetermeer.nl/live/master.m3u8"
  ],
  "nocors": [
@@ -102,7 +100,6 @@ export default {
   "https://live-gbnews.simplestreamcdn.com/live5/gbnews/bitrate1.isml/manifest.m3u8",
   "https://live-gbnews.simplestreamcdn.com/s3/gbnews_subs/index.m3u8",
   "https://live.tv1.rw/index.m3u8",
-  "https://mainstreamfilmgold-rakuten.amagi.tv/playlist.m3u8",
   "https://moonbug-rokuus.amagi.tv/playlist.m3u8",
   "https://mst3k-roku.amagi.tv/playlist.m3u8",
   "https://narrative-popkids-rakuten.amagi.tv/playlist.m3u8",
